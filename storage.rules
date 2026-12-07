@@ -1,0 +1,15 @@
+rules_version = '2';
+
+// Ảnh/video được tải lên Cloudinary qua /api/upload (chỉ admin).
+// Firebase Storage: cho đọc file sẵn có, chặn mọi thao tác ghi từ trình duyệt.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /weddings/{allPaths=**} {
+      allow read: if true;
+      allow write: if false;
+    }
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,217 @@
+'use client';
+
+import React from 'react';
+import { THEMES_CATALOG } from '@/lib/defaultData';
+import { WeddingConfig, WeddingTheme } from '@/lib/types';
+
+export interface ThemesTabProps {
+  config: WeddingConfig;
+  onSelectTheme: (themeId: string, customHtml?: string) => void;
+  onApplyCustomAiHtml?: (html: string, prompt: string) => Promise<void>;
+  activeWeddingSlug: string;
+}
+
+export const ThemesTab: React.FC<ThemesTabProps> = ({
+  config,
+  onSelectTheme,
+  onApplyCustomAiHtml,
+  activeWeddingSlug,
+}) => {
+  const themesList: WeddingTheme[] = THEMES_CATALOG;
+
+  // Áp dụng Theme đã chọn (hỗ trợ cả theme HTML tùy chỉnh và theme chuẩn theo id)
+  const handleApplyTheme = async (theme: WeddingTheme) => {
+    if (theme.customHtml && onApplyCustomAiHtml) {
+      await onApplyCustomAiHtml(theme.customHtml, theme.name);
+    }
+    onSelectTheme(theme.id, theme.customHtml);
+  };
+
+  // Xem trước theme trên đường dẫn chuẩn của project (thay vì mở blob: mất hết action)
+  const handlePreviewTheme = (theme: WeddingTheme) => {
+    window.open(`/preview?theme=${encodeURIComponent(theme.id)}&slug=${encodeURIComponent(activeWeddingSlug)}`, '_blank');
+  };
+
+  return (
+    <div>
+      <div className="section-heading" style={{ textAlign: 'left', marginBottom: '20px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+          <span className="section-tag">
+            <i className="fa-solid fa-palette" /> Kho Giao Diện ({themesList.length} Mẫu)
+          </span>
+        </div>
+        <h2 className="section-title" style={{ fontSize: '1.5rem', marginTop: '8px' }}>
+          Mẫu Thiệp Cưới
+        </h2>
+        <p className="section-subtitle" style={{ margin: '0' }}>
+          Bấm &ldquo;Áp Dụng Mẫu Này&rdquo; để gắn mẫu vào thiệp đang chọn.
+        </p>
+      </div>
+
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fill, minmax(310px, 1fr))',
+          gap: '20px',
+        }}
+      >
+        {themesList.map((t) => {
+          const isSelected =
+            config.theme === t.id ||
+            (t.isCustom && Boolean(t.customHtml) && config.customAiHtml === t.customHtml);
+
+          return (
+            <div
+              key={t.id}
+              style={{
+                border: isSelected
+                  ? '2px solid var(--ruby-primary, var(--a-accent))'
+                  : t.isCustom
+                  ? '1.5px solid var(--a-info-line)'
+                  : '1px solid var(--border-gold, var(--a-line))',
+                borderRadius: 'var(--a-radius-lg)',
+                padding: '20px',
+                background: isSelected
+                  ? 'var(--a-accent-soft)'
+                  : t.isCustom
+                  ? 'var(--a-card)'
+                  : 'var(--a-card)',
+                boxShadow: isSelected
+                  ? '0 8px 25px var(--a-accent-soft)'
+                  : t.isCustom
+                  ? '0 4px 15px rgba(109, 40, 217, 0.08)'
+                  : 'var(--shadow-sm)',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                position: 'relative',
+              }}
+            >
+              <div>
+                {/* Header Card: Badge & Action */}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+                  <span
+                    className="theme-badge-style"
+                    style={
+                      t.isCustom
+                        ? {
+                            background: 'var(--a-info-soft)',
+                            color: 'var(--a-info)',
+                            border: '1px solid var(--a-info-line)',
+                          }
+                        : undefined
+                    }
+                  >
+                    <i className={t.icon || 'fa-solid fa-palette'} /> {t.badge}
+                  </span>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                    {isSelected && (
+                      <span style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--ruby-primary, var(--a-accent))' }}>
+                        <i className="fa-solid fa-circle-check" /> Đang Áp Dụng
+                      </span>
+                    )}
+
+                  </div>
+                </div>
+
+                {/* Thumbnail nếu có previewImage */}
+                {t.previewImage && (
+                  <div
+                    style={{
+                      width: '100%',
+                      height: '130px',
+                      borderRadius: 'var(--a-radius)',
+                      overflow: 'hidden',
+                      marginBottom: '12px',
+                      border: '1px solid rgba(0,0,0,0.08)',
+                      background: 'var(--a-soft)',
+                    }}
+                  >
+                    <img
+                      src={t.previewImage}
+                      alt={t.name}
+                      style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                      loading="lazy"
+                    />
+                  </div>
+                )}
+
+                <h3 style={{ fontSize: '1.08rem', margin: '6px 0', color: 'var(--text-main, var(--a-ink))' }}>
+                  {t.name}
+                </h3>
+                <p
+                  style={{
+                    fontSize: '0.82rem',
+                    color: 'var(--text-muted, var(--a-muted))',
+                    marginBottom: '14px',
+                    lineHeight: 1.5,
+                  }}
+                >
+                  {t.desc}
+                </p>
+
+                {/* Bảng màu */}
+                {t.colors && t.colors.length > 0 && (
+                  <div style={{ display: 'flex', gap: '6px', marginBottom: '18px' }}>
+                    {t.colors.map((c, i) => (
+                      <div
+                        key={i}
+                        style={{
+                          width: '26px',
+                          height: '26px',
+                          borderRadius: '50%',
+                          background: c,
+                          border: '1px solid rgba(0,0,0,0.12)',
+                          boxShadow: '0 2px 4px rgba(0,0,0,0.06)',
+                        }}
+                        title={`Mã màu: ${c}`}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Action Buttons */}
+              <div style={{ display: 'flex', gap: '8px' }}>
+                <button
+                  type="button"
+                  className="tool-btn"
+                  style={{
+                    flex: 1,
+                    borderRadius: 'var(--a-radius-lg)',
+                    fontSize: '0.82rem',
+                    background: isSelected ? 'var(--ruby-primary, var(--a-accent))' : 'var(--a-card)',
+                    color: isSelected ? 'var(--a-card)' : 'var(--text-main, var(--a-ink))',
+                    border: '1px solid var(--border-gold, var(--a-line))',
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                  onClick={() => handleApplyTheme(t)}
+                >
+                  {isSelected ? 'Đang Dùng Mẫu Này' : 'Áp Dụng Mẫu Này'}
+                </button>
+
+                <button
+                  type="button"
+                  className="tool-btn"
+                  style={{
+                    width: 'auto',
+                    padding: '0 14px',
+                    borderRadius: 'var(--a-radius-lg)',
+                    fontSize: '0.82rem',
+                    cursor: 'pointer',
+                  }}
+                  onClick={() => handlePreviewTheme(t)}
+                  title="Xem trước mẫu này trên toàn màn hình"
+                >
+                  <i className="fa-solid fa-eye" />
+                </button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+};

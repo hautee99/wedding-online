@@ -1,0 +1,47 @@
+rules_version = '2';
+
+// Mọi thao tác ghi của quản trị viên đi qua API server (/api/admin/*) dùng
+// Firebase Admin SDK — Admin SDK bỏ qua các rules này. Trình duyệt chỉ được:
+//   - đọc thiệp cưới, theme và lời chúc (công khai)
+//   - tạo lời chúc RSVP mới với dữ liệu hợp lệ
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function validWish(d) {
+      return d.keys().hasOnly(['name', 'side', 'attending', 'guestsCount', 'message', 'weddingId', 'createdAt'])
+        && d.keys().hasAll(['name', 'side', 'attending', 'guestsCount', 'message', 'createdAt'])
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 100
+        && d.side in ['Nhà Trai', 'Nhà Gái']
+        && d.attending in ['yes', 'no']
+        && d.guestsCount is int && d.guestsCount >= 0 && d.guestsCount <= 50
+        && d.message is string && d.message.size() <= 1000
+        && d.createdAt == request.time;
+    }
+
+    match /weddings/{weddingId} {
+      allow read: if true;
+      allow write: if false;
+
+      match /wishes/{wishId} {
+        allow read: if true;
+        allow create: if validWish(request.resource.data)
+          && !('weddingId' in request.resource.data);
+        allow update, delete: if false;
+      }
+    }
+
+    match /wishes/{wishId} {
+      allow read: if true;
+      allow create: if validWish(request.resource.data)
+        && request.resource.data.weddingId is string
+        && request.resource.data.weddingId.size() <= 80
+        && exists(/databases/$(database)/documents/weddings/$(request.resource.data.weddingId));
+      allow update, delete: if false;
+    }
+
+    // Mặc định chặn mọi collection khác
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

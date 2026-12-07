@@ -28,13 +28,47 @@
   <strong>Trang web thiệp cưới online cao cấp (Luxury Interactive Wedding Invitation) — Mở phong bì đóng dấu sáp 3D, rút gọn link mời khách <code>?to=tenkhachhang</code>, 10 template mẫu cưới sang trọng, tùy chỉnh ảnh thực tế, trái tim bay canvas, định vị bản đồ Google Maps, xác nhận tham dự RSVP và Bảng điều khiển Admin tự động sinh link hàng loạt! 💖🥂</strong>
 </p>
 
----
+## 🚀 Hướng Dẫn Chạy Local (Next.js Version)
 
-## 🌟 Giới Thiệu Dự Án
+Dự án đã được chuyển đổi hoàn toàn sang **Next.js (App Router) + TypeScript** nhằm tối ưu hóa SEO và Server-Side Rendering (SSR) khi chia sẻ link mạng xã hội (Zalo, Facebook, iMessage).
 
-**Thiệp Cưới Online (Luxury Wedding Invitation)** là ứng dụng web thiệp mừng đám cưới hiện đại, sang trọng được xây dựng hoàn toàn bằng **HTML5 Canvas, CSS3 Glassmorphism và Vanilla JavaScript** (100% Native, 0 thư viện nặng, tải nhanh tức thì ngay cả trên mạng 3G/4G di động).
+### 1. Cài Đặt Thư Viện (Nếu Chưa Có)
+```bash
+npm install
+```
 
-Dự án được tối ưu hóa đặc biệt theo chuẩn **Mobile-First** nhằm mang lại trải nghiệm mở thiệp lộng lẫy và xúc động nhất khi khách mời nhận link thiệp qua Zalo, Messenger, SMS hay quét mã QR.
+### 2. Khởi Chạy Ở Chế Độ Phát Triển (Development)
+```bash
+npm run dev
+```
+Mở trình duyệt tại: **[http://localhost:3000](http://localhost:3000)**
+
+### 3. Build & Chạy Ở Chế Độ Production
+```bash
+# Build mã nguồn
+npm run build
+
+# Chạy server sản phẩm
+npm run start
+```
+
+### 4. Các Đường Dẫn Chính
+* 🏠 **Thiệp Cưới Chính**: [http://localhost:3000/](http://localhost:3000/)
+* 💌 **Link Mời Khách Cá Nhân Hóa (Dynamic SSR SEO)**:
+  * [http://localhost:3000/to/anhnam](http://localhost:3000/to/anhnam)
+  * [http://localhost:3000/?to=anhnam](http://localhost:3000/?to=anhnam)
+* 👑 **Bảng Điều Khiển Quản Trị Admin**: [http://localhost:3000/admin](http://localhost:3000/admin)
+* 🔐 **Trang Đăng Nhập (Google / Facebook / Email - Phong cách CineLove)**: [http://localhost:3000/login](http://localhost:3000/login)
+* 🔍 **Kiểm Tra SEO & Crawler**:
+  * Sitemap: [http://localhost:3000/sitemap.xml](http://localhost:3000/sitemap.xml)
+  * Robots: [http://localhost:3000/robots.txt](http://localhost:3000/robots.txt)
+  * Manifest PWA: [http://localhost:3000/manifest.webmanifest](http://localhost:3000/manifest.webmanifest)
+
+### 5. Module Đăng Nhập Google & Facebook (CineLove Standard)
+* Hỗ trợ 1-click đăng nhập thông qua **Google** hoặc **Facebook**.
+* Hỗ trợ đăng nhập / đăng ký bằng **Email & Mật khẩu** với icon hiện/ẩn mật khẩu và ghi nhớ thiết bị.
+* Modal đăng nhập dạng popup có thể mở từ thanh Toolbar, trang Admin, hoặc form RSVP.
+* Tự động đồng bộ thông tin khách mời (Họ tên, Email, Ảnh đại diện) vào form phản hồi thiệp cưới (RSVP).
 
 ---
 

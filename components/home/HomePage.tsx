@@ -1,0 +1,189 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { reducedMotion } from './motion';
+import { ContactLinks, hasContact } from '@/components/ContactLinks';
+import { FEATURED, HOME_TEMPLATES, type HomeTemplate } from '@/lib/homeTemplates';
+import { useAuth } from '@/context/AuthContext';
+import { isEmailAdmin } from '@/lib/auth';
+import TemplatePreview from './TemplatePreview';
+import FeaturedArc, { type Featured } from './FeaturedArc';
+import InsideScroll from './InsideScroll';
+import Traveller from './Traveller';
+import HomeNav from './HomeNav';
+import ZaloFloat from './ZaloFloat';
+import s from './home.module.css';
+
+export default function HomePage() {
+  const { user } = useAuth();
+  const admin = !!user && isEmailAdmin(user.email);
+  const [kind, setKind] = useState('Tất cả');
+  const [open, setOpen] = useState<HomeTemplate | null>(null);
+  const opener = useRef<HTMLElement | null>(null);
+  const kinds = ['Tất cả', ...new Set(HOME_TEMPLATES.map((t) => t.kind))];
+  const single = HOME_TEMPLATES.length === 1 ? HOME_TEMPLATES[0] : null;
+  const shown = HOME_TEMPLATES.filter((t) => kind === 'Tất cả' || t.kind === kind);
+  const featured = useMemo<Featured[]>(
+    () => FEATURED.flatMap((f) => {
+      const t = HOME_TEMPLATES.find((x) => x.id === f.id);
+      return t ? [{ t, color: f.color, img: f.img || t.cover, named: `/home/moi-${f.id}.jpg`, steps: f.steps, qr: !!f.qr }] : [];
+    }),
+    [],
+  );
+  const [pick, setPick] = useState(0);
+  /** Tiến độ thiệp bay từ vòng cung xuống điện thoại: 0 ở vòng cung, 1 đã nằm trong điện thoại, -1 khi tắt hiệu ứng. */
+  const travel = useRef({ p: 0 });
+  const pickedId = featured[pick]?.t.id;
+
+  useEffect(() => {
+    if (!open) opener.current?.focus({ preventScroll: true });
+  }, [open]);
+
+  const view = (t: HomeTemplate) => (e: React.MouseEvent<HTMLElement>) => {
+    opener.current = e.currentTarget;
+    setOpen(t);
+  };
+  const viewFrom = useCallback((t: HomeTemplate, from: HTMLElement) => {
+    opener.current = from;
+    setOpen(t);
+  }, []);
+
+  /** Thẻ mẫu nghiêng nhẹ theo con trỏ chuột (không áp dụng cho cảm ứng). */
+  const tilt = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType !== 'mouse' || reducedMotion()) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    e.currentTarget.style.setProperty('--tx', `${-y * 10}deg`);
+    e.currentTarget.style.setProperty('--ty', `${x * 10}deg`);
+  };
+  const untilt = (e: React.PointerEvent<HTMLElement>) => {
+    e.currentTarget.style.removeProperty('--tx');
+    e.currentTarget.style.removeProperty('--ty');
+  };
+
+  return (
+    <div className={s.page}>
+      <a className={s.skip} href="#mau">Tới mẫu thiệp</a>
+      <HomeNav admin={admin} />
+
+      <main>
+        {featured.length > 1 && <FeaturedArc items={featured} onPick={setPick} onView={viewFrom} travel={travel} />}
+        {featured[pick] && <InsideScroll f={featured[pick]} />}
+        {featured[pick] && <Traveller f={featured[pick]} travel={travel} />}
+
+        <section id="mau" className={s.show} aria-labelledby="mau-tieu-de">
+          <div className={s.lead}>
+            <div>
+              <h2 id="mau-tieu-de">Tất cả {HOME_TEMPLATES.length} mẫu thiệp</h2>
+              <p className={s.sub}>Bấm vào mẫu để xem thử với tên hai bạn.</p>
+            </div>
+            {single ? (
+              <div className={s.leadSide}>
+                <p><strong>{single.name}.</strong> {single.note}</p>
+                <button type="button" className={s.dark} onClick={view(single)}>Xem thử với tên bạn</button>
+              </div>
+            ) : (
+              <div className={s.kinds} role="group" aria-label="Lọc mẫu thiệp">
+                {kinds.map((k) => (
+                  <button key={k} type="button" aria-pressed={k === kind} onClick={() => setKind(k)}>{k}</button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {single ? (
+            <div className={s.wall}>
+              {[{ src: single.cover, alt: `Bìa thiệp ${single.name}` }, ...single.pages].map((p, i) => (
+                <button key={p.src} type="button" className={s.shot} onClick={view(single)} aria-label={`Xem thử ${single.name}: ${p.alt}`}>
+                  <img src={p.src} alt="" width={750} height={1624} fetchPriority={i === 0 ? 'high' : undefined} />
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className={`${s.wall} ${s.stacks}`}>
+              {shown.map((t, i) => (
+                <div key={t.id} className={s.item}>
+                  <button type="button" className={s.stack} onClick={view(t)} onPointerMove={tilt} onPointerLeave={untilt} aria-label={`Xem thử ${t.name}`}>
+                    {t.pages.slice(0, 2).map((p, j) => (
+                      <img key={p.src} className={s.under} data-j={j} src={p.src} alt="" width={750} height={1624} loading="lazy" />
+                    ))}
+                    <img className={s.top} data-cover-of={t.id} src={t.cover} alt="" width={750} height={1624} loading={i < 3 ? 'eager' : 'lazy'} />
+                  </button>
+                  <p className={s.meta}>
+                    <span className={s.name}><b>{t.name}</b><span>{t.kind}{t.id === pickedId && <em className={s.seen}> · Đang xem ở trên</em>}</span></span>
+                    <button type="button" className={s.text} onClick={view(t)} aria-label={`Xem thử ${t.name}`}>Xem thử</button>
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section id="cach-lam" className={s.how} aria-labelledby="cach-lam-tieu-de">
+          <h2 id="cach-lam-tieu-de">Cách làm</h2>
+          <ol>
+            <li><b>Chọn mẫu</b><span>Xem thử với tên hai bạn ngay trên trang này.</span></li>
+            <li><b>Gửi thông tin qua Zalo</b><span>Tên mẫu, ảnh cưới, giờ lễ, địa chỉ, tài khoản mừng cưới.</span></li>
+            <li><b>Xem bản nháp</b><span>Chúng tôi làm thiệp và gửi link để hai bạn xem. Cần sửa gì cứ nhắn, sửa đến khi ưng.</span></li>
+            <li><b>Nhận link cho từng khách</b><span>Gửi danh sách khách mời, chúng tôi gửi lại mỗi người một link có tên riêng.</span></li>
+          </ol>
+        </section>
+
+        <section id="chuan-bi" className={s.how} aria-labelledby="chuan-bi-tieu-de">
+          <h2 id="chuan-bi-tieu-de">Cần chuẩn bị gì</h2>
+          <ul className={s.check}>
+            <li>Tên đầy đủ hai bạn và tên bố mẹ hai bên</li>
+            <li>Ngày giờ lễ, tên và địa chỉ nơi tổ chức</li>
+            <li>5 đến 20 ảnh cưới. Gửi dạng file để ảnh không bị mờ</li>
+            <li>Số tài khoản mừng cưới, nếu muốn có mã QR</li>
+            <li>Danh sách tên khách mời, gửi sau cũng được</li>
+          </ul>
+        </section>
+
+        <section id="lien-he" className={s.how} aria-labelledby="lien-he-tieu-de">
+          <h2 id="lien-he-tieu-de">Thiệp cưới theo ý,<br />mẫu riêng</h2>
+          <div className={s.contact}>
+            <p>Chưa ưng mẫu nào? Chúng tôi vẽ riêng một mẫu cho hai bạn: màu cưới, hoa cưới, chữ viết tay, hiệu ứng mở thiệp, tất cả theo ý hai bạn.</p>
+            <ul className={s.check}>
+              <li>Màu sắc và hoa trang trí theo tông tiệc cưới</li>
+              <li>Chữ lồng tên hai bạn, lời mời và câu chuyện tình yêu riêng</li>
+              <li>Hiệu ứng mở thiệp và bố cục trang theo ý muốn</li>
+              <li>Sửa từ một mẫu có sẵn, hoặc làm mới từ đầu</li>
+            </ul>
+            {hasContact && <div className={s.acts}><ContactLinks primary={s.dark} secondary={s.text} /></div>}
+          </div>
+        </section>
+
+        <section id="hoi-dap" className={s.how} aria-labelledby="hoi-dap-tieu-de">
+          <h2 id="hoi-dap-tieu-de">Hỏi đáp</h2>
+          <div className={s.faq}>
+            <details>
+              <summary>Gửi thiệp cho khách rồi còn sửa được không?</summary>
+              <p>Được. Đổi giờ, đổi ảnh hay sửa chữ, khách mở lại link cũ là thấy bản mới, không cần gửi lại.</p>
+            </details>
+            <details>
+              <summary>Khách có phải cài ứng dụng hay đăng nhập không?</summary>
+              <p>Không. Khách bấm link trong Zalo hay Messenger là thiệp mở ngay trên điện thoại.</p>
+            </details>
+            <details>
+              <summary>Làm sao biết ai sẽ đến dự?</summary>
+              <p>Khách xác nhận ngay trên thiệp. Chúng tôi gửi lại hai bạn danh sách ai đi, ai không, đi mấy người.</p>
+            </details>
+            <details>
+              <summary>Thêm khách sau có được không?</summary>
+              <p>Được. Nhắn thêm tên, chúng tôi gửi link mới cho từng người.</p>
+            </details>
+          </div>
+        </section>
+      </main>
+
+      <footer className={s.foot}>
+        <p>Thiệp cưới online</p>
+      </footer>
+
+      <ZaloFloat />
+      {open && <TemplatePreview template={open} list={shown.some((x) => x.id === open.id) ? shown : HOME_TEMPLATES} onPick={setOpen} onClose={() => setOpen(null)} />}
+    </div>
+  );
+}

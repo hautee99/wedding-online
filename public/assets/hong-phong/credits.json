@@ -1,0 +1,11 @@
+{
+  "note": "Decorations for the Nhung Do template, composed from public-domain and CC0 works. No ZenLove asset is used.",
+  "bouquet.webp, sprig.webp": [
+    {"work": "Rosa gallica purpuro-violacea magna, Pierre-Joseph Redouté, Les Roses", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Redoute_-_Rosa_gallica_purpuro-violacea_magna.jpg"},
+    {"work": "Rosa gallica regalis, Pierre-Joseph Redouté (recoloured to cream)", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Redoute_-_Rosa_gallica_regalis.jpg"},
+    {"work": "Rosa gallica pontiana, Pierre-Joseph Redouté (leaves)", "license": "Public domain", "source": "https://commons.wikimedia.org/wiki/File:Redoute_-_Rosa_gallica_pontiana.jpg"}
+  ],
+  "castle.webp": [
+    {"work": "Le nouvel Opéra, façade latérale (côté ouest), Paris Musées", "license": "CC0", "source": "https://commons.wikimedia.org/wiki/File:Le_nouvel_Op%C3%A9ra,_fa%C3%A7ade_lat%C3%A9rale_(c%C3%B4t%C3%A9_ouest)._Paris_Mus%C3%A9es_20230611073453.jpg"}
+  ]
+}

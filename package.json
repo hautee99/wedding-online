@@ -1,0 +1,41 @@
+{
+  "name": "thiepcuoionline",
+  "version": "1.0.0",
+  "description": "Thiệp cưới online — Next.js + Firebase",
+  "scripts": {
+    "dev": "bun --bun next dev",
+    "build:three": "bun build lib/three/weddingScene.ts --outfile public/three/wedding-scene.js --minify --format esm --target browser",
+    "build": "bun run build:three && bun --bun next build",
+    "start": "bun --bun next start",
+    "lint": "next lint"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Dungautomation-dev/thiepcuoionline.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Dungautomation-dev/thiepcuoionline/issues"
+  },
+  "homepage": "https://github.com/Dungautomation-dev/thiepcuoionline#readme",
+  "dependencies": {
+    "@fortawesome/fontawesome-free": "^7.3.1",
+    "cloudinary": "^2.11.0",
+    "firebase": "^13.1.0",
+    "firebase-admin": "^14.5.1",
+    "next": "^16.4.6",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@types/three": "^0.187.0",
+    "typescript": "^7.0.2"
+  },
+  "packageManager": "bun@1.4.5"
+}

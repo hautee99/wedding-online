@@ -1,0 +1,112 @@
+export interface WeddingTheme {
+  id: string;
+  alias: string[];
+  name: string;
+  badge: string;
+  desc: string;
+  icon: string;
+  colors: string[];
+  customHtml?: string;
+  previewImage?: string;
+  isCustom?: boolean;
+  createdAt?: string;
+}
+
+export interface PersonInfo {
+  name: string;
+  fullName: string;
+  father: string;
+  mother: string;
+  phone: string;
+  facebook: string;
+  bankName: string;
+  bankNumber: string;
+  bankAccountName: string;
+  /** Trường cũ mà template Song Hỷ V2 còn đọc (dữ liệu hiện tại dùng father/mother). */
+  fatherName?: string;
+  motherName?: string;
+}
+
+export interface BankAccountInfo {
+  bankName?: string;
+  accountNumber?: string;
+  accountName?: string;
+  qrCode?: string;
+}
+
+export interface CeremonyInfo {
+  title: string;
+  time: string;
+  venue: string;
+  address: string;
+  mapUrl: string;
+  calendarUrl?: string;
+  embedMapUrl?: string;
+}
+
+export interface LookbookPhoto {
+  src: string;
+  title: string;
+  caption: string;
+}
+
+export interface ScheduleItem {
+  time: string;
+  title: string;
+}
+
+/** Phần nội dung chỉ thiệp do cặp đôi tự làm mới có. */
+export interface InviteDetails {
+  venue: string;
+  address: string;
+  mapUrl: string;
+  welcomeTime: string;
+  banquetTime: string;
+  groomRole: string;
+  brideRole: string;
+  schedule: ScheduleItem[];
+}
+
+export interface WeddingConfig {
+  theme: string;
+  coupleQuote?: string;
+  weddingDate: string;
+  groom: PersonInfo;
+  bride: PersonInfo;
+  ceremonyGroom: CeremonyInfo;
+  ceremonyBride: CeremonyInfo;
+  images: {
+    hero: string;
+    groom: string;
+    bride: string;
+    rings: string;
+    walk: string;
+  };
+  albumPhotos: LookbookPhoto[];
+  guestMap: Record<string, string>;
+  customAiHtml?: string;
+  customAiPrompt?: string;
+  /** Có trường này là thiệp do cặp đôi tự làm: không hiện bất kỳ dữ liệu mẫu nào. */
+  invite?: InviteDetails;
+  /** Tuỳ chọn: template Song Hỷ V2 đọc tài khoản đầu tiên để thay thông tin VietQR. */
+  bankAccounts?: BankAccountInfo[];
+  /** Nhạc nền riêng của thiệp: '' (hoặc thiếu) = mặc định của mẫu, 'none' = tắt nhạc, còn lại là link bài nhạc. */
+  music?: string;
+  /** Tên bài hiện trên trình phát khi dùng nhạc riêng. */
+  musicTitle?: string;
+}
+
+export interface RsvpEntry {
+  id: number | string;
+  name: string;
+  side: 'Nhà Trai' | 'Nhà Gái';
+  attending: 'yes' | 'no';
+  guestsCount: number;
+  message: string;
+  createdAt: string;
+}
+
+export interface AudioTrack {
+  title: string;
+  src: string;
+}

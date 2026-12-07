@@ -1,0 +1,205 @@
+/* ==========================================================================
+   Trang quản trị: công cụ làm việc, không phải tấm thiệp.
+   Nền giấy trung tính, chữ mực đậm, một màu nhấn đỏ rượu cho hành động chính,
+   viền 1px, bo góc 6px, không gradient, không viền vàng, không viên thuốc.
+   Mọi màu trong component admin đọc từ các biến --a-* dưới đây.
+   ========================================================================== */
+body.admin-mode,
+.admin-page-root {
+  --a-bg: #f4f1ec;
+  --a-card: #ffffff;
+  --a-soft: #f8f6f2;
+  --a-ink: var(--color-text-primary);
+  --a-ink-2: #4a423b;
+  --a-muted: #6b625a;            /* 5.9:1 trên nền trắng */
+  --a-line: #e3ded6;
+  --a-line-strong: #c9c1b6;
+  /* Màu nhấn của trang quản trị là mực đen nâu, không dùng đỏ rượu:
+     đỏ chỉ còn cho hành động xoá để không lẫn với nút thường. */
+  --a-accent: #2f2a26;
+  --a-accent-hover: #171412;
+  --a-accent-soft: #eeeae4;
+  /* Nút chính sáng: nền be nhạt, chữ mực, viền be đậm hơn một bậc */
+  --a-primary-bg: #f1e9dc;
+  --a-primary-hover: #e8dcc9;
+  --a-primary-line: #d6c7af;
+  --a-primary-fg: var(--color-text-primary);
+  --a-danger: #b42318;
+  --a-danger-hover: #912018;
+  --a-danger-soft: #fdf1ef;
+  --a-danger-line: #f0c8c2;
+  --a-success: #1f7a3d;
+  --a-success-soft: #eef7f1;
+  --a-success-line: #bfdfc9;
+  --a-warn: #8a5300;
+  --a-warn-soft: #fdf6e8;
+  --a-warn-line: #ead7a8;
+  --a-info: #1d4f91;
+  --a-info-soft: #eef3fa;
+  --a-info-line: #c7d6ec;
+  --a-radius: 6px;
+  --a-radius-lg: 10px;
+  --a-ring: 0 0 0 2px var(--a-card), 0 0 0 4px var(--a-accent);
+
+  /* Biến cũ của thiệp, đổi nghĩa trong phạm vi quản trị */
+  --ruby-primary: var(--a-accent);
+  --ruby-dark: var(--a-ink);
+  --ruby-gradient: var(--a-accent);
+  --gold-primary: var(--a-ink-2);
+  --gold-dark: var(--a-muted);
+  --gold-light: var(--a-soft);
+  --gold-gradient: var(--a-accent);
+  --gold-glow: transparent;
+  --rose-blush: var(--a-accent);
+  --rose-light: var(--a-soft);
+  --rose-soft: var(--a-soft);
+  --ivory-base: var(--a-soft);
+  --ivory-card: var(--a-card);
+  --text-main: var(--a-ink);
+  --text-muted: var(--a-muted);
+  --text-gold: var(--a-accent);
+  --border-gold: var(--a-line);
+  --border-soft: var(--a-line);
+  --shadow-sm: none;
+  --shadow-md: 0 1px 2px rgb(42 36 32 / 0.05);
+  --shadow-lg: 0 16px 40px -16px rgb(42 36 32 / 0.3);
+  --font-serif: var(--font-family-stack);
+  --radius-xs: var(--a-radius-lg);
+  --radius-sm: var(--a-radius);
+
+  font-family: var(--font-family-stack);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--a-ink);
+  -webkit-font-smoothing: antialiased;
+}
+html body.admin-mode, html body.admin-mode[data-theme], html .admin-page-root { background: var(--a-bg) !important; background-color: var(--a-bg) !important; }
+.admin-page-root h1, .admin-page-root h2, .admin-page-root h3, .admin-page-root h4,
+body.admin-mode [role='dialog'] h2, body.admin-mode [role='dialog'] h3 {
+  font-family: var(--font-family-stack) !important;
+  letter-spacing: -0.015em;
+  color: var(--a-ink);
+}
+
+/* Khung trang */
+.admin-page-root .admin-container { max-width: 1280px; margin: 0 auto; padding: 0 32px 80px; }
+
+/* Thanh đầu trang */
+.admin-page-root .admin-nav {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  margin: 0 -32px 24px; padding: 14px 32px;
+  border-bottom: 1px solid var(--a-line);
+  background: var(--a-card);
+}
+.admin-nav-brand { min-width: 0; }
+.admin-brand-title { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.3; }
+.admin-brand-sub { margin: 2px 0 0; font-size: 13px; color: var(--a-muted); overflow-wrap: anywhere; }
+.admin-nav-tools { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.admin-user { display: flex; align-items: center; gap: 6px; padding-left: 12px; border-left: 1px solid var(--a-line); }
+.admin-avatar { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; display: inline-grid; place-items: center; background: var(--a-soft); border: 1px solid var(--a-line); color: var(--a-ink-2); font-size: 12px; font-weight: 600; }
+.admin-user-name { font-size: 13px; font-weight: 500; color: var(--a-ink); max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-icon-btn { width: 36px; height: 36px; display: inline-grid; place-items: center; padding: 0; border: 1px solid transparent; border-radius: var(--a-radius); background: none; color: var(--a-muted); cursor: pointer; transition: background-color var(--motion-duration-instant), color var(--motion-duration-instant); }
+.admin-icon-btn:hover { background: var(--a-soft); color: var(--a-ink); }
+.admin-icon-btn:focus-visible { outline: none; box-shadow: var(--a-ring); }
+/* vùng chạm 44px */
+.admin-icon-btn { position: relative; }
+.admin-icon-btn::after { content: ''; position: absolute; inset: -4px; }
+
+/* Tab: chữ và gạch chân, không khối màu */
+.admin-page-root .admin-tabs { display: flex; gap: 4px; margin: 0 0 24px; padding: 0; border-bottom: 1px solid var(--a-line); overflow-x: auto; scrollbar-width: none; }
+.admin-page-root .admin-tabs::-webkit-scrollbar { display: none; }
+.admin-page-root .admin-tab-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 44px; padding: 0 14px; margin-bottom: -1px;
+  border: 0; border-bottom: 2px solid transparent; border-radius: 0;
+  background: none; box-shadow: none;
+  color: var(--a-muted); font: 500 14px/1 var(--font-family-stack); white-space: nowrap; cursor: pointer;
+  transition: color var(--motion-duration-instant), border-color var(--motion-duration-instant);
+}
+.admin-page-root .admin-tab-btn i { font-size: 13px; opacity: 0.8; }
+.admin-page-root .admin-tab-btn:hover { color: var(--a-ink); border-bottom-color: var(--a-line-strong); }
+.admin-page-root .admin-tab-btn.active { background: none; color: var(--a-ink); border-color: var(--a-accent); box-shadow: none; font-weight: 600; }
+.admin-page-root .admin-tab-btn:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--a-accent); border-radius: var(--a-radius) var(--a-radius) 0 0; }
+
+/* Khối nội dung */
+.admin-page-root .admin-section { padding: 28px; border: 1px solid var(--a-line); border-radius: var(--a-radius-lg); background: var(--a-card); box-shadow: none; }
+.admin-page-root .section-heading { text-align: left !important; margin-bottom: 24px; }
+.admin-page-root .section-tag { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 6px; padding: 0; border: 0; background: none; color: var(--a-muted); font-size: 12px; font-weight: 500; letter-spacing: 0.02em; text-transform: none; }
+.admin-page-root .section-title { margin: 0 0 4px; font-size: 22px !important; font-weight: 600; line-height: 1.3; color: var(--a-ink); }
+.admin-page-root .section-subtitle { margin: 0; max-width: 64ch; font-size: 14px; color: var(--a-muted); }
+
+/* Thống kê */
+.admin-page-root .stat-card { padding: 16px; text-align: left; border: 1px solid var(--a-line); border-radius: var(--a-radius-lg); background: var(--a-card); }
+.admin-page-root .stat-num { font-family: var(--font-family-stack); font-size: 28px; font-weight: 600; line-height: 1.2; color: var(--a-ink); font-variant-numeric: tabular-nums; }
+.admin-page-root .stat-label { margin-top: 2px; font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--a-muted); }
+
+/* Bảng */
+.admin-page-root .admin-table { font-size: 14px; }
+.admin-page-root .admin-table th { background: var(--a-soft); color: var(--a-muted); font-size: 12px; font-weight: 600; letter-spacing: 0.02em; }
+.admin-page-root .admin-table th, .admin-page-root .admin-table td { padding: 10px 12px; border-bottom: 1px solid var(--a-line); }
+.admin-page-root .admin-table tbody tr:hover { background: var(--a-soft); }
+
+/* Form */
+body.admin-mode .form-group label { margin-bottom: 6px; font-size: 13px; font-weight: 500; color: var(--a-ink-2); }
+body.admin-mode .form-control {
+  min-height: 40px; padding: 8px 12px;
+  border: 1px solid var(--a-line-strong); border-radius: var(--a-radius);
+  background: var(--a-card); color: var(--a-ink); font-size: 14px; box-shadow: none;
+}
+body.admin-mode .form-control::placeholder { color: var(--a-muted); opacity: 0.8; }
+body.admin-mode .form-control:hover { border-color: var(--a-muted); }
+body.admin-mode .form-control:focus-visible { outline: none; border-color: var(--a-accent); box-shadow: 0 0 0 3px var(--a-accent-soft); }
+body.admin-mode .form-control[aria-invalid='true'] { border-color: var(--a-danger); border-width: 1px; box-shadow: 0 0 0 3px var(--a-danger-soft); }
+body.admin-mode .form-control:disabled { background: var(--a-soft); color: var(--a-muted); }
+body.admin-mode textarea.form-control { min-height: 96px; line-height: 1.5; }
+
+/* Nút */
+body.admin-mode .admin-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 40px; padding: 0 16px;
+  border: 1px solid transparent; border-radius: var(--a-radius);
+  font: 500 14px/1.2 var(--font-family-stack); text-decoration: none; white-space: nowrap;
+  cursor: pointer; box-shadow: none;
+  transition: background-color var(--motion-duration-instant), border-color var(--motion-duration-instant), color var(--motion-duration-instant);
+}
+body.admin-mode .admin-btn-sm { min-height: 32px; padding: 0 12px; font-size: 13px; gap: 6px; }
+body.admin-mode .admin-btn-lg { min-height: 44px; padding: 0 20px; }
+body.admin-mode .admin-btn-full { display: flex; width: 100%; }
+body.admin-mode .admin-btn-icon { display: inline-flex; align-items: center; }
+body.admin-mode .admin-btn:focus-visible { outline: none; box-shadow: var(--a-ring); }
+body.admin-mode .admin-btn:disabled { cursor: not-allowed; opacity: 0.55; }
+body.admin-mode .admin-btn[aria-busy='true'] { cursor: progress; opacity: 0.8; }
+
+body.admin-mode .admin-btn-primary, body.admin-mode .admin-btn-gold { background: var(--a-primary-bg); color: var(--a-primary-fg); border-color: var(--a-primary-line); font-weight: 600; }
+body.admin-mode .admin-btn-primary:hover:not(:disabled), body.admin-mode .admin-btn-gold:hover:not(:disabled) { background: var(--a-primary-hover); border-color: var(--a-muted); }
+body.admin-mode .admin-btn-outline { background: var(--a-card); color: var(--a-ink); border-color: var(--a-line-strong); }
+body.admin-mode .admin-btn-outline:hover:not(:disabled) { background: var(--a-soft); border-color: var(--a-muted); }
+body.admin-mode .admin-btn-ghost { background: transparent; color: var(--a-ink-2); }
+body.admin-mode .admin-btn-ghost:hover:not(:disabled) { background: var(--a-soft); color: var(--a-ink); }
+body.admin-mode .admin-btn-danger { background: var(--a-danger); color: #fff; }
+body.admin-mode .admin-btn-danger:hover:not(:disabled) { background: var(--a-danger-hover); }
+body.admin-mode .admin-btn-danger-soft { background: var(--a-card); color: var(--a-danger); border-color: var(--a-danger-line); }
+body.admin-mode .admin-btn-danger-soft:hover:not(:disabled) { background: var(--a-danger-soft); }
+body.admin-mode .admin-btn-success { background: var(--a-success-soft); color: var(--a-success); border-color: var(--a-success-line); }
+body.admin-mode .admin-btn-success:hover:not(:disabled) { background: #e2f1e7; }
+body.admin-mode .admin-btn:active:not(:disabled) { transform: translateY(1px); }
+
+/* Nút tròn cũ của thiệp và nút gửi RSVP khi xuất hiện trong trang quản trị */
+body.admin-mode .tool-btn { width: auto; min-width: 40px; height: 40px; padding: 0 12px; border-radius: var(--a-radius); border: 1px solid var(--a-line-strong); background: var(--a-card); color: var(--a-ink); font-size: 14px; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+body.admin-mode .tool-btn:hover { transform: none; background: var(--a-soft); color: var(--a-ink); border-color: var(--a-muted); box-shadow: none; }
+body.admin-mode .btn-submit-rsvp { min-height: 44px; padding: 0 20px; border: 1px solid var(--a-primary-line); border-radius: var(--a-radius); background: var(--a-primary-bg); color: var(--a-primary-fg); font-size: 14px; font-weight: 500; box-shadow: none; }
+body.admin-mode .btn-submit-rsvp:hover { transform: none; background: var(--a-primary-hover); box-shadow: none; }
+body.admin-mode .theme-badge-style { color: var(--a-muted); font-size: 12px; font-weight: 500; letter-spacing: 0.02em; text-transform: none; }
+
+@media (max-width: 760px) {
+  .admin-page-root .admin-container { padding: 0 16px 56px; }
+  .admin-page-root .admin-nav { margin: 0 -16px 16px; padding: 12px 16px; }
+  .admin-user-name { display: none; }
+  .admin-page-root .admin-section { padding: 18px 16px; }
+  .admin-page-root .section-title { font-size: 19px !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.admin-mode .admin-btn, .admin-icon-btn, .admin-page-root .admin-tab-btn { transition: none; }
+  body.admin-mode .admin-btn:active:not(:disabled) { transform: none; }
+}
