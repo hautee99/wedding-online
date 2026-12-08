@@ -1645,3 +1645,15 @@ body:has(.wish-bar) .music-dock { display: none; }
 .wish-panel .wish-sign input { font: 600 24px/1.3 var(--font-family-display); }
 .wish-panel .wish-send { font: 600 22px/1 var(--font-family-display); }
 .music-dock .dock-song-title { font: 600 20px/1.2 var(--font-family-display); }
+
+/* Lọc loại thiệp ở trang chủ: thẻ trượt về chỗ mới, thẻ bị lọc thu nhỏ mờ đi, thẻ mới phóng lên */
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; }
+::view-transition-group(*) { animation-duration: .55s; animation-timing-function: cubic-bezier(.22, .8, .24, 1); }
+::view-transition-old(*):only-child { animation: tpl-out .3s cubic-bezier(.5, 0, .75, 0) both; }
+::view-transition-new(*):only-child { animation: tpl-in .5s cubic-bezier(.22, 1, .36, 1) .12s both; }
+@keyframes tpl-out { to { opacity: 0; transform: scale(.86); } }
+@keyframes tpl-in { from { opacity: 0; transform: scale(.9) translateY(24px); } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

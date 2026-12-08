@@ -6,6 +6,8 @@ export interface HomeTemplate {
   note: string;
   cover: string;
   pages: { src: string; alt: string }[];
+  /** Ảnh cưới trong thiệp (bản thu nhỏ), bay ra như polaroid kỷ niệm khi thiệp xoay ở trang chủ */
+  photos?: string[];
 }
 
 /** Thứ tự hiện ở lưới mẫu: mẫu nhiều hiệu ứng (bìa mở, 3D, đèn lồng, pháo…) lên đầu; xen kẽ tông đỏ / sáng / xanh và bìa phong bì / bìa ảnh để hai mẫu cạnh nhau không giống nhau. */
@@ -535,6 +537,78 @@ export const HOME_TEMPLATES: HomeTemplate[] = [
     pages: [{ src: '/home/san-vuon-trang-trang.jpg', alt: 'Một trang bên trong thiệp Sân Vườn Trắng' }],
   },
 ];
+
+/** Ảnh cưới lấy từ chính mỗi mẫu (vài tấm, bản thu nhỏ trong public/home/nho), bay ra như polaroid kỷ niệm khi thiệp xoay ở trang chủ. */
+const MEMORY_PHOTOS: Record<string, string[]> = {
+  'song-hy': ['aodai-01', 'aodai-03', 'aodai-02', 'aodai-06'],
+  'ho-chieu': ['nui-01', 'nui-03', 'nui-02', 'nui-06'],
+  'duyen-dang-04': ['nui-01', 'nui-06', 'nui-07', 'nui-08'],
+  'mau-don-do': ['kimono-01', 'kimono-06', 'kimono-07', 'kimono-08'],
+  'chuyen-bay': ['nui-01', 'nui-03', 'nui-02', 'nui-04'],
+  'thien-nhien-01': ['rung-03', 'rung-02', 'rung-01', 'rung-06'],
+  'hoa-rum': ['kimono-01', 'kimono-06', 'kimono-07', 'kimono-08'],
+  'duyen-dang-blue': ['rung-01', 'rung-06', 'rung-07', 'rung-08'],
+  'nhung-do': ['kimono-01', 'kimono-06', 'kimono-07', 'kimono-08'],
+  'ngoc-lan': ['cuoi-01', 'cuoi-06', 'cuoi-07', 'cuoi-08'],
+  'hoa-dau-biec': ['rung-01', 'rung-06', 'rung-02', 'rung-03'],
+  'duyen-dang-pastel': ['rung-01', 'rung-06', 'rung-07', 'rung-08'],
+  'o-liu': ['rung-01', 'rung-06', 'rung-07', 'rung-02'],
+  'nau-moc': ['nui-01', 'nui-06', 'nui-07', 'nui-08'],
+  'duyen-dang-01': ['kimono-01', 'kimono-06', 'kimono-07', 'kimono-08'],
+  'hoa-be': ['kimono-01', 'kimono-06', 'kimono-02', 'kimono-03'],
+  'cuon-phim': ['nui-06', 'nui-07', 'nui-08', 'nui-09'],
+  'duyen-dang-02': ['cuoi-01', 'cuoi-06', 'cuoi-07', 'cuoi-03'],
+  'truyen-thong-01': ['aodai-01', 'aodai-06', 'aodai-07', 'aodai-08'],
+  'thanh-manh': ['nui-01', 'nui-03', 'nui-02', 'nui-06'],
+  'la-thu': ['rung-01', 'rung-06', 'rung-07', 'rung-03'],
+  'bac-ha': ['rung-01', 'rung-04', 'rung-06', 'rung-07'],
+  'thu-hy': ['aodai-01', 'aodai-06', 'aodai-07', 'aodai-03'],
+  'hoa-hong-do': ['kimono-06', 'kimono-02', 'kimono-03', 'kimono-04'],
+  'hong-pastel': ['rung-01', 'rung-04', 'rung-08', 'rung-09'],
+  'tap-chi-love': ['nui-01', 'nui-06', 'nui-03', 'nui-02'],
+  'vang-do': ['aodai-01', 'aodai-02', 'aodai-03', 'aodai-04'],
+  'kem-hoa-cuc': ['nui-01', 'nui-04', 'nui-03', 'nui-02'],
+  'lan-trang': ['rung-01', 'rung-06', 'rung-07', 'rung-08'],
+  'do-do-viet-tay': ['aodai-01', 'aodai-03', 'aodai-02', 'aodai-06'],
+  'xanh-sage': ['rung-03', 'rung-02', 'rung-01', 'rung-06'],
+  'vang-hoat-hinh': ['rung-03', 'rung-02', 'rung-01', 'rung-06'],
+  'hy-co-dien': ['aodai-01', 'aodai-03', 'aodai-02', 'aodai-06'],
+  'tulip-be': ['rung-01', 'rung-06', 'rung-07', 'rung-03'],
+  'phong-bi-do': ['kimono-01', 'kimono-06', 'kimono-07', 'kimono-08'],
+  'reu-polaroid': ['rung-01', 'rung-06', 'rung-07', 'rung-08'],
+  'hong-nang-ly': ['cuoi-01', 'cuoi-06', 'cuoi-07', 'cuoi-08'],
+  'bach-lua': ['kimono-01', 'kimono-06', 'kimono-07', 'kimono-02'],
+  'vom-trang-do': ['cuoi-01', 'cuoi-06', 'cuoi-07', 'cuoi-08'],
+  'xanh-o-liu': ['rung-01', 'rung-04', 'rung-03', 'rung-02'],
+  'chu-ky-hong': ['rung-01', 'rung-02', 'rung-03', 'rung-06'],
+  'rong-phuong': ['aodai-01', 'aodai-02', 'aodai-03', 'aodai-04'],
+  'sac-be': ['cuoi-03', 'cuoi-02', 'cuoi-01', 'cuoi-06'],
+  'hong-phan': ['rung-01', 'rung-06', 'rung-07', 'rung-08'],
+  'scrapbook-do': ['kimono-01', 'kimono-02', 'kimono-03', 'kimono-06'],
+  'trang-bac': ['cuoi-01', 'cuoi-06', 'cuoi-07', 'cuoi-08'],
+  'doi-co-reu': ['rung-01', 'rung-06', 'rung-03', 'rung-02'],
+  'den-trang': ['nui-01', 'nui-06', 'nui-07', 'nui-08'],
+  'chu-sa': ['aodai-03', 'aodai-02', 'aodai-06', 'aodai-07'],
+  'giay-xam': ['nui-01', 'nui-06', 'nui-03', 'nui-02'],
+  'ruby': ['kimono-01', 'kimono-06', 'kimono-07', 'kimono-08'],
+  'ho-phach': ['nui-01', 'nui-06', 'nui-07', 'nui-03'],
+  'nha-co-hy': ['aodai-01', 'aodai-04', 'aodai-06', 'aodai-07'],
+  'hong-mau-nuoc': ['rung-01', 'rung-03', 'rung-02', 'rung-06'],
+  'hy-ren-do': ['aodai-01', 'aodai-06', 'aodai-02', 'aodai-07'],
+  'rung-trang': ['rung-01', 'rung-06', 'rung-03', 'rung-02'],
+  'do-ruou': ['kimono-01', 'kimono-06', 'kimono-07', 'kimono-08'],
+  'nang-trang': ['cuoi-01', 'cuoi-06', 'cuoi-04', 'cuoi-07'],
+  'hy-vang-do': ['aodai-01', 'aodai-06', 'aodai-07', 'aodai-03'],
+  'lich-kep-giay': ['cuoi-01', 'cuoi-06', 'cuoi-07', 'cuoi-02'],
+  'phuc-hy': ['aodai-01', 'aodai-03', 'aodai-02', 'aodai-06'],
+  'no-do': ['cuoi-01', 'cuoi-03', 'cuoi-02', 'cuoi-06'],
+  'san-vuon-trang': ['cuoi-01', 'cuoi-06', 'cuoi-03', 'cuoi-02'],
+};
+for (const t of HOME_TEMPLATES) {
+  t.photos ??= t.id === 'song-hy-v2-do'
+    ? [1, 2, 3, 4, 5, 6].map((n) => `/home/song-hy-nho-${n}.jpg`)
+    : MEMORY_PHOTOS[t.id]?.map((n) => `/home/nho/${n}.jpg`);
+}
 
 /**
  * Mẫu nổi bật ở vòng thiệp đầu trang: màu nền khi mẫu nằm giữa (tông nhạt để chữ mực luôn đủ tương phản)

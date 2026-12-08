@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { reducedMotion } from './motion';
 import { ContactLinks, hasContact } from '@/components/ContactLinks';
 import { FEATURED, HOME_TEMPLATES, type HomeTemplate } from '@/lib/homeTemplates';
@@ -34,10 +35,76 @@ export default function HomePage() {
   /** Tiến độ thiệp bay từ vòng cung xuống điện thoại: 0 ở vòng cung, 1 đã nằm trong điện thoại, -1 khi tắt hiệu ứng. */
   const travel = useRef({ p: 0 });
   const pickedId = featured[pick]?.t.id;
+  // Mẫu đang xem ở vòng cung đứng đầu danh sách, để tấm thiệp từ điện thoại đáp xuống ngay ô đầu tiên
+  const listed = kind === 'Tất cả' && pickedId
+    ? [...shown.filter((t) => t.id === pickedId), ...shown.filter((t) => t.id !== pickedId)]
+    : shown;
 
   useEffect(() => {
     if (!open) opener.current?.focus({ preventScroll: true });
   }, [open]);
+
+  /** Lưới mẫu: thẻ bay vào khi cuộn tới, các thẻ cùng đợt hiện lần lượt cách nhau 80ms. */
+  const wall = useRef<HTMLDivElement>(null);
+  const listKey = listed.map((t) => t.id).join(',');
+  useEffect(() => {
+    const box = wall.current;
+    if (!box || reducedMotion() || !('IntersectionObserver' in window)) return;
+    box.dataset.reveal = '1';
+    const io = new IntersectionObserver(
+      (entries) => {
+        let n = 0;
+        entries
+          .filter((e) => e.isIntersecting)
+          // Xếp theo hàng rồi theo cột; làm tròn vì thẻ đang xoay nhẹ nên mép trên lệch vài px
+          .sort((a, b) => Math.round(a.boundingClientRect.top / 60) - Math.round(b.boundingClientRect.top / 60) || a.boundingClientRect.left - b.boundingClientRect.left)
+          .forEach((e) => {
+            const el = e.target as HTMLElement;
+            el.style.transitionDelay = `${Math.min(n++, 6) * 80}ms`;
+            el.dataset.in = '1';
+            io.unobserve(el);
+          });
+      },
+      { rootMargin: '0px 0px -8% 0px', threshold: 0.12 },
+    );
+    box.querySelectorAll<HTMLElement>('[data-item]:not([data-in])').forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [listKey]);
+
+  /** Đổi loại thiệp: thẻ còn lại trượt về chỗ mới, thẻ bị lọc thu nhỏ mờ đi, thẻ mới phóng lên. */
+  const pickKind = (k: string) => {
+    const box = wall.current;
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } };
+    if (k === kind || !box || !doc.startViewTransition || reducedMotion()) return setKind(k);
+    // Chỉ đặt tên chuyển cảnh cho thẻ đang nằm trong màn hình để trình duyệt không phải chụp cả 64 thẻ
+    const near = (el: HTMLElement) => {
+      const r = el.getBoundingClientRect();
+      return r.bottom > -200 && r.top < window.innerHeight + 200;
+    };
+    const named: HTMLElement[] = [];
+    const tag = () =>
+      box.querySelectorAll<HTMLElement>('[data-item]').forEach((el) => {
+        if (!near(el)) return;
+        el.style.viewTransitionName = `tpl-${el.dataset.item}`;
+        named.push(el);
+      });
+    tag();
+    const vt = doc.startViewTransition(() => {
+      flushSync(() => setKind(k));
+      // Thẻ mới vào hiện ngay, để phần chuyển cảnh lo việc xuất hiện
+      box.querySelectorAll<HTMLElement>('[data-item]:not([data-in])').forEach((el) => {
+        el.style.transition = 'none';
+        el.dataset.in = '1';
+      });
+      tag();
+    });
+    vt.finished.finally(() =>
+      named.forEach((el) => {
+        el.style.viewTransitionName = '';
+        el.style.transition = '';
+      }),
+    );
+  };
 
   const view = (t: HomeTemplate) => (e: React.MouseEvent<HTMLElement>) => {
     opener.current = e.currentTarget;
@@ -54,12 +121,17 @@ export default function HomePage() {
     const r = e.currentTarget.getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width - 0.5;
     const y = (e.clientY - r.top) / r.height - 0.5;
-    e.currentTarget.style.setProperty('--tx', `${-y * 10}deg`);
-    e.currentTarget.style.setProperty('--ty', `${x * 10}deg`);
+    const st = e.currentTarget.style;
+    st.setProperty('--tx', `${-y * 10}deg`);
+    st.setProperty('--ty', `${x * 10}deg`);
+    // Vệt sáng chạy theo con trỏ, bóng đổ lệch ngược phía ánh sáng
+    st.setProperty('--mx', `${(x + 0.5) * 100}%`);
+    st.setProperty('--my', `${(y + 0.5) * 100}%`);
+    st.setProperty('--sx', `${-x * 18}px`);
+    st.setProperty('--sy', `${-y * 10}px`);
   };
   const untilt = (e: React.PointerEvent<HTMLElement>) => {
-    e.currentTarget.style.removeProperty('--tx');
-    e.currentTarget.style.removeProperty('--ty');
+    ['--tx', '--ty', '--mx', '--my', '--sx', '--sy'].forEach((v) => e.currentTarget.style.removeProperty(v));
   };
 
   return (
@@ -86,7 +158,7 @@ export default function HomePage() {
             ) : (
               <div className={s.kinds} role="group" aria-label="Lọc mẫu thiệp">
                 {kinds.map((k) => (
-                  <button key={k} type="button" aria-pressed={k === kind} onClick={() => setKind(k)}>{k}</button>
+                  <button key={k} type="button" aria-pressed={k === kind} onClick={() => pickKind(k)}>{k}</button>
                 ))}
               </div>
             )}
@@ -101,13 +173,14 @@ export default function HomePage() {
               ))}
             </div>
           ) : (
-            <div className={`${s.wall} ${s.stacks}`}>
-              {shown.map((t, i) => (
-                <div key={t.id} className={s.item}>
+            <div ref={wall} className={`${s.wall} ${s.stacks}`}>
+              {listed.map((t, i) => (
+                <div key={t.id} className={s.item} data-item={t.id}>
                   <button type="button" className={s.stack} onClick={view(t)} onPointerMove={tilt} onPointerLeave={untilt} aria-label={`Xem thử ${t.name}`}>
                     {t.pages.slice(0, 2).map((p, j) => (
                       <img key={p.src} className={s.under} data-j={j} src={p.src} alt="" width={750} height={1624} loading="lazy" />
                     ))}
+                    <span className={s.gloss} aria-hidden="true" />
                     <img className={s.top} data-cover-of={t.id} src={t.cover} alt="" width={750} height={1624} loading={i < 3 ? 'eager' : 'lazy'} />
                   </button>
                   <p className={s.meta}>

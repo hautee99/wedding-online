@@ -123,13 +123,25 @@ export const AdminWeddingBar: React.FC<AdminWeddingBarProps> = ({
           + Tạo Thiệp Cưới Mới
         </AdminButtonPrimary>
 
+        {/* Mở màn sửa thiệp chính: ảnh, chữ, giờ lễ, mẫu, nhạc, xem trước trực tiếp */}
+        <Link
+          href={`/admin/sua/${encodeURIComponent(activeWeddingSlug)}`}
+          className="admin-btn admin-btn-outline admin-btn-md"
+          aria-disabled={!activeWeddingSlug || undefined}
+        >
+          <span className="admin-btn-icon" aria-hidden="true">
+            <i className="fa-solid fa-pen-to-square" style={{ color: 'var(--gold-primary, var(--a-line))' }} />
+          </span>
+          Chỉnh Sửa Thiệp Này
+        </Link>
+
         <AdminButtonOutline
           type="button"
           onClick={onOpenEditModal}
-          icon={<i className="fa-solid fa-pen-to-square" style={{ color: 'var(--gold-primary, var(--a-line))' }} />}
-          title="Chỉnh sửa lại thông tin tên dâu rể, ngày cưới hoặc đường dẫn slug của thiệp này"
+          icon={<i className="fa-solid fa-link" style={{ color: 'var(--gold-primary, var(--a-line))' }} />}
+          title="Đổi tên dâu rể, ngày cưới hoặc đường dẫn (slug) của thiệp này"
         >
-          Chỉnh Sửa Thiệp Này
+          Đổi Tên & Đường Dẫn
         </AdminButtonOutline>
 
         <Link

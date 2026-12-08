@@ -27,35 +27,6 @@ const INITIAL_USERS: User[] = [
       },
     ],
   },
-  {
-    id: 'usr_admin_default',
-    name: 'Hoàng Nam & Thùy Linh',
-    email: 'admin@thiepcuoi.vn',
-    phone: '0988 123 456',
-    image: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?w=400&auto=format&fit=crop&q=80',
-    role: 'admin',
-    createdAt: '2026-01-01T00:00:00.000Z',
-    linkedAccounts: [
-      {
-        provider: 'google',
-        providerId: 'google_seed_hoangnam',
-        email: 'hoangnam.wedding@gmail.com',
-        name: 'Hoàng Nam (Google)',
-        avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80',
-        linkedAt: '2026-01-10T10:00:00.000Z',
-      },
-    ],
-  },
-  {
-    id: 'usr_guest_demo',
-    name: 'Nguyễn Văn An',
-    email: 'guest@example.com',
-    phone: '0912 345 678',
-    image: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=400&auto=format&fit=crop&q=80',
-    role: 'guest',
-    createdAt: '2026-01-15T00:00:00.000Z',
-    linkedAccounts: [],
-  },
 ];
 
 let inMemoryUsers: User[] = [...INITIAL_USERS];

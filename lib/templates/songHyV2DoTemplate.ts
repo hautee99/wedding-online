@@ -2145,6 +2145,142 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
       .envelope-screen .cover-date-day { font-size: 40px; }
       .envelope-screen .envelope-guest { margin-bottom: 12px; font-size: 19px; }
     }
+    /* ===== Bên trong thiệp theo bìa: thẻ ngà khung chỉ vàng kép, tiêu đề serif in hoa giãn chữ,
+       tên viết thư pháp Great Vibes, số Cormorant; bỏ nét vẽ tay, chữ marker và khung phác ===== */
+    :root {
+      --cv-red: #7a1521; --cv-gold: #b8914a; --cv-gold-ink: #85642a; --cv-gold-hi: #ecd09a; --cv-ivory: #fdf9f1; --cv-muted: #6b5a4a;
+      --font-serif: 'Cormorant Garamond', 'Be Vietnam Pro', serif;
+      --font-script: 'Great Vibes', 'Cormorant Garamond', cursive;
+      --font-hand: var(--font-serif);
+      --font-marker: var(--font-serif);
+      --font-family-display: var(--font-serif);
+      --font-family-stack: var(--font-serif);
+      /* Khung chỉ vàng kép vẽ bằng bóng trong, không đụng tới ::before / ::after của thẻ */
+      --cv-frame: inset 0 0 0 9px var(--cv-ivory), inset 0 0 0 10px var(--cv-gold), inset 0 0 0 13px var(--cv-ivory), inset 0 0 0 14px rgba(184, 145, 74, .55);
+      --cv-lift: 0 1px 2px rgba(40, 4, 10, .35), 0 30px 60px -24px rgba(30, 2, 8, .75);
+      --cv-corners: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48'><g fill='none' stroke='%23b8914a' stroke-width='1.2' stroke-linecap='round'><path d='M3 44V15C3 8 8 3 15 3H44'/><path d='M9 44V19C9 13 13 9 19 9H44'/><path d='M15 30c0-9 6-15 15-15'/><circle cx='15' cy='15' r='2.2' fill='%23b8914a' stroke='none'/></g></svg>") top 4px left 4px / 48px no-repeat, url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48'><g fill='none' stroke='%23b8914a' stroke-width='1.2' stroke-linecap='round' transform='matrix(-1 0 0 1 48 0)'><path d='M3 44V15C3 8 8 3 15 3H44'/><path d='M9 44V19C9 13 13 9 19 9H44'/><path d='M15 30c0-9 6-15 15-15'/><circle cx='15' cy='15' r='2.2' fill='%23b8914a' stroke='none'/></g></svg>") top 4px right 4px / 48px no-repeat, url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48'><g fill='none' stroke='%23b8914a' stroke-width='1.2' stroke-linecap='round' transform='matrix(1 0 0 -1 0 48)'><path d='M3 44V15C3 8 8 3 15 3H44'/><path d='M9 44V19C9 13 13 9 19 9H44'/><path d='M15 30c0-9 6-15 15-15'/><circle cx='15' cy='15' r='2.2' fill='%23b8914a' stroke='none'/></g></svg>") bottom 4px left 4px / 48px no-repeat, url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48'><g fill='none' stroke='%23b8914a' stroke-width='1.2' stroke-linecap='round' transform='matrix(-1 0 0 -1 48 48)'><path d='M3 44V15C3 8 8 3 15 3H44'/><path d='M9 44V19C9 13 13 9 19 9H44'/><path d='M15 30c0-9 6-15 15-15'/><circle cx='15' cy='15' r='2.2' fill='%23b8914a' stroke='none'/></g></svg>") bottom 4px right 4px / 48px no-repeat;
+      --cv-paper: radial-gradient(ellipse at 50% 0%, #fffdf8 0%, var(--cv-ivory) 55%, #f6eedf 100%);
+    }
+    body { font: 500 17px/1.5 var(--font-serif); }
+    /* Cormorant mặc định dùng số kiểu cũ (17:30 thấp lệch); ép số thẳng hàng cho mọi chỗ, kể cả chỗ đặt font viết tắt */
+    body, body * { font-variant-numeric: lining-nums !important; }
+
+    /* Đầu thiệp */
+    .role-badge { font: 600 12px/1.3 var(--font-serif); letter-spacing: .3em; text-indent: .3em; text-transform: uppercase; color: var(--cv-gold-ink); margin-bottom: 4px; }
+    .name-serif { font: 400 clamp(34px, 10vw, 44px)/1.15 var(--font-script); color: var(--cv-red); letter-spacing: 0; text-transform: none; }
+    .pagoda-hero-wrap { rotate: 0deg; }
+    .pagoda-hero-svg g[filter] { filter: none; }
+    .pagoda-hero-svg g[filter] path { stroke: var(--cv-gold); stroke-width: 1.4; }
+    .pagoda-hero-svg g[filter] path + path { display: none; }
+    .wave-transition-svg path { filter: none; }
+
+    /* Nền đỏ có hoa văn chỉ vàng như bìa */
+    .red-body-section::before {
+      content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .1; z-index: 0;
+      background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><g fill='none' stroke='%23e9c98a' stroke-width='1'><path d='M32 6L58 32L32 58L6 32Z'/><path d='M32 20L44 32L32 44L20 32Z'/><circle cx='0' cy='0' r='4'/><circle cx='64' cy='0' r='4'/><circle cx='0' cy='64' r='4'/><circle cx='64' cy='64' r='4'/></g></svg>") center top / 64px 64px;
+    }
+
+    /* Thẻ ngà khung chỉ vàng kép, hoa góc */
+    .oriental-bracket-card, .oriental-bracket-card:nth-of-type(even), .gift-popup-card {
+      border: 0; border-image: none; border-radius: 2px; rotate: 0deg; filter: none;
+      background: var(--cv-corners), var(--cv-paper);
+      box-shadow: var(--cv-frame), var(--cv-lift);
+      color: var(--color-text-primary);
+    }
+    .oriental-bracket-card { padding: 40px 26px 38px; }
+    .gift-popup-card { padding: 36px 24px 30px; }
+    @media (max-width: 360px) { .oriental-bracket-card { padding: 36px 18px 32px; } }
+
+    /* Tiêu đề: serif in hoa giãn chữ, gạch chỉ vàng bên dưới */
+    .card-title-red, .countdown-heading, .gift-popup-title {
+      display: block; font: 600 21px/1.35 var(--font-serif); letter-spacing: .2em; text-indent: .2em; text-transform: uppercase;
+      color: var(--cv-red); text-shadow: none; padding: 0 0 14px; margin-bottom: 18px;
+      background: linear-gradient(90deg, transparent, var(--cv-gold), transparent) center bottom / 56% 1px no-repeat;
+    }
+    .album-title-gold, .gift-box-heading {
+      font: 600 22px/1.35 var(--font-serif); letter-spacing: .22em; text-indent: .22em; text-transform: uppercase;
+      color: var(--cv-gold-hi); text-shadow: none; padding-bottom: 14px;
+      background: linear-gradient(90deg, transparent, var(--cv-gold-hi), transparent) center bottom / 40% 1px no-repeat;
+    }
+    @media (max-width: 360px) { .card-title-red, .countdown-heading { font-size: 19px; letter-spacing: .14em; text-indent: .14em; } }
+
+    /* Gia đình */
+    .col-divider { background: linear-gradient(180deg, transparent, var(--cv-gold), transparent); }
+    .parent-role, .child-subrole { font: italic 500 16px/1.35 var(--font-serif); color: var(--cv-muted); letter-spacing: .02em; }
+    .child-subrole { margin-top: 10px; }
+    .parent-name-red { font: 600 19px/1.35 var(--font-serif); color: var(--cv-red); }
+    .child-fullname { font: 400 30px/1.2 var(--font-script); color: var(--cv-red); letter-spacing: 0; }
+    @media (max-width: 360px) { .parent-name-red { font-size: 17px; } }
+
+    /* Thời gian, đếm ngược, địa điểm */
+    .event-time-heading { font: 600 13px/1.4 var(--font-serif); letter-spacing: .22em; text-indent: .22em; text-transform: uppercase; color: var(--cv-gold-ink); }
+    .time-day-row { font: 500 18px/1.4 var(--font-serif); letter-spacing: .04em; }
+    .giant-day-num { font: 600 84px/1 var(--font-serif); font-variant-numeric: lining-nums; color: var(--cv-red); }
+    .giant-month-text, .giant-year-text { font: 600 18px/1.3 var(--font-serif); letter-spacing: .18em; text-transform: uppercase; font-variant-numeric: lining-nums; }
+    .lunar-date-text { font: italic 500 16px/1.4 var(--font-serif); color: var(--cv-muted); }
+    .rb-label { font: 600 12px/1.3 var(--font-serif); letter-spacing: .28em; text-indent: .28em; text-transform: uppercase; color: var(--cv-gold-ink); }
+    .rb-time { font: 600 32px/1.1 var(--font-serif); font-variant-numeric: lining-nums; color: var(--cv-red); }
+    .cd-item { background: none; border: 0; border-bottom: 1px solid var(--cv-gold); border-radius: 0; padding: 0 6px 10px; }
+    .cd-num { font: 600 36px/1 var(--font-serif); font-variant-numeric: lining-nums tabular-nums; color: var(--cv-red); }
+    .cd-txt { font: 600 12px/1.3 var(--font-serif); letter-spacing: .2em; text-transform: uppercase; color: var(--cv-gold-ink); margin-top: 4px; }
+    .venue-title-bold { font: 600 24px/1.25 var(--font-serif); color: var(--cv-red); letter-spacing: .02em; }
+    .venue-address-text { font: 500 17px/1.45 var(--font-serif); color: var(--cv-muted); }
+    .timeline-time-text { font: 600 20px/1.2 var(--font-serif); font-variant-numeric: lining-nums; color: var(--cv-red); }
+    .timeline-desc-col { font: 500 18px/1.35 var(--font-serif); }
+    .timeline-vertical-line { width: 1px; background: linear-gradient(180deg, transparent, var(--cv-gold) 8%, var(--cv-gold) 92%, transparent); }
+    .timeline-center-dot, .timeline-row-v2:nth-child(odd) .timeline-center-dot {
+      width: 9px; height: 9px; rotate: 45deg; border-radius: 0; background: var(--cv-gold); box-shadow: 0 0 0 3px var(--cv-ivory), 0 0 0 4px rgba(184, 145, 74, .55);
+    }
+
+    /* Nút: viên đỏ son viền chỉ vàng như nút Mở thiệp */
+    .btn-maps-link, .gift-popup-copy-btn {
+      min-height: 48px; padding: 12px 28px; rotate: 0deg; border: 0; border-radius: 999px; gap: 10px;
+      background: linear-gradient(180deg, #8f1d2a, #6a121d); color: #f7e6c2;
+      box-shadow: inset 0 0 0 1px rgba(236, 208, 154, .55), inset 0 0 0 4px var(--cv-red), inset 0 0 0 5px rgba(236, 208, 154, .35), 0 10px 22px -10px rgba(70, 6, 16, .7);
+      font: 700 14px/1 var(--font-serif); letter-spacing: .24em; text-transform: uppercase;
+    }
+    .btn-maps-link:hover, .gift-popup-copy-btn:hover {
+      background: linear-gradient(180deg, #9c2231, #74141f);
+      box-shadow: inset 0 0 0 1px rgba(236, 208, 154, .75), inset 0 0 0 4px var(--cv-red), inset 0 0 0 5px rgba(236, 208, 154, .5), 0 14px 26px -10px rgba(70, 6, 16, .75);
+      transform: translateY(-2px);
+    }
+    .btn-maps-link:active, .gift-popup-copy-btn:active { transform: translateY(0) scale(.98); }
+    .btn-maps-link:focus-visible, .gift-popup-copy-btn:focus-visible { outline: 2px solid var(--cv-red); outline-offset: 4px; }
+    .btn-maps-link i, .gift-popup-copy-btn i { color: var(--cv-gold-hi); }
+    .lantern-btn {
+      min-height: 44px; rotate: 0deg; border-radius: 999px; padding: 10px 26px;
+      background: rgba(122, 21, 33, .35); border: 1px solid rgba(236, 208, 154, .7); color: var(--cv-gold-hi);
+      box-shadow: inset 0 0 0 3px rgba(122, 21, 33, .6), inset 0 0 0 4px rgba(236, 208, 154, .3);
+      font: 700 13px/1 var(--font-serif); letter-spacing: .24em; text-transform: uppercase;
+    }
+    .lantern-btn:hover { background: rgba(236, 208, 154, .14); translate: 0 -2px; }
+    .lantern-btn:focus-visible { outline: 2px solid var(--cv-gold-hi); outline-offset: 4px; }
+
+    /* Ảnh: viền ngà mảnh, chỉ vàng */
+    .album-swiper .swiper-slide, .album3d-item {
+      border: 6px solid var(--cv-ivory); border-radius: 2px;
+      box-shadow: 0 0 0 1px rgba(184, 145, 74, .8), 0 18px 34px -14px rgba(30, 2, 8, .7);
+    }
+    .slide-counter-gold { font: 600 15px/1.2 var(--font-serif); letter-spacing: .24em; font-variant-numeric: lining-nums; color: var(--cv-gold-hi); }
+
+    /* Khoảnh khắc, lời chúc, chân trang */
+    .cinematic-tag { font: 600 13px/1.4 var(--font-serif); letter-spacing: .32em; text-transform: uppercase; color: var(--cv-gold-hi); }
+    .cinematic-quote { font: italic 500 22px/1.4 var(--font-serif); }
+    .cinematic-couple-signature { font: 400 42px/1.2 var(--font-script); letter-spacing: 0; text-transform: none; }
+    .env3d-letter-eyebrow { font-family: var(--font-serif); letter-spacing: .3em; text-transform: uppercase; }
+    .env3d-letter-names { font-family: var(--font-script); font-weight: 400; letter-spacing: 0; text-transform: none; }
+    .ienv-hint { font: italic 500 19px/1.35 var(--font-serif); letter-spacing: .02em; }
+    .gift-popup-desc { font: 500 17px/1.45 var(--font-serif); color: var(--cv-muted); }
+    .gift-popup-bank-name { font: 600 13px/1.35 var(--font-serif); letter-spacing: .2em; text-transform: uppercase; color: var(--cv-gold-ink); }
+    .gift-popup-owner-name { font: 600 19px/1.35 var(--font-serif); color: var(--cv-red); }
+    .custom-toast {
+      background: linear-gradient(180deg, #8f1d2a, #6a121d); color: #f7e6c2; border-radius: 999px;
+      box-shadow: inset 0 0 0 1px rgba(236, 208, 154, .55), 0 12px 26px -10px rgba(40, 4, 10, .6);
+      font: 600 16px/1.3 var(--font-serif); letter-spacing: .04em; padding: 12px 26px;
+    }
+    .photo-viewer button, .viewer-note { font: 600 14px/1.2 var(--font-serif); letter-spacing: .2em; text-transform: uppercase; }
+    footer p { font-family: var(--font-serif) !important; font-style: italic; font-size: 18px !important; }
+    footer p:last-child { font: 400 44px/1.2 var(--font-script) !important; font-style: normal; letter-spacing: 0 !important; }
   </style>
 </head>
 <body>

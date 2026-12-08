@@ -41,6 +41,9 @@ const LIVE = [
   ['Hội bạn cấp 3', 'Cuối cùng cũng chịu cưới rồi 🥂'],
 ];
 
+/** Phần cuộn dành cho 5 bước; phần còn lại của đoạn ghim là "cơn mưa hoa": thiệp xoay chậm, cánh hoa toả ra. */
+export const STEP_END = 0.72;
+
 type Step = { title: string; cap: string; img: string; live?: boolean };
 
 /** Phần "Khách mở thiệp sẽ thấy": điện thoại đứng yên giữa màn hình, mỗi đoạn cuộn lật sang một màn hình mới. */
@@ -85,7 +88,7 @@ export default function InsideScroll({ f }: { f: Featured }) {
       const el = sec.current;
       if (!el) return;
       const r = el.getBoundingClientRect();
-      const p = clamp(-r.top / Math.max(1, r.height - window.innerHeight));
+      const p = clamp(-r.top / Math.max(1, r.height - window.innerHeight) / STEP_END);
       setStep(Math.min(n - 1, Math.floor(p * n)));
     };
     const on = () => {
@@ -148,13 +151,18 @@ export default function InsideScroll({ f }: { f: Featured }) {
     if (!el) return;
     const top = el.getBoundingClientRect().top + window.scrollY;
     const span = el.offsetHeight - window.innerHeight;
-    window.scrollTo({ top: top + span * ((i + 0.5) / n), behavior: reducedMotion() ? 'auto' : 'smooth' });
+    window.scrollTo({ top: top + span * STEP_END * ((i + 0.5) / n), behavior: reducedMotion() ? 'auto' : 'smooth' });
   };
 
   const cur = steps[step];
   return (
     <section id="ben-trong" ref={sec} className={s.scrolly} style={{ '--flav': f.color } as React.CSSProperties} aria-labelledby="ben-trong-tieu-de">
       <div className={s.pin}>
+        {/* Nền cơn mưa hoa: tối dần, quầng sáng màu mẫu và tia sáng xoay chậm sau tấm thiệp */}
+        <div className={s.inStorm} aria-hidden="true">
+          <span className={s.stormRays} />
+          <span className={s.stormGlow} />
+        </div>
         <div className={s.inHead}>
           <h2 id="ben-trong-tieu-de" className={s.eyebrow}>Khách mở thiệp sẽ thấy</h2>
           <p key={`t${step}`} className={`${s.inTitle} ${s.rise}`} aria-hidden="true">{cur.title}</p>

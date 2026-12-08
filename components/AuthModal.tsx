@@ -67,9 +67,9 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
     loginWithFacebook('login');
   };
 
-  const handleFillDemo = (demoEmail: string, demoPass: string) => {
+  // Chỉ điền email admin; mật khẩu không bao giờ nằm trong mã của trang
+  const handleFillDemo = (demoEmail: string) => {
     setEmail(demoEmail);
-    setPassword(demoPass);
     setErrorMsg('');
   };
 
@@ -360,12 +360,12 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
             }}
           >
             <div style={{ fontSize: '0.74rem', color: '#64748b', fontWeight: 600, marginBottom: '6px' }}>
-              💡 Điền nhanh tài khoản mẫu:
+              💡 Điền nhanh email quản trị:
             </div>
             <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
               <button
                 type="button"
-                onClick={() => handleFillDemo('phamxuanhaudevit@gmail.com', 'admin123')}
+                onClick={() => handleFillDemo('phamxuanhaudevit@gmail.com')}
                 style={{
                   padding: '5px 12px',
                   borderRadius: '12px',
@@ -379,38 +379,6 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
                 }}
               >
                 👑 Xuân Hậu (Admin: phamxuanhaudevit@gmail.com)
-              </button>
-              <button
-                type="button"
-                onClick={() => handleFillDemo('admin@thiepcuoi.vn', 'admin123')}
-                style={{
-                  padding: '4px 10px',
-                  borderRadius: '12px',
-                  border: '1px solid #cbd5e1',
-                  background: '#ffffff',
-                  fontSize: '0.76rem',
-                  fontWeight: 600,
-                  color: 'var(--ruby-primary)',
-                  cursor: 'pointer',
-                }}
-              >
-                👑 Hoàng Nam (Admin)
-              </button>
-              <button
-                type="button"
-                onClick={() => handleFillDemo('guest@example.com', 'guest123')}
-                style={{
-                  padding: '4px 10px',
-                  borderRadius: '12px',
-                  border: '1px solid #cbd5e1',
-                  background: '#ffffff',
-                  fontSize: '0.76rem',
-                  fontWeight: 600,
-                  color: '#4b5563',
-                  cursor: 'pointer',
-                }}
-              >
-                👤 Nguyễn Văn An (Khách Mời)
               </button>
             </div>
           </div>
