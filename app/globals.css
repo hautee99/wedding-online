@@ -1632,18 +1632,66 @@ body:has(.wish-bar) .music-dock { display: none; }
 /* --------------------------------------------------------------------------
    Nét vẽ tay (theo hau-profile) cho phần nằm ngoài khung thiệp
    -------------------------------------------------------------------------- */
-.wish-panel, .music-dock {
+.music-dock {
   --font-family-display: var(--font-dancing), var(--font-patrick), cursive;
   --font-family-stack: var(--font-patrick), 'Be Vietnam Pro', sans-serif;
 }
-.wish-panel .wish-head h2 { font: 400 40px/1.1 var(--font-sedgwick), var(--font-patrick), cursive; letter-spacing: -0.02em; }
-.wish-entry p { font: 600 24px/1.25 var(--font-family-display); }
-.wish-entry footer, .wish-sign label span, .wish-foot p { font: 400 18px/1.3 var(--font-family-stack); }
-.wish-entry time, .wish-panel .wish-link { font: 400 16px/1.3 var(--font-family-stack); }
-.wish-state, .wish-write span { font: 600 24px/1.3 var(--font-family-display); }
-.wish-panel .wish-write textarea { font: 600 24px/36px var(--font-family-display); }
-.wish-panel .wish-sign input { font: 600 24px/1.3 var(--font-family-display); }
-.wish-panel .wish-send { font: 600 22px/1 var(--font-family-display); }
+
+/* Lưu bút kiểu thiệp in: tiêu đề Cormorant in hoa giãn chữ, chữ Be Vietnam Pro, ô nhập có khung, nút viên đỏ son viền chỉ vàng */
+.wish-panel { --gold: #b8914a; --gold-hi: #ecd09a; }
+.wish-panel .wish-head { padding: 16px 0 10px; border-bottom: 1px solid var(--gold); }
+.wish-panel .wish-head h2 {
+  font: 600 var(--font-size-4xl)/1.2 var(--font-family-display);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+.wish-entry p { font: 500 var(--font-size-2xl)/1.4 var(--font-family-display); }
+.wish-entry footer { font: 500 var(--font-size-md)/1.4 var(--font-family-stack); }
+.wish-state { font: italic 500 var(--font-size-2xl)/1.4 var(--font-family-display); color: var(--color-text-primary); }
+.wish-panel .wish-form { padding-top: 16px; border-top: 1px solid var(--gold); }
+.wish-panel .wish-write, .wish-panel .wish-sign label { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+.wish-panel .wish-write span, .wish-panel .wish-sign label span {
+  font: 600 var(--font-size-sm)/1.2 var(--font-family-display);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+.wish-panel .wish-write textarea,
+.wish-panel .wish-sign input {
+  height: auto;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--color-text-primary);
+  font: 400 16px/1.5 var(--font-family-stack);
+  transition: border-color 200ms, box-shadow 200ms;
+}
+.wish-panel .wish-write textarea { height: 84px; }
+.wish-panel .wish-write textarea::placeholder,
+.wish-panel .wish-sign input::placeholder { color: #8a7f74; opacity: 1; }
+.wish-panel .wish-write textarea:hover,
+.wish-panel .wish-sign input:hover { border-color: var(--gold); }
+.wish-panel .wish-write textarea:focus,
+.wish-panel .wish-sign input:focus { border-color: var(--ink); box-shadow: 0 0 0 3px rgba(107, 30, 43, 0.15); }
+.wish-panel .wish-sign { gap: 12px; margin-top: 12px; }
+.wish-panel .wish-send {
+  flex-shrink: 0;
+  min-width: 96px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 3px var(--gold-hi);
+  font: 600 var(--font-size-md)/1 var(--font-family-display);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.wish-foot p { font: 400 var(--font-size-sm)/1.4 var(--font-family-stack); }
+.wish-panel .wish-link { font: 500 var(--font-size-sm)/1.3 var(--font-family-stack); }
+@media (prefers-reduced-motion: reduce) {
+  .wish-panel .wish-write textarea, .wish-panel .wish-sign input { transition: none; }
+}
 .music-dock .dock-song-title { font: 600 20px/1.2 var(--font-family-display); }
 
 /* Lọc loại thiệp ở trang chủ: thẻ trượt về chỗ mới, thẻ bị lọc thu nhỏ mờ đi, thẻ mới phóng lên */

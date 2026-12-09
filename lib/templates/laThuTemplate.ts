@@ -1,15 +1,16 @@
 import type { WeddingConfig } from '../types';
 import { buildView, countdownHtml, documentHtml, HEART_PATH, img, photoQueue, rsvpHtml, SEAL_HEART, waxSeal } from './shared';
-import { FALL_CSS, heartFallHtml, PAPER, SAMPLE_WISHES } from './motdoiKit';
+import { FALL_CSS, heartFallHtml, PAPER } from './motdoiKit';
 
 /**
- * Mẫu Lá Thư và Thư Hỷ, dựng lại 1:1 theo hai mẫu "Lá thư" (xanh lam, phong bì hồng phấn) và "Thư hỷ" (đỏ đô,
+ * Mẫu Lá Thư và Thư Hỷ, dựng lại 1:1 theo hai mẫu "Lá thư" (chữ hồng đậm, phong bì hồng phấn) và "Thư hỷ" (đỏ đô,
  * phong bì đỏ đô, hoa hồng đỏ) của motdoi.com.vn; hai mẫu cùng bố cục (đo ở khổ 375px, cao 6930px).
  * Bìa: "Thân mời Quý vị & Gia đình", phong bì dấu sáp và hoa, "Chạm vào thiệp để mở", "Thiệp Mời", tên đôi, ngày.
- * Trang: phong bì mở có hai ảnh polaroid và vé "Save our date"; tên đôi "and"; đếm ngược bốn cột; câu "Một tình
+ * Chạm bìa: phong bì mở ngay trên bìa với hai ảnh polaroid và vé "Save our date", rồi bìa mờ đi (chạm lần nữa để vào ngay).
+ * Trang: tên đôi "and"; đếm ngược bốn cột; câu "Một tình
  * yêu được khắc trên tim"; ảnh lớn; thân mời, polaroid chú rể / cô dâu; hai họ; nút Nhà gái / Nhà trai đổi thẻ lễ;
  * lịch tháng trên ảnh, ngày cưới trong tim; Lịch Trình chữ viết tay; Dress code; Album hai cột; Xác Nhận Tham Dự;
- * Sổ Lưu Bút; Lời chúc; Gửi Quà Mừng Cưới thẻ mã QR "Mừng hạnh phúc"; ảnh cuối "Lời cảm ơn!".
+ * Sổ Lưu Bút (lời chúc hiện ở khung Lưu bút live); Gửi Quà Mừng Cưới thẻ mã QR "Mừng hạnh phúc"; ảnh cuối "Lời cảm ơn!".
  * Font: Lora, Pinyon Script giữ đúng bản gốc; Rift → Barlow Condensed, Funky (chữ viết tay) → Ms Madi.
  * Phong bì, vé, hoa và chữ ký mẫu tự vẽ bằng SVG.
  */
@@ -32,7 +33,7 @@ interface Theme {
 }
 
 const BLUE: Theme = {
-  id: LA_THU_ID, a: '#5a7599', ink: '#7b93ab', page: '#ffffff', ftBg: '#d9dde3', dark: '#000000', rgb: '90,117,153',
+  id: LA_THU_ID, a: '#b2566a', ink: '#c27585', page: '#ffffff', ftBg: '#f1e1e4', dark: '#000000', rgb: '178,86,106',
   env: ['#e9cfd2', '#f1dcde', '#eed3d6', '#dbb7bb'], seal: ['#e3b2b8', '#bf848b', '#f7dadc'],
   fl: ['#f0b9c0', '#d9808c', '#ffffff', '#7d8f6a'], overlay: 'rgba(242,241,235,.38)', fall: '#e9a3b0',
 };
@@ -55,7 +56,23 @@ ${FALL_CSS}
 @keyframes ltShine{0%,100%{opacity:.35}50%{opacity:1}}
 .fl{position:absolute;pointer-events:none}
 .fl svg{display:block;width:100%;height:100%;overflow:visible}
-.lt-cv{position:fixed;inset:0;z-index:70;background:#fff;transition:opacity .9s ease 1.2s,visibility 0s linear 2.1s}
+/* Bìa gồm cả cảnh phong bì mở: chạm thì phong bì đóng lùi xuống, phong bì mở hiện ra với ảnh polaroid và vé, rồi cả bìa mờ đi; chạm lần nữa để vào thiệp ngay */
+.lt-cv{position:fixed;inset:0;z-index:70;background:#fff;transform-origin:50% 45%;
+  transition:opacity 1.1s cubic-bezier(.4,0,.2,1) 3.4s,transform 1.4s cubic-bezier(.4,0,.2,1) 3.4s,filter 1.1s ease 3.4s,visibility 0s linear 4.8s}
+.is-open .lt-cv{transform:scale(1.08);filter:blur(5px)}
+@keyframes ltCvOut{from{opacity:1;transform:none;filter:none}to{opacity:0;transform:scale(1.08);filter:blur(5px);visibility:hidden}}
+.lt-skip .lt-cv{animation:ltCvOut .9s cubic-bezier(.4,0,.2,1) forwards}
+/* Trang hiện lên cùng lúc bìa tan: trồi nhẹ từ dưới, các mục đầu trang chờ đến lúc này mới chạy hiệu ứng */
+@keyframes ltPageIn{from{opacity:0;transform:translateY(36px)}to{opacity:1;transform:none}}
+.lt-in .page{animation:ltPageIn 1.4s cubic-bezier(.22,.8,.24,1) backwards}
+html:not(.lt-in) .page [data-anim]{animation-play-state:paused}
+.page [data-anim].in{animation-duration:1.3s;animation-timing-function:cubic-bezier(.22,.8,.24,1)}
+.big{overflow:hidden}
+@keyframes ltKen{from{transform:scale(1.14)}to{transform:none}}
+.big.in img{animation:ltKen 2.6s cubic-bezier(.22,.8,.24,1) both}
+.mc.in h2{animation:zFadeInDown 1.2s cubic-bezier(.22,.8,.24,1) .2s both}
+.mc.in table{animation:zFadeInUp 1.2s cubic-bezier(.22,.8,.24,1) .35s both}
+.mc.in .is-day i{animation:ltPulse 1.6s ease-in-out 1.4s 3}
 .is-open .lt-cv{opacity:0;visibility:hidden;pointer-events:none}
 .lt-cv .in{position:relative;width:375px;height:100%;max-height:812px;margin:0 auto;overflow:hidden}
 .lt-cv .k{position:absolute;left:0;right:0;top:160px;font-family:var(--lo);font-size:12px;letter-spacing:1.6px;color:#555}
@@ -66,7 +83,11 @@ ${FALL_CSS}
 .lt-cv .env::after{content:"";position:absolute;left:10%;right:10%;bottom:-26px;height:20px;border-radius:50%;background:radial-gradient(closest-side,rgba(var(--ar),.18),transparent)}
 .lt-cv .sl{position:absolute;left:128px;top:123px;width:40px;height:40px;transition:opacity .5s,transform .5s}
 .is-open .lt-cv .sl{opacity:0;transform:scale(.5)}
-.is-open .lt-cv .env{transform:translateY(90px)}
+.lt-cv .k,.lt-cv .g,.lt-cv .ln,.lt-cv .tm,.lt-cv .nm,.lt-cv .dt,.lt-cv .fl{transition:opacity .45s}
+.is-open .lt-cv .env{transform:translateY(90px);opacity:0;transition:transform 1s cubic-bezier(.5,.1,.3,1),opacity .6s ease .2s}
+.is-open .lt-cv .k,.is-open .lt-cv .g,.is-open .lt-cv .ln,.is-open .lt-cv .tm,.is-open .lt-cv .nm,.is-open .lt-cv .dt,.is-open .lt-cv .in>.fl{opacity:0}
+.lt-cv .hero{position:absolute;left:0;top:max(0px,calc(50% - 330px));width:375px;opacity:0;visibility:hidden;transition:opacity .6s ease .45s,visibility 0s linear .45s}
+.is-open .lt-cv .hero{opacity:1;visibility:visible}
 .lt-cv .tap{position:absolute;left:0;right:0;top:536px;display:flex;align-items:center;justify-content:center;gap:10px;font-family:var(--lo);font-size:11px;letter-spacing:2.4px;color:#777;transition:opacity .4s}
 .lt-cv .tap::before,.lt-cv .tap::after{content:"";width:22px;height:1px;background:#999}
 .is-open .lt-cv .tap{opacity:0}
@@ -74,6 +95,9 @@ ${FALL_CSS}
 .lt-cv .nm{position:absolute;left:0;right:0;top:597px;font-family:var(--lo);font-size:17px;line-height:26px;color:var(--a)}
 .lt-cv .dt{position:absolute;left:0;right:0;top:625px;font-family:var(--lo);font-size:13px;color:var(--a)}
 .lt-cv button{position:absolute;inset:0;z-index:3;border:0;background:none;cursor:pointer}
+.is-open .lt-cv{pointer-events:auto}
+.lt-skip .lt-cv{pointer-events:none}
+@media (prefers-reduced-motion:reduce){.lt-cv,.is-open .lt-cv{transform:none;filter:none;transition:opacity .4s ease 1.2s,visibility 0s linear 1.6s}.lt-in .page,.big.in img,.mc.in h2,.mc.in table,.mc.in .is-day i{animation:none}}
 .hero{position:relative;height:600px;overflow:hidden}
 .hero .eb,.hero .ef{position:absolute}
 .hero .eb{left:28px;top:225px;width:313px;height:359px}
@@ -90,7 +114,7 @@ ${FALL_CSS}
 .hero .tk .b{top:47px;font-size:21.4px;line-height:32px;letter-spacing:.86px}
 .hero .tk .w{top:83px;font-family:var(--py);font-size:17.9px;line-height:27px;rotate:-1deg}
 .hero .tk .s{position:absolute;left:13px;top:30px;width:24px;height:111px;writing-mode:vertical-rl;font-family:var(--lo);font-size:10.7px;letter-spacing:.4px;text-transform:uppercase;text-align:center}
-.nm2{display:flex;align-items:baseline;justify-content:center;gap:16px;margin-top:9px;font-size:23.2px;line-height:35px;text-transform:uppercase}
+.nm2{display:flex;align-items:baseline;justify-content:center;gap:16px;margin-top:56px;font-size:23.2px;line-height:35px;text-transform:uppercase}
 .nm2 i{font-family:var(--fk);font-style:normal;text-transform:none}
 .cd{display:flex;justify-content:center;margin-top:35px}
 .cd-cell{display:flex;flex-direction:column;align-items:center;width:68px;color:var(--a)}
@@ -185,16 +209,6 @@ ${FALL_CSS}
 .bt svg,.rsvp button[type=submit] svg{width:14px;height:14px}
 .gb{position:relative;margin:16px 14px 0;height:520px;border-radius:10.7px;box-shadow:0 3.6px 3.6px rgba(0,0,0,.2);overflow:hidden}
 .gb img{width:100%;height:100%;object-fit:cover;display:block}
-.gb small{position:absolute;right:12px;top:10px;font-size:12.5px;text-transform:uppercase;color:#333}
-.wh{display:flex;justify-content:space-between;align-items:baseline;margin:20px 18px 0}
-.wh strong{font-family:var(--fk);font-weight:400;font-size:25px;line-height:37px;color:var(--a)}
-.wh span{font-size:13.4px;text-transform:uppercase}
-.wi{margin:10px 14px 0;padding:13px 13px 14px;border-radius:10.7px;box-shadow:0 2.7px 3.6px rgba(0,0,0,.18)}
-.wi .h{display:flex;align-items:center;gap:7px}
-.wi .h svg{width:57px;height:21px;flex:none}
-.wi .h strong{flex:1;font-weight:700;font-size:14.3px;text-transform:uppercase;color:var(--a)}
-.wi .h time{font-size:12.5px;opacity:.7}
-.wi p{font-family:var(--lo);font-size:13.4px;line-height:21.4px;margin-top:6px}
 .gq{padding:18px 29px 0}
 .gq .cd2{display:flex;gap:12px;margin-top:14px;padding:10px;border-radius:5.4px;border:1px solid rgba(0,0,0,.7);background:var(--a);color:#fff}
 .gq .cd2:first-child{margin-top:0}
@@ -250,9 +264,9 @@ const TICKET = `<svg viewBox="0 0 263 168" preserveAspectRatio="none" aria-hidde
 const HEART = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART_PATH}" fill="currentColor"/></svg>`;
 const PIN = `<svg class="pin" viewBox="0 0 16 20" aria-hidden="true"><path d="M8 0a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.6A2.6 2.6 0 1 1 8 4.4a2.6 2.6 0 0 1 0 5.2z" fill="currentColor"/></svg>`;
 const ico = (d: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const sig = (k: number) => `<svg viewBox="0 0 57 21" aria-hidden="true"><path d="M3 ${13 + k}C8 5 12 17 17 10s8 6 12 1 6-6 10-1 8 1 15-3" fill="none" stroke="#222" stroke-width="1.3" stroke-linecap="round"/></svg>`;
 
 const JS = `<script>(function(){
+var cv=document.querySelector('.lt-cv'),rt=document.documentElement,lt;function reveal(){clearTimeout(lt);rt.classList.add('lt-in')}if(cv)cv.addEventListener('click',function(){if(!rt.classList.contains('is-open'))return;if(cv.dataset.armed){if(!rt.classList.contains('lt-skip')){rt.classList.add('lt-skip');reveal()}return}cv.dataset.armed='1';lt=setTimeout(reveal,window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches?1200:3300)});
 document.querySelectorAll('[data-side]').forEach(function(b){b.addEventListener('click',function(){var k=b.getAttribute('data-side');document.querySelectorAll('[data-side]').forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false')});document.querySelectorAll('[data-for]').forEach(function(p){p.hidden=p.getAttribute('data-for')!==k&&p.getAttribute('data-for')!=='all'})})});
 document.querySelectorAll('.stp').forEach(function(s){var o=s.querySelector('output'),h=s.querySelector('input');function set(n){n=Math.max(1,Math.min(10,n));o.textContent=n;h.value=n}s.querySelector('[data-dec]').addEventListener('click',function(){set(+h.value-1)});s.querySelector('[data-inc]').addEventListener('click',function(){set(+h.value+1)});var f=s.closest('form');if(f)f.addEventListener('reset',function(){setTimeout(function(){set(1)})})});
 var s=document.querySelector('[data-sign]');if(s)s.addEventListener('click',function(){var f=document.querySelector('.rsvp textarea');if(f){f.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(function(){f.focus()},500)}});
@@ -329,28 +343,28 @@ function renderLetter(config: WeddingConfig, guestName: string, T: Theme): strin
     <p class="tm c">Thiệp Mời</p>
     <p class="nm c up">${g.name} &amp; ${b.name}</p>
     ${v.hasDate ? `<p class="dt c">${v.day}.${v.month}.${v.yearStr}</p>` : ''}
+    <div class="hero">
+      <span class="eb">${envBack(T.env)}</span>
+      <span class="fl" style="left:2px;top:246px;width:75px;height:154px;z-index:1">${A.calla}</span>
+      ${hero ? `<span class="pol" style="left:25px;top:130px;width:190px;height:268px;rotate:-5deg"><img src="${hero}" alt="${alt}" style="left:13px;top:21px;width:160px;height:197px" /></span>` : ''}
+      ${p2 ? `<span class="pol" style="left:160px;top:65px;width:178px;height:261px;rotate:3deg"><img src="${p2}" alt="${alt}" style="left:14px;top:21px;width:152px;height:191px" /></span>` : ''}
+      <span class="fl" style="left:125px;top:46px;width:66px;height:115px;z-index:2">${A.top}</span>
+      <span class="fl" style="left:186px;top:266px;width:83px;height:68px;z-index:2">${A.hydr}</span>
+      <div class="tk">${TICKET}<p class="a">Save our date</p>${v.hasDate ? `<p class="b">${v.day}.${v.month}.${v.yearStr}</p>` : ''}<p class="w">We're getting married!</p><span class="s">${short(g.name)} - ${short(b.name)}</span></div>
+      <span class="ef">${envFront(T.env)}</span>
+      <span class="fl" style="left:38px;top:372px;width:46px;height:71px;z-index:4">${A.blue}</span>
+      <span class="fl" style="left:271px;top:293px;width:96px;height:196px;z-index:4">${A.right}</span>
+      <span class="fl" style="left:4px;top:455px;width:101px;height:189px;z-index:4">${A.left}</span>
+    </div>
     <button type="button" data-open aria-label="Mở thiệp của ${g.name} và ${b.name}"></button>
   </div>
 </div>
 ${heartFallHtml(T.fall, 10)}
 <div class="page">
-  <section class="hero">
-    <span class="eb">${envBack(T.env)}</span>
-    <span class="fl" style="left:2px;top:246px;width:75px;height:154px;z-index:1">${A.calla}</span>
-    ${hero ? `<span class="pol" style="left:25px;top:130px;width:190px;height:268px;rotate:-5deg"><img src="${hero}" alt="${alt}" style="left:13px;top:21px;width:160px;height:197px" /></span>` : ''}
-    ${p2 ? `<span class="pol" style="left:160px;top:65px;width:178px;height:261px;rotate:3deg"><img src="${p2}" alt="${alt}" style="left:14px;top:21px;width:152px;height:191px" /></span>` : ''}
-    <span class="fl" style="left:125px;top:46px;width:66px;height:115px;z-index:2">${A.top}</span>
-    <span class="fl" style="left:186px;top:266px;width:83px;height:68px;z-index:2">${A.hydr}</span>
-    <div class="tk">${TICKET}<p class="a">Save our date</p>${v.hasDate ? `<p class="b">${v.day}.${v.month}.${v.yearStr}</p>` : ''}<p class="w">We're getting married!</p><span class="s">${short(g.name)} - ${short(b.name)}</span></div>
-    <span class="ef">${envFront(T.env)}</span>
-    <span class="fl" style="left:38px;top:372px;width:46px;height:71px;z-index:4">${A.blue}</span>
-    <span class="fl" style="left:271px;top:293px;width:96px;height:196px;z-index:4">${A.right}</span>
-    <span class="fl" style="left:4px;top:455px;width:101px;height:189px;z-index:4">${A.left}</span>
-  </section>
   <p class="nm2" data-anim="fadeInUp">${g.name}<i>and</i>${b.name}</p>
-  ${countdownHtml(v)}
-  <p class="qt">“ Một tình yêu được khắc trên tim ”</p>
-  ${bigP ? `<div class="big">${img(bigP, alt)}</div>` : ''}
+  <div data-anim="fadeInUp" class="d5">${countdownHtml(v)}</div>
+  <div data-anim="fadeIn" class="d1"><p class="qt">“ Một tình yêu được khắc trên tim ”</p></div>
+  ${bigP ? `<div class="big" data-anim="fadeIn">${img(bigP, alt)}</div>` : ''}
   <section class="iv">
     <p class="k" data-anim="fadeInUp">Thân mời</p>
     <p class="g" data-anim="fadeInUp">${guest}</p><i class="ln"></i>
@@ -361,21 +375,20 @@ ${heartFallHtml(T.fall, 10)}
   </section>
   <section class="fam"><div data-anim="fadeInUp"><p>Nhà trai</p>${par(g)}</div><div data-anim="fadeInUp"><p>Nhà gái</p>${par(b)}</div></section>
   <section class="evs">
-    ${ceremony ? `<div class="sw" role="tablist" aria-label="Xem lễ của nhà gái hoặc nhà trai"><button type="button" role="tab" data-side="gai" aria-selected="true">Nhà gái</button><button type="button" role="tab" data-side="trai" aria-selected="false">Nhà trai</button></div>` : ''}
+    ${ceremony ? `<div class="sw" data-anim="fadeInUp" role="tablist" aria-label="Xem lễ của nhà gái hoặc nhà trai"><button type="button" role="tab" data-side="gai" aria-selected="true">Nhà gái</button><button type="button" role="tab" data-side="trai" aria-selected="false">Nhà trai</button></div>` : ''}
     ${ceremony ? `${ev('Lễ Vu Quy', ceremony.time, 'gai', 'Tư gia nhà gái')}${ev('Lễ Thành Hôn', ceremony.time, 'trai', 'Tư gia nhà trai')}` : ''}
     ${ev('Tiệc Cưới', v.time, 'all', venue)}
   </section>
-  ${v.hasDate ? `<section class="mc">${calP ? img(calP, '') : ''}<p class="y">${v.yearStr}</p><h2>Tháng ${Number(v.month)}</h2>${calTable(v)}<p class="wd">${v.weekday} · ${v.day}.${v.month}.${v.yearStr}</p></section>` : ''}
-  ${v.schedule.length ? `<section class="sec"><h2 class="sh">Lịch Trình</h2><ol class="sch ppr" data-anim="fadeInUp">${v.schedule.map((s) => `<li><time>${s.time}</time><i></i><span>${s.title}</span></li>`).join('')}</ol>
-  <div class="dc"><em>Dress code</em><div aria-label="Gợi ý màu trang phục: trắng, be, đỏ rượu"><i style="background:#fff"></i><i style="background:#d9c7b8"></i><i style="background:#8f1d2c"></i></div></div></section>` : ''}
-  ${alb.length ? `<section class="sec" style="padding-top:44px"><h2 class="sh">Album Hình Cưới</h2><p class="dsc">Những khoảnh khắc đáng nhớ mà chúng tôi trân quý nhất trên chặng đường yêu thương — xin gửi đến bạn như một lời chia sẻ niềm hạnh phúc.</p><div class="alb">${alb.map((x, i) => `<span data-anim="${i % 2 ? 'fadeInRight' : 'fadeInLeft'}">${img(x, alt)}</span>`).join('')}</div></section>` : ''}
-  <section class="sec" style="padding-top:30px"><h2 class="sh">Xác Nhận Tham Dự</h2><p class="dsc" style="padding:0 9px;margin-top:6px">Xin hãy dành chút thời gian xác nhận để chúng tôi chuẩn bị đón tiếp thật chu đáo!</p><div class="rs">${rsvp}</div></section>
-  <section class="sec" style="padding-top:34px"><h2 class="sh">Sổ Lưu Bút</h2><p class="dsc" style="margin-top:6px">Để lại một chữ ký và vài dòng yêu thương — trang sổ này sẽ theo chúng tôi suốt chặng đường phía trước.</p>
-    <div class="gb" data-anim="fadeInUp">${gbP ? img(gbP, alt) : ''}${v.real ? '' : '<small>2 chữ ký</small>'}</div>
-    <div style="padding:15px 29px 0"><button type="button" class="bt" data-sign>${ico('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>')}Ký tên &amp; gửi lời chúc</button></div>
-    ${v.real ? '' : `<p class="wh"><strong>Lời chúc</strong><span>${SAMPLE_WISHES.length} lời chúc</span></p>${SAMPLE_WISHES.map(([n, d, m], i) => `<article class="wi ppr" data-anim="fadeInUp"><p class="h">${sig(i)}<strong>${n}</strong><time>${d}</time></p><p>${m}</p></article>`).join('')}`}
+  ${v.hasDate ? `<section class="mc" data-anim="fadeIn">${calP ? img(calP, '') : ''}<p class="y">${v.yearStr}</p><h2>Tháng ${Number(v.month)}</h2>${calTable(v)}<p class="wd">${v.weekday} · ${v.day}.${v.month}.${v.yearStr}</p></section>` : ''}
+  ${v.schedule.length ? `<section class="sec"><h2 class="sh" data-anim="fadeInUp">Lịch Trình</h2><ol class="sch ppr" data-anim="fadeInUp">${v.schedule.map((s) => `<li><time>${s.time}</time><i></i><span>${s.title}</span></li>`).join('')}</ol>
+  <div class="dc" data-anim="fadeInUp"><em>Dress code</em><div aria-label="Gợi ý màu trang phục: trắng, be, đỏ rượu"><i style="background:#fff"></i><i style="background:#d9c7b8"></i><i style="background:#8f1d2c"></i></div></div></section>` : ''}
+  ${alb.length ? `<section class="sec" style="padding-top:44px"><h2 class="sh" data-anim="fadeInUp">Album Hình Cưới</h2><p data-anim="fadeInUp" class="dsc d5">Những khoảnh khắc đáng nhớ mà chúng tôi trân quý nhất trên chặng đường yêu thương — xin gửi đến bạn như một lời chia sẻ niềm hạnh phúc.</p><div class="alb">${alb.map((x, i) => `<span data-anim="${i % 2 ? 'fadeInRight' : 'fadeInLeft'}">${img(x, alt)}</span>`).join('')}</div></section>` : ''}
+  <section class="sec" style="padding-top:30px"><h2 class="sh" data-anim="fadeInUp">Xác Nhận Tham Dự</h2><p data-anim="fadeInUp" class="dsc d5" style="padding:0 9px;margin-top:6px">Xin hãy dành chút thời gian xác nhận để chúng tôi chuẩn bị đón tiếp thật chu đáo!</p><div class="rs" data-anim="fadeInUp">${rsvp}</div></section>
+  <section class="sec" style="padding-top:34px"><h2 class="sh" data-anim="fadeInUp">Sổ Lưu Bút</h2><p data-anim="fadeInUp" class="dsc d5" style="margin-top:6px">Để lại một chữ ký và vài dòng yêu thương — trang sổ này sẽ theo chúng tôi suốt chặng đường phía trước.</p>
+    <div class="gb" data-anim="fadeInUp">${gbP ? img(gbP, alt) : ''}</div>
+    <div style="padding:15px 29px 0" data-anim="fadeInUp"><button type="button" class="bt" data-sign>${ico('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>')}Ký tên &amp; gửi lời chúc</button></div>
   </section>
-  ${v.gifts.length ? `<section class="sec" style="padding-top:40px"><h2 class="sh shc">Gửi Quà Mừng Cưới</h2><div class="gq">${gifts}</div></section>` : ''}
+  ${v.gifts.length ? `<section class="sec" style="padding-top:40px"><h2 class="sh shc" data-anim="fadeInUp">Gửi Quà Mừng Cưới</h2><div class="gq">${gifts}</div></section>` : ''}
   <footer class="ft">${endP ? img(endP, alt) : ''}<div class="bd"><h2 data-anim="fadeIn">Lời cảm ơn!</h2><p data-anim="fadeInUp">Cảm ơn bạn đã dành tình cảm cho chúng mình! Sự hiện diện của bạn là món quà quý giá nhất, khiến ngày trọng đại của chúng mình thêm trọn vẹn.</p></div></footer>
 </div>
 ${JS}`;

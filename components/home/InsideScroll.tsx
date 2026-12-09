@@ -158,11 +158,8 @@ export default function InsideScroll({ f }: { f: Featured }) {
   return (
     <section id="ben-trong" ref={sec} className={s.scrolly} style={{ '--flav': f.color } as React.CSSProperties} aria-labelledby="ben-trong-tieu-de">
       <div className={s.pin}>
-        {/* Nền cơn mưa hoa: tối dần, quầng sáng màu mẫu và tia sáng xoay chậm sau tấm thiệp */}
-        <div className={s.inStorm} aria-hidden="true">
-          <span className={s.stormRays} />
-          <span className={s.stormGlow} />
-        </div>
+        {/* Nền cơn mưa hoa: một lớp màu phẳng theo mẫu, không quầng sáng hay tia sáng */}
+        <div className={s.inStorm} aria-hidden="true" />
         <div className={s.inHead}>
           <h2 id="ben-trong-tieu-de" className={s.eyebrow}>Khách mở thiệp sẽ thấy</h2>
           <p key={`t${step}`} className={`${s.inTitle} ${s.rise}`} aria-hidden="true">{cur.title}</p>

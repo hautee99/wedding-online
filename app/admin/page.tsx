@@ -5,7 +5,8 @@ import { DEFAULT_CONFIG, DEFAULT_ALBUM_PHOTOS, THEMES_CATALOG } from '@/lib/defa
 import { WeddingConfig, RsvpEntry, LookbookPhoto } from '@/lib/types';
 import { saveClientConfig } from '@/lib/config';
 import { saveClientRsvpList } from '@/lib/rsvpStorage';
-import { generateGuestSlug, generateWeddingSlug } from '@/lib/guestMapping';
+import { generateWeddingSlug } from '@/lib/guestMapping';
+import { guestCode, guestUrl, guestsOf } from '@/lib/guestLinks';
 import { uploadMediaToCloudinary } from '@/lib/cloudinaryService';
 import {
   getAllWeddings,
@@ -107,17 +108,43 @@ export default function AdminPage() {
   });
 
   // Tab 2 state: batch generator
-  const [batchInput, setBatchInput] = useState(
-    'Anh Nam & Gia Đình\nChị Hoa & Người Thương\nBác Ba & Gia Đình\nBạn Thân Chí Cốt'
-  );
+  const [batchInput, setBatchInput] = useState('');
   const [urlFormat, setUrlFormat] = useState<'slug' | 'dash' | 'encoded'>('slug');
   const [domainPrefix, setDomainPrefix] = useState('');
   const [generatedLinks, setGeneratedLinks] = useState<
     { originalName: string; slug: string; fullUrl: string }[]
   >([]);
 
+  /** Nạp danh sách khách đã lưu của một thiệp vào ô tên và bảng link (mỗi tên lấy mã link tạo gần nhất). */
+  const showGuests = (cfg: WeddingConfig, slug: string) => {
+    const list = guestsOf(cfg.guestMap);
+    const base = domainPrefix.replace(/\/+$/, '') || window.location.origin;
+    setBatchInput(list.map((g) => g.name).join('\n'));
+    setGeneratedLinks(list.map((g) => ({ originalName: g.name, slug: g.code, fullUrl: guestUrl(base, slug, g.code) })));
+  };
+
   // Tab 5 state: RSVP filter
   const [rsvpFilter, setRsvpFilter] = useState<'all' | 'trai' | 'gai' | 'yes' | 'no'>('all');
+
+  // Từ nút "Tạo thiệp này" ở trang chủ: mở sẵn hộp tạo thiệp với mẫu, tên và ngày khách vừa xem thử
+  // Chờ đăng nhập admin xong mới đọc, để tham số không mất khi phải đăng nhập trước
+  useEffect(() => {
+    if (!isAuthorizedAdmin) return;
+    const q = new URLSearchParams(window.location.search);
+    if (q.get('tao') !== '1') return;
+    const theme = q.get('theme');
+    const groom = q.get('groom')?.trim().slice(0, 40);
+    const bride = q.get('bride')?.trim().slice(0, 40);
+    const date = q.get('date');
+    if (theme && THEMES_CATALOG.some((t) => t.id === theme)) setCreateTheme(theme);
+    if (groom) { setCreateGroomName(groom); setCreateGroomFullName(groom); }
+    if (bride) { setCreateBrideName(bride); setCreateBrideFullName(bride); }
+    if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) setCreateWeddingDate(`${date}T11:00`);
+    setIsManualSlug(false);
+    setActiveTab('weddings');
+    setIsCreateModalOpen(true);
+    window.history.replaceState(null, '', window.location.pathname);
+  }, [isAuthorizedAdmin]);
 
   // Tự động sinh slug khi thay đổi tên chú rể, tên cô dâu, ngày cưới
   useEffect(() => {
@@ -158,6 +185,7 @@ export default function AdminPage() {
         if (!isMounted) return;
         if (weddingCfg) {
           setConfig(weddingCfg);
+          showGuests(weddingCfg, targetSlug);
           if (weddingCfg.theme) {
             document.body.setAttribute('data-theme', weddingCfg.theme);
           }
@@ -191,6 +219,7 @@ export default function AdminPage() {
       const targetConfig = await getWeddingConfig(newSlug);
       if (targetConfig) {
         setConfig(targetConfig);
+        showGuests(targetConfig, newSlug);
         if (targetConfig.theme) {
           document.body.setAttribute('data-theme', targetConfig.theme);
         }
@@ -248,6 +277,7 @@ export default function AdminPage() {
       setWeddingList(list);
       setActiveWeddingSlug(cleanSlug);
       setConfig(created);
+      showGuests(created, cleanSlug);
       if (created.theme) {
         document.body.setAttribute('data-theme', created.theme);
       }
@@ -364,6 +394,7 @@ export default function AdminPage() {
       const targetConfig = await getWeddingConfig(w.id);
       if (targetConfig) {
         setConfig(targetConfig);
+        showGuests(targetConfig, w.id);
         setEditGroomName(targetConfig.groom?.name || w.groomName);
         setEditGroomFullName(targetConfig.groom?.fullName || '');
         setEditBrideName(targetConfig.bride?.name || w.brideName);
@@ -445,18 +476,12 @@ export default function AdminPage() {
     const newGuestMap: Record<string, string> = { ...config.guestMap };
 
     const results = lines.map((name) => {
-      let slug = '';
-      if (urlFormat === 'slug') {
-        slug = generateGuestSlug(name).replace(/-/g, '');
-      } else if (urlFormat === 'dash') {
-        slug = generateGuestSlug(name);
-      } else {
-        slug = encodeURIComponent(name);
-      }
+      // Cùng cách tạo mã với mục Link mời từng khách ở trang sửa thiệp
+      const slug = guestCode(name, urlFormat);
 
       newGuestMap[slug.toLowerCase()] = name;
 
-      const fullUrl = `${base}/${activeWeddingSlug}?to=${slug}`;
+      const fullUrl = guestUrl(base, activeWeddingSlug, slug);
       return {
         originalName: name,
         slug,
@@ -1051,6 +1076,7 @@ export default function AdminPage() {
         {/* TAB 2: Batch Link Generator */}
         <div className={`admin-section ${activeTab === 'batch' ? 'active' : ''}`}>
           <BatchGeneratorTab
+            wedding={{ slug: activeWeddingSlug, title: [config.groom?.name, config.bride?.name].filter(Boolean).join(' & '), saved: Object.keys(config.guestMap || {}).length }}
             batchInput={batchInput}
             setBatchInput={setBatchInput}
             urlFormat={urlFormat}

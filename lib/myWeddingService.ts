@@ -71,6 +71,8 @@ export async function readMine(uid: string, rawSlug: unknown, db: Firestore = re
 export async function saveMine(uid: string, rawSlug: unknown, raw: unknown, db: Firestore = requireAdminDb()): Promise<MyWedding> {
   const slug = await assertOwner(uid, rawSlug, db);
   const w = check(raw, ownPhoto(slug));
-  await weddings(db).doc(slug).update({ ...toConfig(w), updatedAt: FieldValue.serverTimestamp() });
+  // Danh sách khách (guestMap) do mục Link mời từng khách quản lý riêng: lưu thiệp không được xoá nó
+  const { guestMap: _guests, ...config } = toConfig(w);
+  await weddings(db).doc(slug).update({ ...config, updatedAt: FieldValue.serverTimestamp() });
   return w;
 }

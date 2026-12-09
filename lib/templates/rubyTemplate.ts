@@ -1,4 +1,5 @@
 import type { WeddingConfig } from '../types';
+import { solarToLunar } from '../lunar';
 import { buildView, countdownHtml, documentHtml, giftsHtml, HEART_PATH, img, photoQueue, rsvpHtml } from './shared';
 
 /**
@@ -92,17 +93,10 @@ const HEART = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART_PATH
 
 /** Ngày âm của từng ngày dương, mùng 1 ghi kèm tháng; không tính được thì bỏ trống. */
 function lunarDays(year: number, month: number, days: number): string[] {
-  try {
-    const fmt = new Intl.DateTimeFormat('en-u-ca-chinese', { day: 'numeric', month: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' });
-    return Array.from({ length: days }, (_, i) => {
-      const parts = fmt.formatToParts(new Date(Date.UTC(year, month, i + 1, 5)));
-      const d = parts.find((p) => p.type === 'day')?.value || '';
-      const m = (parts.find((p) => p.type === 'month')?.value || '').replace(/\D/g, '');
-      return d === '1' && m ? `1/${m}` : d;
-    });
-  } catch {
-    return [];
-  }
+  return Array.from({ length: days }, (_, i) => {
+    const l = solarToLunar(i + 1, month + 1, year);
+    return l.day === 1 ? `1/${l.month}` : String(l.day);
+  });
 }
 
 export function renderRubyHtml(config: WeddingConfig, guestName = 'Quý Khách'): string {

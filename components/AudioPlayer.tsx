@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { AUDIO_PLAYLIST } from '@/lib/defaultData';
 import { AudioTrack } from '@/lib/types';
+import { keepClip, parseClip } from '@/lib/musicClip';
 
 interface AudioPlayerProps {
   playlist?: AudioTrack[];
@@ -85,6 +86,13 @@ export default function AudioPlayer({ playlist = AUDIO_PLAYLIST, autoplayOnOpen 
     return () => window.removeEventListener('wedding:opened', onOpened);
   }, [autoplayOnOpen]);
 
+  // Bài có chọn đoạn yêu thích (link có đuôi #t=bắt đầu,kết thúc): chỉ phát và lặp đoạn đó
+  const clip = parseClip(currentTrack.src);
+  useEffect(() => {
+    const a = audioRef.current;
+    return a ? keepClip(a, parseClip(currentTrack.src)) : undefined;
+  }, [currentTrack.src]);
+
   // Đổi bài khi đang phát thì phát tiếp bài mới
   useEffect(() => {
     if (!keepPlaying.current) return;
@@ -96,7 +104,7 @@ export default function AudioPlayer({ playlist = AUDIO_PLAYLIST, autoplayOnOpen 
     <>
       <audio
         ref={audioRef}
-        src={currentTrack.src}
+        src={clip.src}
         preload="auto"
         onPlay={() => setIsPlaying(true)}
         onPause={() => setIsPlaying(false)}

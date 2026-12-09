@@ -77,8 +77,8 @@ export function createStorm3D(canvas: HTMLCanvasElement) {
   const room = new RoomEnvironment();
   scene.environment = pmrem.fromScene(room, 0.04).texture;
   room.dispose?.();
-  scene.add(new THREE.AmbientLight(0xffffff, 0.55));
-  const key = new THREE.DirectionalLight(0xffffff, 0.9);
+  scene.add(new THREE.AmbientLight(0xffffff, 0.45));
+  const key = new THREE.DirectionalLight(0xffffff, 0.6);
   key.position.set(-0.6, 0.9, 1.4);
   scene.add(key);
   const camera = new THREE.PerspectiveCamera(30, 1, 10, 10000);
@@ -97,7 +97,7 @@ export function createStorm3D(canvas: HTMLCanvasElement) {
     }
     return t;
   };
-  const paper = { roughness: 0.8, metalness: 0, clearcoat: 0.12, clearcoatRoughness: 0.5, envMapIntensity: 0.15 };
+  const paper = { roughness: 0.8, metalness: 0, clearcoat: 0, clearcoatRoughness: 0.5, envMapIntensity: 0.04 };
   const edge = new THREE.MeshPhysicalMaterial({ color: '#efe6da', ...paper });
   const front = new THREE.MeshPhysicalMaterial({ ...paper });
   // Mặt sau luôn là ảnh bìa mẫu
@@ -121,7 +121,7 @@ export function createStorm3D(canvas: HTMLCanvasElement) {
 
   // Tim bóng như kẹo và vài chữ 囍
   const hg = heartGeometry();
-  const hMat = new THREE.MeshPhysicalMaterial({ color: HEART, roughness: 0.38, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.06, sheen: 0.6, sheenColor: new THREE.Color('#ffd3dd'), envMapIntensity: 0.55, transparent: true });
+  const hMat = new THREE.MeshPhysicalMaterial({ color: HEART, roughness: 0.38, metalness: 0, clearcoat: 0.6, clearcoatRoughness: 0.18, sheen: 0.4, sheenColor: new THREE.Color('#ffd3dd'), envMapIntensity: 0.35, transparent: true });
   const bits = Array.from({ length: N }, (_, i) => {
     const mesh = new THREE.Mesh(hg, hMat.clone());
     scene.add(mesh);
@@ -140,7 +140,7 @@ export function createStorm3D(canvas: HTMLCanvasElement) {
   const frameG = new THREE.PlaneGeometry(1, 1.2);
   const photoG = new THREE.PlaneGeometry(PH_W, PH_H);
   const shots = Array.from({ length: P }, (_, i) => {
-    const frameM = new THREE.MeshStandardMaterial({ color: '#fbf6ec', roughness: 0.85, metalness: 0, side: THREE.DoubleSide, transparent: true, envMapIntensity: 0.3 });
+    const frameM = new THREE.MeshStandardMaterial({ color: '#fbf6ec', roughness: 0.85, metalness: 0, side: THREE.DoubleSide, transparent: true, envMapIntensity: 0.12 });
     const photoM = new THREE.MeshBasicMaterial({ transparent: true, toneMapped: false });
     const frame = new THREE.Mesh(frameG, frameM);
     const photo = new THREE.Mesh(photoG, photoM);

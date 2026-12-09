@@ -146,7 +146,9 @@ function makeCat(role: Role, side: number): Cat {
 
 export interface CatDoor { wave(): void; destroy(): void }
 
-export function mountCatDoor(host: HTMLElement): CatDoor | null {
+/** Cửa Song Hỷ 3D: mái ngói, cột, biển 囍, hai cánh cửa tự mở. `cats: false` thì không có hai chú mèo và tim bay. */
+export function mountCatDoor(host: HTMLElement, opts: { cats?: boolean } = {}): CatDoor | null {
+  const withCats = opts.cats !== false;
   const frame = host.querySelector<HTMLElement>('.doors-frame');
   if (!frame) return null;
   const box = document.createElement('div');
@@ -158,6 +160,7 @@ export function mountCatDoor(host: HTMLElement): CatDoor | null {
   let running = clock > 0;
   let stamp = performance.now();
   let excite = 0;
+  let scrollOpen = 0;
   let fw = 2.25; // khung ảnh, đơn vị 3D
   let fh = 3;
   const leaves: Group[] = [];
@@ -177,6 +180,7 @@ export function mountCatDoor(host: HTMLElement): CatDoor | null {
     if (built) house.scale.set(1, 1, 1);
   }
   const burst = () => {
+    if (!cats.length) return;
     excite = 1;
     hearts.forEach((h, i) => {
       const cat = cats[i % 2];
@@ -207,12 +211,23 @@ export function mountCatDoor(host: HTMLElement): CatDoor | null {
       }
       excite = Math.max(0, excite - dt * 0.55);
       const k = clock;
-      // Hé cửa, ngó một chút, rồi đẩy hẳn ra
-      const open = 0.5 * span(k, 0.3, 1.3) + 1.45 * span(k, 2.2, 4);
+      let open: number;
+      if (withCats) {
+        // Hé cửa, ngó một chút, rồi đẩy hẳn ra
+        open = 0.5 * span(k, 0.3, 1.3) + 1.45 * span(k, 2.2, 4);
+      } else {
+        // Không mèo: cửa mở theo cuộn, vừa ló vào màn hình là bắt đầu mở, tới 35% trên là mở hẳn
+        const r = frame!.getBoundingClientRect();
+        const vh = window.innerHeight || 1;
+        const p = Math.min(1, Math.max(0, (vh - r.top) / (vh * 0.65)));
+        const want = 1.95 * (p * p * (3 - 2 * p));
+        scrollOpen += (want - scrollOpen) * Math.min(1, dt * 7);
+        open = scrollOpen;
+      }
       leaves.forEach((leaf, i) => {
         const s = i ? 1 : -1;
         leaf.rotation.y = s * open;
-        if (!running) leaf.rotation.y += s * Math.max(0, Math.sin(t * 1.5)) ** 20 * 0.03;
+        if (withCats && !running) leaf.rotation.y += s * Math.max(0, Math.sin(t * 1.5)) ** 20 * 0.03;
       });
       const ground = -fh / 2;
       const out = span(k, 2.8, 4.2);
@@ -382,7 +397,7 @@ export function mountCatDoor(host: HTMLElement): CatDoor | null {
       leaves.push(leaf);
     }
     const scale = Math.min(1, fw / 2.25) * 0.95;
-    ([['groom', -1], ['bride', 1]] as const).forEach(([role, s]) => {
+    if (withCats) ([['groom', -1], ['bride', 1]] as const).forEach(([role, s]) => {
       const cat = makeCat(role, s);
       cat.group.scale.setScalar(scale);
       house.add(cat.group);
@@ -392,7 +407,7 @@ export function mountCatDoor(host: HTMLElement): CatDoor | null {
     hs.moveTo(0, -0.9);
     hs.bezierCurveTo(-1.5, 0.1, -0.9, 1.1, 0, 0.4);
     hs.bezierCurveTo(0.9, 1.1, 1.5, 0.1, 0, -0.9);
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < (withCats ? 10 : 0); i++) {
       const mesh = put(house, new ExtrudeGeometry(hs, { depth: 0.3, bevelEnabled: true, bevelSize: 0.12, bevelThickness: 0.12, bevelSegments: 4 }), clay(i % 3 ? 0xf2707a : 0xffd9c8, 0.5));
       mesh.visible = false;
       hearts.push({ mesh, v: new Vector3(), life: 99 });
@@ -402,6 +417,6 @@ export function mountCatDoor(host: HTMLElement): CatDoor | null {
   host.classList.add('has-door3d');
   layout(box.clientWidth, box.clientHeight);
   build();
-  if (!running) io.observe(frame);
+  if (withCats && !running) io.observe(frame);
   return { wave: () => clock > 4.7 && burst(), destroy: stage.destroy };
 }

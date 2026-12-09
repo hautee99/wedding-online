@@ -2,9 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { BANKS, MAX_ALBUM, MAX_SCHEDULE, isSamplePhoto, missing, parseMyWedding, toConfig, type MyPerson, type MyWedding } from '@/lib/myWedding';
-import { TEMPLATE_OPTIONS } from '@/lib/templates/ids';
+import { BANKS, MAX_ALBUM, MAX_SCHEDULE, isSamplePhoto, missing, parseMyWedding, toConfig, type MyBank, type MyPerson, type MyWedding } from '@/lib/myWedding';
+import { TEMPLATE_OPTIONS, templateIdOf } from '@/lib/templates/ids';
+import { originalPhotos } from '@/lib/templates/samples';
 import { AUDIO_PLAYLIST, MUSIC_NONE } from '@/lib/music';
+import { clipUrl, fromMmss, keepClip, mmss, parseClip } from '@/lib/musicClip';
+import { GUEST_FORMATS, guestNames, guestUrl, type GuestFormat, type GuestLink } from '@/lib/guestLinks';
 import { useAuth } from '@/context/AuthContext';
 import { ContactLinks } from '@/components/ContactLinks';
 import Gate from './Gate';
@@ -80,13 +83,7 @@ function Editor({ slug, base, home, draft, admin = false }: EditorProps) {
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState('');
   const [peek, setPeek] = useState(false);
-  const [spot, setSpot] = useState<{ src: string; n: number } | null>(null);
-  const [used, setUsed] = useState<Set<string> | null>(null);
-  /** Cuộn khung xem trước tới ảnh này (trên điện thoại thì mở khung xem trước trước). */
-  const show = (src: string) => {
-    setPeek(true);
-    setSpot((o) => ({ src, n: (o?.n || 0) + 1 }));
-  };
+
   const swapInput = useRef<HTMLInputElement>(null);
   const swapSlot = useRef<{ id: SlotId; label: string } | null>(null);
   /** Thay ảnh ở một ô; ô album chưa có ảnh thì thêm vào cuối. */
@@ -98,9 +95,6 @@ function Editor({ slug, base, home, draft, admin = false }: EditorProps) {
       if (i < v.album.length) return { ...v, album: v.album.map((x, k) => (k === i ? src : x)) };
       return v.album.length < MAX_ALBUM ? { ...v, album: [...v.album, src] } : v;
     });
-  const unused = (src: string) => !!src && !!used && !used.has(src);
-  /** Lý do một ảnh không hiện trong thiệp, rỗng nếu ảnh có hiện. */
-  const why = (src: string) => (!src ? '' : isSamplePhoto(src) ? 'Ảnh mẫu có sẵn, thiệp gửi khách không hiện.' : unused(src) ? 'Mẫu đang chọn không dùng tới ảnh này.' : '');
   const formRef = useRef<HTMLFormElement>(null);
   const dirty = !!w && JSON.stringify(w) !== saved;
 
@@ -214,24 +208,6 @@ function Editor({ slug, base, home, draft, admin = false }: EditorProps) {
     }
     setUploading('');
   }
-  const picker = (label: string, put: (url: string) => void, max = 1) => (
-    <label className={s.pick}>
-      {uploading === label ? 'Đang tải' : label}
-      <input type="file" accept="image/jpeg,image/png,image/webp" multiple={max > 1} disabled={!!uploading} onChange={(e) => { upload(e.target.files, put, label, max); e.target.value = ''; }} />
-    </label>
-  );
-  const single = (key: 'hero' | 'walk' | 'groomPhoto' | 'bridePhoto', title: string, hint: string) => (
-    <div className={s.photo}>
-      {w[key] ? <img src={w[key]} alt={title} /> : <div aria-hidden="true" />}
-      <p><b>{title}</b><span>{hint}</span>{why(w[key]) && <span className={s.unused}>{why(w[key])}</span>}</p>
-      <div className={s.acts}>
-        {w[key] && !why(w[key]) && <button type="button" className={s.text} onClick={() => show(w[key])}>Xem trong thiệp</button>}
-        {picker(w[key] ? `Đổi ${title.toLowerCase()}` : `Thêm ${title.toLowerCase()}`, (src) => set({ [key]: src }))}
-        {w[key] && <button type="button" className={s.text} onClick={() => set({ [key]: '' })}>Bỏ</button>}
-      </div>
-    </div>
-  );
-
   async function save(e: React.FormEvent) {
     e.preventDefault();
     if (busy || !w) return;
@@ -325,57 +301,33 @@ function Editor({ slug, base, home, draft, admin = false }: EditorProps) {
         </fieldset>
 
         <fieldset>
-          <legend>Ảnh</legend>
-          {single('hero', 'Ảnh chính', 'Nằm trong khung vòm đầu thiệp, nên chọn ảnh dọc.')}
-          {single('walk', 'Ảnh lớn', 'Trải hết màn hình giữa thiệp. Chưa có thì dùng ảnh chính.')}
-          {single('groomPhoto', 'Ảnh chú rể', 'Khung ảnh riêng chú rể, ở các mẫu có giới thiệu từng người.')}
-          {single('bridePhoto', 'Ảnh cô dâu', 'Khung ảnh riêng cô dâu, ở các mẫu có giới thiệu từng người.')}
-          <p className={s.small}>Album: thiệp lấy ảnh theo đúng thứ tự này, mỗi mẫu dùng số ảnh khác nhau. Khung xem trước ghi tên từng ảnh ngay trên ảnh, bấm vào một ảnh dưới đây để cuộn tới chỗ nó trong thiệp.</p>
-          {w.album.some(isSamplePhoto) && (
-            <div className={s.notice}>
-              <p><b>{w.album.filter(isSamplePhoto).length} ảnh album là ảnh mẫu có sẵn.</b> Thiệp gửi khách không hiện ảnh mẫu, nên chúng đang mờ. Bỏ chúng đi rồi thêm ảnh cưới của hai bạn.</p>
-              <button type="button" className={s.text} onClick={() => set({ album: w.album.filter((x) => !isSamplePhoto(x)) })}>Bỏ hết ảnh mẫu</button>
-            </div>
-          )}
-          {w.album.length > 0 && (
-            <ol className={s.album}>
-              {w.album.map((src, i) => (
-                <li key={src} className={why(src) ? s.dim : undefined}>
-                  <button type="button" className={s.thumb} disabled={!!why(src)} onClick={() => show(src)} aria-label={why(src) ? `Album ${i + 1}: ${why(src)}` : `Xem album ${i + 1} trong thiệp`}>
-                    <img src={src} alt="" loading="lazy" />
-                    <span>Album {i + 1}</span>
-                  </button>
-                  {why(src) && <p className={s.status}>{isSamplePhoto(src) ? 'Ảnh mẫu' : 'Mẫu này không dùng'}</p>}
-                  <div>
-                    <button type="button" className={s.text} disabled={!i} aria-label={`Đưa ảnh ${i + 1} lên trước`} onClick={() => { const a = [...w.album]; [a[i - 1], a[i]] = [a[i], a[i - 1]]; set({ album: a }); }}>Lên</button>
-                    <button type="button" className={s.text} aria-label={`Bỏ ảnh ${i + 1}`} onClick={() => set({ album: w.album.filter((_, k) => k !== i) })}>Bỏ</button>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          )}
-          {w.album.length < MAX_ALBUM && picker('Thêm ảnh album', (src) => setW((v) => (v && v.album.length < MAX_ALBUM ? { ...v, album: [...v.album, src] } : v)), MAX_ALBUM - w.album.length)}
-        </fieldset>
-
-        <fieldset>
           <legend>Lời nhắn và mừng cưới</legend>
           <label>Câu hai bạn muốn viết<textarea value={w.quote} maxLength={220} rows={3} onChange={(e) => set({ quote: e.target.value })} /></label>
-          <label>
-            Ngân hàng
-            <select name="bank.code" value={w.bank.code} aria-invalid={!!errors['bank.code']} onChange={(e) => { set({ bank: { ...w.bank, code: e.target.value } }); clear('bank.code'); }}>
-              <option value="">Không hiện hộp mừng</option>
-              {Object.entries(BANKS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
-            </select>
-            {errors['bank.code'] && <span className={s.error}>{errors['bank.code']}</span>}
-          </label>
-          <div className={s.two}>
-            {field('bank.number', 'Số tài khoản', w.bank.number, (v) => set({ bank: { ...w.bank, number: v } }), { inputMode: 'numeric', maxLength: 30, autoComplete: 'off' })}
-            {field('bank.owner', 'Chủ tài khoản', w.bank.owner, (v) => set({ bank: { ...w.bank, owner: v } }), { maxLength: 60, autoComplete: 'off' })}
-          </div>
-          <p className={s.small}>Số tài khoản sẽ hiện công khai với người có link thiệp. Quét thử mã QR trước khi gửi.</p>
+          {([['bank', `Tài khoản chú rể${w.groom.name ? ` (${w.groom.name})` : ''}`], ['bankBride', `Tài khoản cô dâu${w.bride.name ? ` (${w.bride.name})` : ''}`]] as const).map(([key, title]) => {
+            const b = w[key];
+            const put = (patch: Partial<MyBank>) => set({ [key]: { ...b, ...patch } });
+            return (
+              <div key={key} className={s.bankGroup} role="group" aria-label={title}>
+                <p className={s.bankTitle}>{title}</p>
+                <label>
+                  Ngân hàng
+                  <select name={`${key}.code`} value={b.code} aria-invalid={!!errors[`${key}.code`]} onChange={(e) => { put({ code: e.target.value }); clear(`${key}.code`); }}>
+                    <option value="">Không có</option>
+                    {Object.entries(BANKS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+                  </select>
+                  {errors[`${key}.code`] && <span className={s.error}>{errors[`${key}.code`]}</span>}
+                </label>
+                <div className={s.two}>
+                  {field(`${key}.number`, 'Số tài khoản', b.number, (v) => put({ number: v }), { inputMode: 'numeric', maxLength: 30, autoComplete: 'off' })}
+                  {field(`${key}.owner`, 'Chủ tài khoản', b.owner, (v) => put({ owner: v }), { maxLength: 60, autoComplete: 'off' })}
+                </div>
+              </div>
+            );
+          })}
+          <p className={s.small}>Điền một hoặc cả hai tài khoản; để trống cả hai thì thiệp không hiện hộp mừng. Có hai tài khoản thì khách chọn gửi cho chú rể hay cô dâu. Số tài khoản hiện công khai với người có link thiệp, nên quét thử mã QR trước khi gửi.</p>
         </fieldset>
 
-        <Guests slug={slug} ready={!dirty && todo.length === 0} why={dirty ? 'Lưu thiệp trước khi gửi.' : `Thiệp còn thiếu ${todo.join(', ')}.`} />
+        <Guests slug={slug} url={url} ready={!dirty && todo.length === 0} why={dirty ? 'Thiệp có phần chưa lưu: khách mở link lúc này sẽ thấy bản đã lưu trước đó.' : `Thiệp còn thiếu ${todo.join(', ')}: khách mở link sẽ chưa thấy phần này.`} />
 
         <div className={s.save}>
           <button type="submit" className={s.dark} disabled={busy || !!uploading} aria-busy={busy}>{busy ? 'Đang lưu' : 'Lưu'}</button>
@@ -385,33 +337,80 @@ function Editor({ slug, base, home, draft, admin = false }: EditorProps) {
         </div>
       </form>
       <input ref={swapInput} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => { const t = swapSlot.current; if (t) upload(e.target.files, (src) => putSlot(t.id, src), t.label); e.target.value = ''; }} />
-      <Preview w={w} spot={spot} onUsed={setUsed} onPick={(id, label) => { if (uploading) return; swapSlot.current = { id, label }; swapInput.current?.click(); }} onClose={() => setPeek(false)} />
+      <Preview w={w} spot={null} onUsed={noop} onPick={(id, label) => { if (uploading) return; swapSlot.current = { id, label }; swapInput.current?.click(); }} onClose={() => setPeek(false)} />
     </main>
   );
 }
 
+/** Ảnh có đang thật sự hiện không: bỏ qua phần tử hay tổ tiên đang ẩn hoặc trong suốt. */
+function shownNow(el: Element): boolean {
+  const check = (el as Element & { checkVisibility?: (o: Record<string, boolean>) => boolean }).checkVisibility;
+  if (check) return check.call(el, { opacityProperty: true, visibilityProperty: true, checkOpacity: true, checkVisibilityCSS: true });
+  const win = el.ownerDocument.defaultView;
+  for (let e: Element | null = el; e && win; e = e.parentElement) {
+    const cs = win.getComputedStyle(e);
+    if (cs.visibility === 'hidden' || cs.display === 'none' || Number(cs.opacity) === 0) return false;
+  }
+  return true;
+}
+
 type SlotId = 'hero' | 'walk' | 'groomPhoto' | 'bridePhoto' | `album-${number}`;
-const SINGLE: [Exclude<SlotId, `album-${number}`>, string][] = [['hero', 'Ảnh chính'], ['walk', 'Ảnh lớn'], ['groomPhoto', 'Ảnh chú rể'], ['bridePhoto', 'Ảnh cô dâu']];
+const noop = () => {};
+type SingleId = 'hero' | 'walk' | 'groomPhoto' | 'bridePhoto';
+const SINGLE_IDS: SingleId[] = ['hero', 'walk', 'groomPhoto', 'bridePhoto'];
+type Shape = 'arch' | 'tall' | '';
+interface PhotoText extends Record<SingleId, [string, string, Shape]> {
+  /** Nhãn ảnh album thứ i (tính từ 0) theo chỗ nó nằm trong thiệp. */
+  album(i: number): string;
+  /** Chú thích album nhóm theo chỗ, nếu mẫu chia album ra nhiều chỗ. */
+  legend?: [string, string][];
+}
+/** Tên và gợi ý từng ô ảnh: mặc định cho mọi mẫu, mẫu nào có chỗ đặt ảnh riêng thì ghi đè. */
+const PHOTO_TEXT_DEFAULT: PhotoText = {
+  hero: ['Ảnh chính', 'Ảnh lớn ở đầu thiệp. Nên chọn ảnh dọc, mặt hai bạn ở nửa trên.', ''],
+  walk: ['Ảnh toàn màn hình', 'Phủ kín màn hình ở giữa thiệp. Chưa chọn thì thiệp dùng ảnh chính.', 'tall'],
+  groomPhoto: ['Ảnh chú rể', 'Khung ảnh riêng, cạnh phần giới thiệu chú rể.', ''],
+  bridePhoto: ['Ảnh cô dâu', 'Khung ảnh riêng, cạnh phần giới thiệu cô dâu.', ''],
+  album: (i) => `Album ${i + 1}`,
+};
+const PHOTO_TEXT: Record<string, Partial<PhotoText>> = {
+  'song-hy-v2-do': {
+    hero: ['Ảnh khung vòm', 'Ảnh đầu tiên khách thấy sau khi mở bìa. Nên chọn ảnh dọc, mặt hai bạn ở nửa trên.', 'arch'],
+    walk: ['Ảnh nền câu nói', 'Phủ kín màn hình, nằm sau câu hai bạn viết. Chưa chọn thì thiệp dùng ảnh khung vòm.', 'tall'],
+    album: (i) => (i < 9 ? `Album ${i + 1}` : i === 9 ? 'Cánh cửa' : i < 15 ? `Đèn lồng ${i - 9}` : `Ảnh ${i + 1}`),
+    legend: [['Ảnh 1–9', 'xoay vòng trong album'], ['Ảnh 10', 'hiện sau cánh cửa mở'], ['Ảnh 11–15', 'nằm trong đèn lồng']],
+  },
+};
+const photoText = (theme: string): PhotoText => ({ ...PHOTO_TEXT_DEFAULT, ...PHOTO_TEXT[theme] });
+
 /** Ô trống trong bản xem trước: ảnh giữ chỗ, mỗi ô một đường dẫn riêng để biết ô nào. */
 const hole = (id: SlotId) => `/editor/trong.svg?o=${id}`;
 const EMPTY_ALBUM = 8;
 
+/** Ảnh gốc của mẫu cho từng ô, như khách thấy khi thiệp chưa có ảnh riêng. */
+const ORIGINAL_KEY: Record<SingleId, 'hero' | 'walk' | 'groom' | 'bride'> = { hero: 'hero', walk: 'walk', groomPhoto: 'groom', bridePhoto: 'bride' };
+
 /**
- * Bản dùng để xem trước: ô trống hoặc đang là ảnh mẫu được thay bằng ảnh giữ chỗ để thấy chỗ của nó,
- * kèm bảng đường dẫn ảnh → ô để ghi nhãn và thay ảnh ngay trên thiệp.
+ * Bản dùng để xem trước: ô trống hoặc đang là ảnh mẫu được giữ nguyên ảnh gốc của mẫu (gắn đuôi #o=<ô> cho mỗi ô
+ * một đường dẫn riêng), mẫu không có ảnh gốc cho ô đó mới dùng ô gạch chéo; kèm bảng đường dẫn ảnh → ô để ghi nhãn
+ * và thay ảnh ngay trên thiệp. Chỉ để xem: dữ liệu lưu của thiệp không đổi.
  */
 function previewModel(w: MyWedding, holes: boolean) {
   const slots = new Map<string, { id: SlotId; label: string; empty: boolean }>();
+  const orig = originalPhotos(templateIdOf(w.theme));
+  const originalOf = (id: SlotId) => (id.startsWith('album-') ? orig.album[Number(id.slice(6))] : orig[ORIGINAL_KEY[id as SingleId]]) || '';
   const fill = (src: string, id: SlotId, label: string) => {
     const empty = !src || isSamplePhoto(src);
-    const use = empty ? (holes ? hole(id) : '') : src;
+    const o = originalOf(id);
+    const use = empty ? (holes ? (o ? `${o}#o=${id}` : hole(id)) : '') : src;
     if (use && !slots.has(use)) slots.set(use, { id, label, empty });
     return empty && !holes ? src : use;
   };
   const view: MyWedding = { ...w };
-  for (const [k, label] of SINGLE) view[k] = fill(w[k], k, label);
-  const count = holes ? Math.max(w.album.length, EMPTY_ALBUM) : w.album.length;
-  view.album = Array.from({ length: Math.min(count, MAX_ALBUM) }, (_, i) => fill(w.album[i] || '', `album-${i}`, `Album ${i + 1}`)).filter(Boolean);
+  const text = photoText(w.theme);
+  for (const k of SINGLE_IDS) view[k] = fill(w[k], k, text[k][0]);
+  const count = holes ? Math.max(w.album.length, Math.min(orig.album.length || EMPTY_ALBUM, 15), EMPTY_ALBUM) : w.album.length;
+  view.album = Array.from({ length: Math.min(count, MAX_ALBUM) }, (_, i) => fill(w.album[i] || '', `album-${i}`, text.album(i))).filter(Boolean);
   return { view, slots };
 }
 
@@ -438,8 +437,10 @@ function usePreviewMusic(music: string) {
 
   useEffect(() => {
     // Chưa chọn bài thì phát nhạc mặc định, như trang thật: mẫu nào cũng có nhạc
-    const src = music || AUDIO_PLAYLIST[0].src;
+    const clip = parseClip(music || AUDIO_PLAYLIST[0].src);
+    const src = clip.src;
     const own = music !== MUSIC_NONE;
+    let unclip = () => {};
     const start = (e?: Event) => {
       if (e?.type === 'wedding:play-audio') e.preventDefault(); // mẫu có nhạc riêng (Song Hỷ) khỏi tự phát
       if (!own) return;
@@ -452,6 +453,8 @@ function usePreviewMusic(music: string) {
         a.onpause = () => setPlaying(false);
       }
       if (a.getAttribute('src') !== src) a.src = src;
+      unclip();
+      unclip = keepClip(a, clip);
       if (a.paused) a.play().catch(() => {});
     };
     window.addEventListener('wedding:play-audio', start);
@@ -460,6 +463,7 @@ function usePreviewMusic(music: string) {
     return () => {
       window.removeEventListener('wedding:play-audio', start);
       window.removeEventListener('wedding:opened', start);
+      unclip();
       audio.current?.pause();
       setOpened(false);
     };
@@ -558,6 +562,8 @@ function Preview({ w, spot, onUsed, onPick, onClose }: { w: MyWedding; spot: { s
       for (const f of found) {
         const r = f.el.getBoundingClientRect();
         if (r.width < 28 || r.height < 28 || r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) continue;
+        // Ảnh đang ẩn (như cảnh phong bì mở của Lá Thư nằm sẵn trong bìa) thì không gắn nút, kẻo nút nổi lên trên bìa
+        if (!shownNow(f.el)) continue;
         const on = hot.current.src === f.src && now < hot.current.until;
         want.push({ kind: 'i', on, css: `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px` });
         const x = Math.max(4, Math.min(vw - 120, r.left + 6));
@@ -641,7 +647,7 @@ function Preview({ w, spot, onUsed, onPick, onClose }: { w: MyWedding; spot: { s
         Sửa ảnh trên thiệp
       </label>
       {tune.show && <button type="button" className={s.text} onClick={tune.toggle}>{tune.playing ? 'Tắt nhạc xem trước' : 'Bật nhạc xem trước'}</button>}
-      <p className={s.sideHint}>{labels ? 'Bấm nút trên ảnh để đổi ảnh đó. Ô gạch chéo là chỗ chưa có ảnh.' : 'Đang xem đúng như khách thấy.'}</p>
+      <p className={s.sideHint}>{labels ? 'Bấm nút trên ảnh để đổi ảnh đó. Ảnh có nút Thêm ảnh là ảnh gốc của mẫu, chưa phải ảnh của hai bạn.' : 'Đang xem đúng như khách thấy.'}</p>
       <div className={s.phone}><div ref={ref} className={s.screen}>
         {html && box.w > 0 && (
           <iframe
@@ -676,52 +682,116 @@ function Preview({ w, spot, onUsed, onPick, onClose }: { w: MyWedding; spot: { s
 }
 
 /** Danh sách khách chỉ nằm trên máy này, không gửi lên máy chủ. */
-function Guests({ slug, ready, why }: { slug: string; ready: boolean; why: string }) {
+/**
+ * Link mời từng khách: cùng cách với công cụ tạo link hàng loạt ở trang admin. Danh sách khách lưu trong thiệp
+ * (guestMap) nên admin và trang sửa thấy cùng một danh sách; link dạng /{thiệp}?to={mã}.
+ */
+function Guests({ slug, url, ready, why }: { slug: string; url: string; ready: boolean; why: string }) {
   const [names, setNames] = useState('');
-  const [done, setDone] = useState('');
-  const key = `thiep_khach_${slug}`;
+  const [format, setFormat] = useState<GuestFormat>('slug');
+  const [saved, setSaved] = useState<GuestLink[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState<{ text: string; bad?: boolean }>({ text: '' });
+  const origin = typeof window === 'undefined' ? '' : window.location.origin;
+
   useEffect(() => {
+    let live = true;
+    api<GuestLink[]>(`${url}/guests`).then(
+      (list) => {
+        if (!live) return;
+        setSaved(list);
+        // Danh sách cũ chỉ nằm trong trình duyệt: đưa vào ô để tạo link một lần cho đồng bộ
+        let local = '';
+        try { local = localStorage.getItem(`thiep_khach_${slug}`) || ''; } catch { /* bỏ qua */ }
+        setNames(list.length ? list.map((g) => g.name).join('\n') : local);
+      },
+      (e) => live && setDone({ text: errorText(e), bad: true })
+    );
+    return () => { live = false; };
+  }, [url, slug]);
+
+  const list = guestNames(names);
+  const fresh = list.filter((n) => !saved?.some((g) => g.name === n));
+
+  async function make() {
+    if (!list.length || busy) return;
+    setBusy(true);
+    setDone({ text: 'Đang tạo link' });
     try {
-      setNames(localStorage.getItem(key) || '');
-    } catch {
-      /* bỏ qua */
+      const next = await api<GuestLink[]>(`${url}/guests`, 'PUT', { names: list, format });
+      setSaved(next);
+      try { localStorage.removeItem(`thiep_khach_${slug}`); } catch { /* bỏ qua */ }
+      setDone({ text: `Đã tạo và lưu link cho ${list.length} khách.` });
+    } catch (e) {
+      setDone({ text: errorText(e), bad: true });
     }
-  }, [key]);
-  const list = [...new Set(names.split('\n').map((n) => n.trim().slice(0, 60)).filter(Boolean))].slice(0, 500);
-  // Thiệp hiểu gạch nối trong link là dấu cách của mã khách, nên bỏ gạch trước khi ghép
-  const link = (n: string) => `${window.location.origin}/w/${slug}?to=${encodeURIComponent(n.replace(/[-_]+/g, ' ').replace(/\s+/g, ' '))}`;
+    setBusy(false);
+  }
   const copy = async (text: string, label: string) => {
     try {
       await navigator.clipboard.writeText(text);
-      setDone(label);
+      setDone({ text: label });
     } catch {
-      setDone('Trình duyệt chưa cho chép, bạn chọn link rồi chép tay nhé.');
+      setDone({ text: 'Trình duyệt chưa cho chép, bạn chọn link rồi chép tay nhé.', bad: true });
     }
   };
+  const rows = (saved || []).map((g) => ({ ...g, link: guestUrl(origin, slug, g.code) }));
+  const csv = () => {
+    const q = (v: string) => `"${v.replace(/"/g, '""')}"`;
+    const body = ['STT,Tên khách,Mã,Link', ...rows.map((r, i) => [i + 1, q(r.name), q(r.code), q(r.link)].join(','))].join('\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['\ufeff' + body], { type: 'text/csv;charset=utf-8' }));
+    a.download = `link-khach-${slug}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
   return (
     <fieldset>
-      <legend>Gửi khách</legend>
+      <legend>Link mời từng khách</legend>
+      <p className={s.small}>Mỗi khách một link riêng. Khách mở link sẽ thấy tên mình trên thiệp, thay cho dòng “Thân mời quý khách”. Danh sách này dùng chung với công cụ tạo link ở trang admin.</p>
       <label>Tên khách, mỗi người một dòng
-        <textarea value={names} rows={5} placeholder={'Anh Nam và gia đình\nCô Lan'} onChange={(e) => {
-          setNames(e.target.value);
-          try {
-            localStorage.setItem(key, e.target.value);
-          } catch {
-            /* bỏ qua */
-          }
-        }} />
+        <textarea value={names} rows={6} placeholder={'Anh Nam & Gia Đình\nChị Hoa & Người Thương\nBác Ba & Gia Đình'} onChange={(e) => setNames(e.target.value)} />
       </label>
-      {!ready ? <p className={s.small}>{why}</p> : list.length > 0 && (
+      <div className={s.formats} role="radiogroup" aria-label="Kiểu link">
+        <p>Kiểu link</p>
+        {GUEST_FORMATS.map((f) => (
+          <label key={f.id}>
+            <input type="radio" name="guest-format" value={f.id} checked={format === f.id} onChange={() => setFormat(f.id)} />
+            {f.label} <code>{f.example}</code>
+          </label>
+        ))}
+      </div>
+      <div className={s.acts}>
+        <button type="button" className={s.dark} disabled={busy || !list.length || saved === null} aria-busy={busy} onClick={make}>
+          {busy ? 'Đang tạo link' : fresh.length && saved?.length ? `Tạo link cho ${fresh.length} khách mới` : 'Tạo link'}
+        </button>
+      </div>
+      {!ready && rows.length > 0 && <p className={s.unused}>{why}</p>}
+      {rows.length > 0 && (
         <>
-          <ul className={s.guests}>
-            {list.map((n) => (
-              <li key={n}><b>{n}</b><a href={link(n)} target="_blank" rel="noreferrer">{link(n)}</a><button type="button" className={s.text} aria-label={`Chép link của ${n}`} onClick={() => copy(link(n), `Đã chép link của ${n}.`)}>Chép</button></li>
+          <div className={s.guestHead}>
+            <p><b>Kết quả: {rows.length} khách</b></p>
+            <div className={s.acts}>
+              <button type="button" className={s.text} onClick={() => copy(rows.map((r) => `${r.name}: ${r.link}`).join('\n'), `Đã chép ${rows.length} link.`)}>Chép tất cả</button>
+              <button type="button" className={s.text} onClick={csv}>Tải file Excel (CSV)</button>
+            </div>
+          </div>
+          <ol className={s.guests}>
+            {rows.map((r, i) => (
+              <li key={r.code}>
+                <span className={s.guestNo}>{i + 1}</span>
+                <b>{r.name}</b>
+                <a href={r.link} target="_blank" rel="noreferrer">{r.link}</a>
+                <button type="button" className={s.text} aria-label={`Chép link của ${r.name}`} onClick={() => copy(r.link, `Đã chép link của ${r.name}.`)}>Chép</button>
+              </li>
             ))}
-          </ul>
-          <button type="button" className={s.text} onClick={() => copy(list.map((n) => `${n}: ${link(n)}`).join('\n'), `Đã chép ${list.length} link.`)}>Chép tất cả</button>
+          </ol>
         </>
       )}
-      <p className={s.small} role="status">{done || 'Danh sách này chỉ nằm trên máy của bạn.'}</p>
+      <p role={done.bad ? 'alert' : 'status'} className={done.bad ? s.error : s.small}>
+        {done.text || (saved === null ? 'Đang tải danh sách khách…' : rows.length ? '' : 'Gõ tên rồi bấm Tạo link, link của từng người sẽ hiện ngay dưới đây.')}
+      </p>
     </fieldset>
   );
 }
@@ -739,11 +809,14 @@ interface MusicPickerProps {
 
 /** Chọn nhạc nền cho thiệp: mặc định của mẫu, một trong các bài có sẵn, nhạc riêng hoặc tắt nhạc. */
 function MusicPicker({ music, title, onChange, uploadUrl, uploading, setUploading, onNote }: MusicPickerProps) {
-  const preset = AUDIO_PLAYLIST.some((t) => t.src === music);
+  const clip = parseClip(music);
+  const preset = AUDIO_PLAYLIST.some((t) => t.src === clip.src);
   const [own, setOwn] = useState(!!music && music !== MUSIC_NONE && !preset);
   const [playing, setPlaying] = useState('');
   const player = useRef<HTMLAudioElement | null>(null);
-  const choice = own ? 'own' : music === MUSIC_NONE ? MUSIC_NONE : music;
+  const choice = own ? 'own' : music === MUSIC_NONE ? MUSIC_NONE : clip.src;
+  /** Bài đang chọn có link phát được thì cho chọn đoạn; "mặc định của mẫu" và "không nhạc" thì không. */
+  const clipSrc = music && music !== MUSIC_NONE && (preset || /^https:\/\/\S+$/.test(clip.src)) ? clip.src : '';
 
   useEffect(() => () => player.current?.pause(), []);
 
@@ -816,7 +889,7 @@ function MusicPicker({ music, title, onChange, uploadUrl, uploading, setUploadin
       {own && (
         <div className={s.tuneOwn}>
           <label>Link nhạc (MP3, bắt đầu bằng https://)
-            <input type="url" value={music} maxLength={399} placeholder="https://…/bai-hat.mp3" onChange={(e) => onChange(e.target.value.trim(), title)} />
+            <input type="url" value={clip.src} maxLength={380} placeholder="https://…/bai-hat.mp3" onChange={(e) => onChange(e.target.value.trim(), title)} />
           </label>
           <label>Tên bài hiện trên thiệp
             <input value={title} maxLength={80} placeholder="Nhạc nền" onChange={(e) => onChange(music, e.target.value)} />
@@ -828,13 +901,140 @@ function MusicPicker({ music, title, onChange, uploadUrl, uploading, setUploadin
                 <input type="file" accept="audio/mpeg,audio/mp4,audio/x-m4a,.mp3,.m4a" disabled={!!uploading} onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ''; }} />
               </label>
             )}
-            {/^https:\/\//.test(music) && (
-              <button type="button" className={s.text} onClick={() => listen(music)}>{playing === music ? 'Dừng' : 'Nghe thử'}</button>
+            {/^https:\/\//.test(clip.src) && (
+              <button type="button" className={s.text} onClick={() => listen(clip.src)}>{playing === clip.src ? 'Dừng' : 'Nghe cả bài'}</button>
             )}
           </div>
           <p className={s.small}>MP3 hoặc M4A, tối đa 20MB. Nhạc tự phát khi khách mở thiệp; trình duyệt chặn thì khách bấm nút nhạc để nghe.</p>
         </div>
       )}
+      {clipSrc && (
+        <ClipRange
+          key={clipSrc}
+          src={clipSrc}
+          start={clip.start}
+          end={clip.end}
+          onChange={(a, b) => onChange(clipUrl(clipSrc, a, b), title)}
+          onListen={() => { player.current?.pause(); setPlaying(''); }}
+        />
+      )}
+    </div>
+  );
+}
+
+const MIN_CLIP = 5;
+
+/**
+ * Chọn đoạn yêu thích của bài: hai thanh kéo Bắt đầu / Kết thúc kèm ô phút:giây, và nút nghe thử đúng đoạn.
+ * Kéo kết thúc tới cuối bài nghĩa là phát tới hết bài.
+ */
+function ClipRange({ src, start, end, onChange, onListen }: { src: string; start: number; end: number; onChange(start: number, end: number): void; onListen(): void }) {
+  const [dur, setDur] = useState(0);
+  const [bad, setBad] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [at, setAt] = useState(0);
+  const player = useRef<HTMLAudioElement | null>(null);
+  const stop = end || dur;
+
+  useEffect(() => {
+    const m = new Audio();
+    m.preload = 'metadata';
+    const ok = () => setDur(Math.floor(m.duration) || 0);
+    const fail = () => setBad(true);
+    m.addEventListener('loadedmetadata', ok);
+    m.addEventListener('error', fail);
+    m.src = src;
+    return () => {
+      m.removeEventListener('loadedmetadata', ok);
+      m.removeEventListener('error', fail);
+      m.removeAttribute('src');
+      m.load();
+    };
+  }, [src]);
+  useEffect(() => () => player.current?.pause(), []);
+
+  // Nghe thử: phát từ điểm bắt đầu, tới điểm kết thúc thì dừng
+  const range = useRef({ start, stop });
+  range.current = { start, stop };
+  const listen = () => {
+    let a = player.current;
+    if (!a) {
+      a = player.current = new Audio(src);
+      a.onpause = () => setPlaying(false);
+      a.onplay = () => setPlaying(true);
+      a.ontimeupdate = () => {
+        setAt(a!.currentTime);
+        if (range.current.stop && a!.currentTime >= range.current.stop) a!.pause();
+      };
+    }
+    if (!a.paused) {
+      a.pause();
+      return;
+    }
+    onListen();
+    a.currentTime = range.current.start;
+    a.play().catch(() => setBad(true));
+  };
+
+  const setStart = (v: number) => {
+    const max = (stop || v + MIN_CLIP) - MIN_CLIP;
+    onChange(Math.max(0, Math.min(Math.round(v), max)), end);
+  };
+  const setEnd = (v: number) => {
+    const e = Math.max(Math.round(v), start + MIN_CLIP);
+    onChange(start, dur && e >= dur ? 0 : e);
+  };
+
+  if (bad) return <p className={s.small}>Không đọc được bài này nên chưa chọn đoạn được. Kiểm tra lại link nhạc.</p>;
+  if (!dur) return <p className={s.small}>Đang đọc độ dài bài…</p>;
+  const pct = (v: number) => `${(Math.min(v, dur) / dur) * 100}%`;
+  return (
+    <div className={s.clip} role="group" aria-label="Đoạn nhạc phát trên thiệp">
+      <p className={s.clipHead}>
+        <b>Đoạn phát trên thiệp</b>
+        <span>{start || end ? `${mmss(start)} → ${end ? mmss(end) : 'hết bài'} · ${mmss(stop - start)}` : `Cả bài · ${mmss(dur)}`}</span>
+      </p>
+      <div className={s.clipBar} aria-hidden="true">
+        <i style={{ left: pct(start), width: `calc(${pct(stop)} - ${pct(start)})` }} />
+        {playing && <b style={{ left: pct(at) }} />}
+      </div>
+      <div className={s.two}>
+        <ClipField label="Bắt đầu" value={start} max={dur} onCommit={setStart} />
+        <ClipField label="Kết thúc" value={stop} max={dur} onCommit={setEnd} />
+      </div>
+      <div className={s.acts}>
+        <button type="button" className={s.text} onClick={listen}>{playing ? 'Dừng' : 'Nghe thử đoạn này'}</button>
+        {(start > 0 || end > 0) && <button type="button" className={s.text} onClick={() => onChange(0, 0)}>Phát cả bài</button>}
+      </div>
+      <p className={s.small}>Khách mở thiệp sẽ nghe từ điểm bắt đầu; tới điểm kết thúc nhạc nhỏ dần rồi lặp lại đoạn này.</p>
+    </div>
+  );
+}
+
+/** Một mốc của đoạn nhạc: thanh kéo (phím mũi tên 1 giây) và ô gõ phút:giây. */
+function ClipField({ label, value, max, onCommit }: { label: string; value: number; max: number; onCommit(v: number): void }) {
+  const [text, setText] = useState(mmss(value));
+  const [err, setErr] = useState(false);
+  useEffect(() => { setText(mmss(value)); setErr(false); }, [value]);
+  const commit = () => {
+    const v = fromMmss(text);
+    if (Number.isNaN(v) || v > max) {
+      setErr(true);
+      return;
+    }
+    setErr(false);
+    onCommit(v);
+  };
+  return (
+    <div className={s.clipField}>
+      <label>
+        {label}
+        <input type="range" min={0} max={max} step={1} value={Math.min(value, max)} aria-valuetext={mmss(value)} onChange={(e) => onCommit(Number(e.target.value))} />
+      </label>
+      <label className={s.clipTime}>
+        <input value={text} inputMode="numeric" maxLength={6} aria-label={`${label}, phút:giây`} aria-invalid={err} onChange={(e) => setText(e.target.value)} onBlur={commit} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commit(); } }} />
+      </label>
+      {err && <span className={s.error}>Gõ dạng phút:giây, tối đa {mmss(max)}.</span>}
     </div>
   );
 }

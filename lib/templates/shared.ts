@@ -1,4 +1,6 @@
 import type { WeddingConfig } from '../types';
+import { solarToLunar } from '../lunar';
+import { samplesFor } from './samples';
 
 /**
  * Phần dùng chung cho các mẫu thiệp dựng bằng hàm (Hồng Pastel, Kem Hoa Cúc, Hoa Hồng Đỏ):
@@ -24,20 +26,11 @@ export function escDeep<T>(v: T): T {
 const CAN = ['Giáp', 'Ất', 'Bính', 'Đinh', 'Mậu', 'Kỷ', 'Canh', 'Tân', 'Nhâm', 'Quý'];
 const CHI = ['Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi', 'Thân', 'Dậu', 'Tuất', 'Hợi'];
 
-/** Ngày âm lịch theo lịch có sẵn của trình duyệt; không tính được thì bỏ trống chứ không đoán. */
+/** Ngày âm lịch Việt Nam, tự tính nên máy chủ và trình duyệt luôn ra cùng một kết quả. */
 export function lunarText(d: Date): string {
-  try {
-    // Giữa trưa giờ Việt Nam của đúng ngày đó, để máy khách ở múi giờ khác không lệch ngày
-    const noon = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate(), 5));
-    const parts = new Intl.DateTimeFormat('en-u-ca-chinese', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'Asia/Ho_Chi_Minh' }).formatToParts(noon);
-    const part = (t: string) => parts.find((p) => (p.type as string) === t)?.value || '';
-    const year = Number(part('relatedYear'));
-    const month = part('month').match(/^(\d+)(bis)?$/);
-    if (!year || !month || !part('day')) return '';
-    return `(tức ngày ${part('day')} tháng ${month[1]}${month[2] ? ' nhuận' : ''} năm ${CAN[(year + 6) % 10]} ${CHI[(year + 8) % 12]})`;
-  } catch {
-    return '';
-  }
+  if (Number.isNaN(d.getTime())) return '';
+  const l = solarToLunar(d.getDate(), d.getMonth() + 1, d.getFullYear());
+  return `(tức ngày ${l.day} tháng ${l.month}${l.leap ? ' nhuận' : ''} năm ${CAN[(l.year + 6) % 10]} ${CHI[(l.year + 8) % 12]})`;
 }
 
 export const WEEKDAYS = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
@@ -90,38 +83,6 @@ export interface InviteView {
   gifts: ViewGift[];
 }
 
-/** Ảnh mẫu: ảnh Unsplash (giấy phép Unsplash, nguồn từng ảnh ở public/assets/stock/credits.json). */
-const STOCK = (f: string) => `/assets/stock/${f}.jpg`;
-/**
- * Năm bộ ảnh mẫu, mỗi bộ là trọn một buổi chụp của MỘT cặp đôi để cả thiệp không lẫn ảnh nhiều cặp:
- * nui (Reborn Filmes, Pexels: chụp trước cưới trên núi lúc hoàng hôn), rung (Reborn Filmes, Pexels: rừng và đồng cỏ),
- * kimono (@hieuanhcauam, Unsplash: áo kimono trong vườn kiểu Nhật), aodai và cuoi (HACA Wedding Film, Unsplash:
- * lễ cưới Việt áo dài đỏ và ngày cưới váy trắng; đã bỏ mọi ảnh lộ tên thật). Ảnh 01–05 là bìa, cô dâu, chú rể, đi dạo, cận tay.
- */
-type SampleSet = { hero: string; bride: string; groom: string; walk: string; rings: string; album: string[] };
-const sampleSet = (name: string, count: number): SampleSet => {
-  const f = (n: number) => STOCK(`${name}-${String(n).padStart(2, '0')}`);
-  return { hero: f(1), bride: f(2), groom: f(3), walk: f(4), rings: f(5), album: Array.from({ length: count - 5 }, (_, i) => f(i + 6)) };
-};
-const SAMPLE_SETS = {
-  nui: sampleSet('nui', 31), rung: sampleSet('rung', 31), kimono: sampleSet('kimono', 21),
-  aodai: sampleSet('aodai', 20), cuoi: sampleSet('cuoi', 17),
-};
-/**
- * Mẫu nào dùng bộ ảnh nào: hỷ, truyền thống Việt dùng áo dài đỏ; đỏ hoa lá dùng kimono; xanh, pastel dùng rừng;
- * trắng, kem sang trọng dùng ngày cưới váy trắng; còn lại (nâu, hiện đại) dùng núi.
- */
-const SET_OF: Record<string, keyof typeof SAMPLE_SETS> = {};
-for (const id of ['song-hy', 'thu-hy', 'nha-co-hy', 'hy-vang-do', 'hy-co-dien', 'phuc-hy', 'hy-ren-do', 'truyen-thong-01', 'chu-sa',
-  'rong-phuong', 'do-do-viet-tay', 'vang-do']) SET_OF[id] = 'aodai';
-for (const id of ['mau-don-do', 'hoa-be', 'duyen-dang-01', 'nhung-do', 'do-ruou', 'scrapbook-do', 'ruby', 'phong-bi-do', 'hoa-rum',
-  'bach-lua', 'hoa-hong-do']) SET_OF[id] = 'kimono';
-for (const id of ['thien-nhien-01', 'o-liu', 'xanh-o-liu', 'xanh-sage', 'doi-co-reu', 'reu-polaroid', 'rung-trang', 'bac-ha', 'hoa-dau-biec',
-  'duyen-dang-blue', 'la-thu', 'hong-pastel', 'hong-phan', 'hong-mau-nuoc', 'chu-ky-hong', 'tulip-be', 'lan-trang', 'vang-hoat-hinh',
-  'duyen-dang-pastel']) SET_OF[id] = 'rung';
-for (const id of ['ngoc-lan', 'vom-trang-do', 'trang-bac', 'nang-trang', 'san-vuon-trang', 'no-do', 'lich-kep-giay', 'hong-nang-ly',
-  'duyen-dang-02', 'sac-be']) SET_OF[id] = 'cuoi';
-const samplesFor = (theme?: string): SampleSet => SAMPLE_SETS[(theme && SET_OF[theme]) || 'nui'];
 /** Lịch trình mẫu bám theo giờ cưới: đón khách trước 30 phút, khai tiệc sau 30 phút. */
 const sampleSchedule = (d: Date) => {
   const at = (min: number) => {
@@ -142,7 +103,8 @@ const okUrl = (v?: string) => {
   const s = typeof v === 'string' ? v.trim() : '';
   return /^https:\/\/[^\s"'<>]+$/.test(s) || /^\/(?!\/)[^\s"'<>]*$/.test(s) ? s : '';
 };
-const isSample = (src: string) => src.startsWith('/assets/images/') || src.startsWith('/assets/stock/');
+/** Ảnh mẫu thì không hiện trên thiệp thật; ảnh mẫu trình sửa gắn đuôi #o=<ô> để chỉ chỗ đặt ảnh thì vẫn hiện. */
+const isSample = (src: string) => !src.includes('#o=') && (src.startsWith('/assets/images/') || src.startsWith('/assets/stock/'));
 
 /** Chuẩn hoá cấu hình cưới thành dữ liệu sẵn sàng cho mẫu. */
 export function buildView(raw: WeddingConfig, rawGuest = 'Quý Khách'): InviteView {
@@ -592,7 +554,7 @@ export const RUNTIME_JS = `
       if(!name){ status.textContent='Bạn nhập họ tên giúp chúng mình nhé.'; f('name').focus(); return; }
       var btn=form.querySelector('button[type=submit]'); btn.disabled=true; status.textContent='Đang gửi…';
       var data={ name:name, side:f('side').value, attending:f('attending').value,
-        guestsCount:Number(f('guestsCount').value)||1, message:f('message').value.trim() };
+        guestsCount:Number(f('guestsCount').value)||1, message:f('message')?f('message').value.trim():'' };
       var h=host();
       (h&&typeof h.weddingSendRsvp==='function'
         ? Promise.resolve(h.weddingSendRsvp(data))

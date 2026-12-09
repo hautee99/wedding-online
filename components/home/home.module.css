@@ -137,7 +137,7 @@
 .phone::before { left: -3px; top: 120px; height: 64px; box-shadow: 0 84px 0 #2a2529; }
 .phone::after { right: -3px; top: 160px; height: 96px; }
 .pvIsland { position: absolute; z-index: 2; top: 22px; left: 50%; width: 92px; height: 26px; border-radius: 20px; background: #000; translate: -50% 0; pointer-events: none; }
-.screen { position: relative; height: min(760px, calc(100vh - 150px)); height: min(760px, calc(100dvh - 150px)); aspect-ratio: 375 / 812; border-radius: 42px; overflow: hidden; background: var(--color-surface-strong); }
+.screen { position: relative; height: min(760px, calc(100vh - 210px)); height: min(760px, calc(100dvh - 210px)); aspect-ratio: 375 / 812; border-radius: 42px; overflow: hidden; background: var(--color-surface-strong); }
 .screen iframe { display: block; border: 0; transform-origin: 0 0; }
 .wait { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; background: var(--color-surface-strong); text-align: center; color: var(--soft); }
 .spin { width: 28px; height: 28px; border: 2px solid var(--line); border-top-color: var(--ink); border-radius: 50%; animation: pvSpin 900ms linear infinite; }
@@ -272,6 +272,9 @@
 .heroHead { position: relative; z-index: 1; text-align: center; }
 .page .heroHead h1 { margin: 0 auto; max-width: 17em; font-size: clamp(30px, 3.4vw, 50px); line-height: 1.08; }
 .page .heroHead .sub { margin: 12px auto 0; color: var(--ink); }
+.page .heroHead .sub a { color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.page .heroHead .sub a:hover { text-decoration-thickness: 2px; }
+.page .heroHead .sub a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 2px; }
 .arc { position: relative; z-index: 2; min-height: 260px; margin: 8px calc(var(--side) * -1); perspective: 1400px; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
 .dragging, .dragging .arc { cursor: grabbing; }
 .arcCard { position: absolute; left: 0; top: 0; width: var(--cw, 0); height: var(--ch, 0); border-radius: 12px; overflow: hidden; background: var(--color-surface-strong); box-shadow: 0 1px 2px rgb(42 36 32 / .15), 0 26px 44px -26px rgb(42 36 32 / .6); will-change: transform, opacity; visibility: hidden; }
@@ -370,9 +373,7 @@
 .traveller { container-type: inline-size; }
 /* Đợt mảnh toả ra khi thiệp rời điện thoại; cỡ gốc 8.5% cạnh ngắn màn hình, phóng to bằng transform */
 /* Cơn mưa hoa trong đoạn ghim */
-.inStorm { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: min(1, calc(var(--q) * 3.5)); background: radial-gradient(110% 80% at 50% 50%, #fffaf4 0%, color-mix(in srgb, var(--flav) 45%, #fffaf4) 38%, var(--flav) 85%); overflow: hidden; }
-.stormGlow { position: absolute; left: 50%; top: 50%; width: 90vmin; aspect-ratio: 1; translate: -50% -50%; scale: calc(.7 + var(--q) * .5); border-radius: 50%; background: radial-gradient(circle, #fff 0%, rgb(255 255 255 / .6) 25%, transparent 62%); }
-.stormRays { position: absolute; left: 50%; top: 50%; width: 170vmax; aspect-ratio: 1; translate: -50% -50%; rotate: calc(var(--q) * 90deg); background: repeating-conic-gradient(from 0deg, rgb(255 255 255 / .38) 0deg 3deg, transparent 3deg 15deg); -webkit-mask-image: radial-gradient(circle, #000 0 8%, rgb(0 0 0 / .5) 22%, transparent 48%); mask-image: radial-gradient(circle, #000 0 8%, rgb(0 0 0 / .5) 22%, transparent 48%); }
+.inStorm { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: min(1, calc(var(--q) * 3.5)); background: var(--flav); overflow: hidden; }
 .scrolly .inHead, .scrolly .inSide, .scrolly .inNum, .scrolly .inFrom { opacity: max(0, calc(1 - var(--q) * 4)); }
 .storm3d { position: fixed; inset: 0; z-index: 40; width: 100vw; height: 100vh; pointer-events: none; visibility: hidden; }
 .burst { position: fixed; inset: 0; z-index: 39; pointer-events: none; overflow: hidden; }
@@ -474,4 +475,44 @@
 @media (prefers-reduced-motion: reduce) {
   .inLiveList p, .inLiveBar { animation: none; }
   .inLiveHearts { display: none; }
+}
+
+/* Màn xem thử mẫu trên điện thoại: chữ nhỏ lại cho vừa khổ, nút trên cùng có nền để không đè lên thiệp khi cuộn,
+   chỉ thanh "Mở toàn màn hình" dính đáy */
+@media (max-width: 760px) {
+  .preview { padding: 60px 16px 0; }
+  .preview[open] { gap: 16px; }
+  .page .back, .page .pvMusic {
+    top: 8px; min-height: 40px; padding: 0 14px; border-radius: 999px; font-size: 15px;
+    background: color-mix(in srgb, var(--paper) 86%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    box-shadow: 0 1px 0 var(--line) inset, 0 6px 16px -10px rgb(42 36 32 / .4);
+  }
+  .page .back { left: 12px; }
+  .page .pvMusic { right: 12px; gap: 6px; }
+  .pvMusic svg { width: 16px; height: 16px; }
+  .screen { height: min(480px, 56dvh); }
+  .pvNav { gap: 14px; }
+  .pvNav .round { width: 44px; height: 44px; }
+  .kicker { font-size: 12px; letter-spacing: .12em; }
+  .page .form h2 { margin-top: 4px; font-size: 28px; line-height: 1.1; }
+  .form .lede { margin: 6px 0 14px; font-size: 14px; line-height: 1.45; }
+  .fields { gap: 0 14px; padding: 12px 14px 14px; border-radius: 16px; }
+  .fieldsHead { font-size: 14px; }
+  .form label { margin-top: 8px; font-size: 12px; }
+  /* 16px là cỡ nhỏ nhất để Safari iPhone không tự phóng to khi chạm vào ô */
+  .page .fields input { min-height: 44px; font-size: 16px; }
+  .form > .acts { gap: 16px; margin-top: 14px; padding-top: 8px; padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+  .form > .acts .dark { flex: 1; min-height: 46px; font-size: 15px; }
+  .preview .contact { margin-top: 16px; padding-top: 14px; font-size: 14px; line-height: 1.5; }
+  .preview .contact .acts { position: static; margin: 2px 0 0; padding: 0; border: 0; background: none; }
+  .form .small { margin-top: 8px; font-size: 12px; padding-bottom: 20px; }
+}
+
+/* Dòng giải thích phía trên điện thoại xem thử */
+.pvCap { display: flex; align-items: flex-start; gap: 10px; max-width: 380px; margin: 0; font-size: 14px; line-height: 1.45; color: var(--soft); }
+.pvCap b { display: block; font-weight: 600; color: var(--ink); }
+.pvCap svg { flex: none; width: 22px; height: 22px; margin-top: 1px; fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 760px) {
+  .pvCap { order: 3; max-width: none; padding: 0 4px; font-size: 13px; }
+  .pvCap svg { width: 20px; height: 20px; }
 }

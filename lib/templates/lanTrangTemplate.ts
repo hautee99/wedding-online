@@ -1,4 +1,5 @@
 import type { WeddingConfig } from '../types';
+import { solarToLunar } from '../lunar';
 import { buildView, countdownHtml, documentHtml, giftsHtml, HEART_PATH, img, photoQueue, rsvpHtml } from './shared';
 
 /**
@@ -203,18 +204,10 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 
 /** Ngày âm lịch ngắn cho ô lịch: "1/10" vào ngày mùng một, còn lại chỉ số ngày. */
 function lunarShort(d: Date): string {
-  try {
-    const parts = new Intl.DateTimeFormat('vi-u-ca-chinese', { day: 'numeric', month: 'numeric' }).formatToParts(d);
-    const day = Number(parts.find((p) => p.type === 'day')?.value);
-    const month = parts.find((p) => p.type === 'month')?.value.replace(/\D/g, '');
-    if (!day) return '';
-    return day === 1 && month ? `1/${month}` : String(day);
-  } catch {
-    return '';
-  }
+  if (Number.isNaN(d.getTime())) return '';
+  const l = solarToLunar(d.getDate(), d.getMonth() + 1, d.getFullYear());
+  return l.day === 1 ? `1/${l.month}` : String(l.day);
 }
-
-
 
 export function renderLanTrangHtml(config: WeddingConfig, guestName = 'Quý Khách'): string {
   const v = buildView(config, guestName);

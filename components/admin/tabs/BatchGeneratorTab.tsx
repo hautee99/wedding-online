@@ -4,6 +4,8 @@ import React from 'react';
 import { AdminButtonPrimary } from '../ui/AdminButtons';
 
 export interface BatchGeneratorTabProps {
+  /** Thiệp đang chọn ở thanh trên: danh sách khách và link bên dưới là của thiệp này. */
+  wedding: { slug: string; title: string; saved: number };
   batchInput: string;
   setBatchInput: (v: string) => void;
   urlFormat: 'slug' | 'dash' | 'encoded';
@@ -18,6 +20,7 @@ export interface BatchGeneratorTabProps {
 }
 
 export const BatchGeneratorTab: React.FC<BatchGeneratorTabProps> = ({
+  wedding,
   batchInput,
   setBatchInput,
   urlFormat,
@@ -42,6 +45,11 @@ export const BatchGeneratorTab: React.FC<BatchGeneratorTabProps> = ({
         <p className="section-subtitle" style={{ margin: '0' }}>
           Nhập danh sách tên khách mời (mỗi người 1 dòng). Hệ thống sẽ tự động tạo link rút gọn,
           tự động sinh mã SEO và ánh xạ tên khách có dấu trang trọng khi mở thiệp!
+        </p>
+        <p style={{ margin: '12px 0 0', fontSize: '0.92rem' }} role="status">
+          Đang làm cho thiệp <b>{wedding.title || wedding.slug}</b> (<code>/{wedding.slug}</code>)
+          {wedding.saved > 0 ? ' · đã nạp danh sách khách lưu trước đó.' : ' · thiệp này chưa có khách nào.'}
+          {' '}Đổi thiệp ở thanh chọn phía trên.
         </p>
       </div>
 

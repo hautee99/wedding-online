@@ -32,6 +32,8 @@ export interface BankAccountInfo {
   accountNumber?: string;
   accountName?: string;
   qrCode?: string;
+  /** Tài khoản của ai. Thiếu thì tài khoản đầu là chú rể, tài khoản thứ hai là cô dâu. */
+  role?: 'groom' | 'bride';
 }
 
 export interface CeremonyInfo {

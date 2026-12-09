@@ -1,5 +1,6 @@
 import { InviteDetails, PersonInfo, WeddingConfig } from '../types';
 import { esc, escDeep, lunarText } from './shared';
+import { KEEP_CLIP_JS, parseClip } from '../musicClip';
 import { INVITATION_SVG, RINGS_SVG } from './weddingIcons';
 
 /**
@@ -1770,6 +1771,8 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
     .photo-lantern:hover .lantern-body { box-shadow: 0 0 36px 6px rgba(245, 240, 232, 0.4); }
     .photo-lantern:active .lantern-body { box-shadow: 0 0 16px 0 rgba(245, 240, 232, 0.28); }
 
+    /* Cửa 3D. "cats-layout" chừa chỗ cho mái và bậc thềm, "has-door3d" khi cảnh đang chạy */
+    .cats-layout.photo-doors { padding: 128px 0 88px; }
     /* CỬA SONG HỶ */
     .photo-doors { position: relative; z-index: 2; margin: 0 auto 56px; padding: 32px 0; overflow: hidden; margin-inline: -16px; }
     .doors-frame {
@@ -1819,9 +1822,7 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
       -webkit-backface-visibility: hidden;
     }
 
-    /* Cửa 3D do mèo mở. "cats-layout" giữ chỗ, "has-door3d" khi cảnh đang chạy */
     .door3d canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-    .cats-layout.photo-doors { padding: 128px 0 88px; }
     .door3d { position: absolute; inset: 0; pointer-events: none; }
     .has-door3d .door-leaf { visibility: hidden; }
     .has-door3d .doors-frame { box-shadow: none; }
@@ -2103,6 +2104,22 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
       content: ''; position: absolute; inset: 4px; pointer-events: none;
       background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48'><g fill='none' stroke='%23b8914a' stroke-width='1.2' stroke-linecap='round'><path d='M3 44V15C3 8 8 3 15 3H44'/><path d='M9 44V19C9 13 13 9 19 9H44'/><path d='M15 30c0-9 6-15 15-15'/><circle cx='15' cy='15' r='2.2' fill='%23b8914a' stroke='none'/></g></svg>") top left / 48px no-repeat, url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48'><g fill='none' stroke='%23b8914a' stroke-width='1.2' stroke-linecap='round' transform='matrix(-1 0 0 1 48 0)'><path d='M3 44V15C3 8 8 3 15 3H44'/><path d='M9 44V19C9 13 13 9 19 9H44'/><path d='M15 30c0-9 6-15 15-15'/><circle cx='15' cy='15' r='2.2' fill='%23b8914a' stroke='none'/></g></svg>") top right / 48px no-repeat, url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48'><g fill='none' stroke='%23b8914a' stroke-width='1.2' stroke-linecap='round' transform='matrix(1 0 0 -1 0 48)'><path d='M3 44V15C3 8 8 3 15 3H44'/><path d='M9 44V19C9 13 13 9 19 9H44'/><path d='M15 30c0-9 6-15 15-15'/><circle cx='15' cy='15' r='2.2' fill='%23b8914a' stroke='none'/></g></svg>") bottom left / 48px no-repeat, url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48'><g fill='none' stroke='%23b8914a' stroke-width='1.2' stroke-linecap='round' transform='matrix(-1 0 0 -1 48 48)'><path d='M3 44V15C3 8 8 3 15 3H44'/><path d='M9 44V19C9 13 13 9 19 9H44'/><path d='M15 30c0-9 6-15 15-15'/><circle cx='15' cy='15' r='2.2' fill='%23b8914a' stroke='none'/></g></svg>") bottom right / 48px no-repeat;
     }
+    /* Hoa SVG trên bìa và phong bì lúc mở: mẫu đơn đỏ son, lá chỉ vàng */
+    .sh-flora { position: absolute; display: block; overflow: visible; pointer-events: none; }
+    .envelope-screen .envelope-card .cover-flora { width: 190px; height: auto; z-index: 3; filter: drop-shadow(0 2px 2px rgba(60, 8, 16, .22)); }
+    .cover-flora-tl { left: -16px; top: -18px; }
+    /* Góc dưới: nằm dưới nút và tên khách, không đè chữ */
+    .envelope-screen .envelope-card .cover-flora-br { right: -18px; bottom: -18px; width: 140px; z-index: 0; transform: rotate(180deg); }
+    .envelope-screen .btn-open-envelope, .envelope-screen .envelope-guest { position: relative; z-index: 1; }
+    .env3d-flora { left: -16px; bottom: -16px; width: 50%; transform: scaleY(-1); height: auto; z-index: 3; }
+    .letter-flora { right: -14px; top: -14px; width: 28%; height: auto; transform: scaleX(-1); opacity: .95; }
+    @media (prefers-reduced-motion: no-preference) {
+      .cover-flora { animation: flora-in 1.1s cubic-bezier(.2, .8, .2, 1) both .25s; }
+      .cover-flora-br { animation-delay: .45s; }
+      @keyframes flora-in { from { opacity: 0; scale: .6; } to { opacity: 1; scale: 1; } }
+    }
+    @media (max-width: 380px) { .envelope-screen .envelope-card .cover-flora { width: 164px; } .envelope-screen .envelope-card .cover-flora-br { width: 120px; } }
+    @media (max-height: 500px) and (orientation: landscape) { .envelope-screen .envelope-card .cover-flora { width: 120px; } }
     .envelope-screen .cover-arch { margin-bottom: 14px; }
     .envelope-screen .cover-arch-fill { fill: var(--cv-red); }
     .envelope-screen .cover-arch-line { stroke: var(--cv-gold); stroke-width: 1.4; }
@@ -2247,14 +2264,6 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
     .btn-maps-link:active, .gift-popup-copy-btn:active { transform: translateY(0) scale(.98); }
     .btn-maps-link:focus-visible, .gift-popup-copy-btn:focus-visible { outline: 2px solid var(--cv-red); outline-offset: 4px; }
     .btn-maps-link i, .gift-popup-copy-btn i { color: var(--cv-gold-hi); }
-    .lantern-btn {
-      min-height: 44px; rotate: 0deg; border-radius: 999px; padding: 10px 26px;
-      background: rgba(122, 21, 33, .35); border: 1px solid rgba(236, 208, 154, .7); color: var(--cv-gold-hi);
-      box-shadow: inset 0 0 0 3px rgba(122, 21, 33, .6), inset 0 0 0 4px rgba(236, 208, 154, .3);
-      font: 700 13px/1 var(--font-serif); letter-spacing: .24em; text-transform: uppercase;
-    }
-    .lantern-btn:hover { background: rgba(236, 208, 154, .14); translate: 0 -2px; }
-    .lantern-btn:focus-visible { outline: 2px solid var(--cv-gold-hi); outline-offset: 4px; }
 
     /* Ảnh: viền ngà mảnh, chỉ vàng */
     .album-swiper .swiper-slide, .album3d-item {
@@ -2281,6 +2290,65 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
     .photo-viewer button, .viewer-note { font: 600 14px/1.2 var(--font-serif); letter-spacing: .2em; text-transform: uppercase; }
     footer p { font-family: var(--font-serif) !important; font-style: italic; font-size: 18px !important; }
     footer p:last-child { font: 400 44px/1.2 var(--font-script) !important; font-style: normal; letter-spacing: 0 !important; }
+
+    /* ===== Đèn lồng ảnh kiểu mới: ảnh chiếm gần trọn thân đèn, chóp vàng, viền chỉ vàng, tua đỏ, dây treo.
+       Đôi đèn rộng 44% hàng, đèn đơn 74%, nên ảnh to hơn khoảng 1,6 lần so với dáng đèn vẽ cũ ===== */
+    .photo-lanterns { max-width: 480px; }
+    .lantern-row { justify-content: center; gap: 7%; }
+    .lantern-row + .lantern-row { margin-top: 22px; }
+    .photo-lantern, .lantern-row.is-single .photo-lantern {
+      width: 44%; max-width: 210px; aspect-ratio: auto; margin-top: 0; padding: 40px 0 36px;
+      background: linear-gradient(rgba(236, 208, 154, .75), rgba(236, 208, 154, .75)) center top / 1.5px 28px no-repeat;
+    }
+    .lantern-row.is-single .photo-lantern { width: 74%; max-width: 320px; margin-top: 0; padding-top: 52px; background-size: 1.5px 40px; }
+    .photo-lantern .lantern-art { display: none; }
+    .photo-lantern .lantern-body {
+      position: relative; left: auto; top: auto; width: 100%; height: auto; aspect-ratio: 4 / 5; clip-path: none; overflow: hidden;
+      border: 2px solid var(--cv-gold-hi); border-radius: 26% / 14%;
+      box-shadow: 0 0 0 4px #7a1521, 0 0 0 5px rgba(236, 208, 154, .5), 0 20px 34px -16px rgba(20, 0, 4, .7) !important;
+      transition: box-shadow 1.2s ease;
+    }
+    .photo-lantern .lantern-body img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
+    /* Thân đèn cong: hai mép tối dần, vài nan mảnh */
+    .photo-lantern .lantern-body::after {
+      content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+      background: linear-gradient(90deg, rgba(60, 6, 14, .42), transparent 16% 84%, rgba(60, 6, 14, .42)),
+        linear-gradient(180deg, rgba(236, 208, 154, .35) 0 1px, transparent 1px calc(100% - 1px), rgba(236, 208, 154, .35) calc(100% - 1px));
+    }
+    .photo-lantern.is-lit .lantern-body { box-shadow: 0 0 0 4px #7a1521, 0 0 0 5px rgba(236, 208, 154, .6), 0 0 38px 4px rgba(255, 196, 120, .38) !important; }
+    .photo-lantern:hover .lantern-body { box-shadow: 0 0 0 4px #7a1521, 0 0 0 5px rgba(236, 208, 154, .8), 0 0 46px 8px rgba(255, 196, 120, .5) !important; }
+    /* Chóp trên */
+    .photo-lantern::before {
+      content: ''; position: absolute; z-index: 1; left: 50%; top: 26px; translate: -50% 0; width: 38%; height: 16px; border-radius: 4px 4px 8px 8px;
+      background: linear-gradient(180deg, #f5e2b0, #b8914a); box-shadow: inset 0 -2px 0 rgba(92, 14, 24, .35);
+    }
+    .lantern-row.is-single .photo-lantern::before { top: 38px; }
+    /* Chóp dưới và tua đỏ */
+    .photo-lantern::after {
+      content: ''; position: absolute; left: 50%; bottom: 0; translate: -50% 0; width: 30%; height: 38px;
+      background: linear-gradient(180deg, #f5e2b0, #b8914a) top center / 100% 10px no-repeat,
+        linear-gradient(#b8914a, #b8914a) center 10px / 1.5px 6px no-repeat,
+        repeating-linear-gradient(90deg, #c8283a 0 2px, transparent 2px 3.5px) center bottom / 16px 22px no-repeat;
+      border-radius: 0 0 4px 4px;
+    }
+    .photo-lantern:focus-visible { outline: none; }
+    .photo-lantern:focus-visible .lantern-body { outline: 2px solid var(--cv-gold-hi); outline-offset: 7px; }
+
+    /* Mừng cưới: thẻ chọn chú rể / cô dâu, mỗi người một mã QR */
+    .gift-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 6px 0 14px; border: 1px solid rgba(184, 145, 74, .6); border-radius: 999px; }
+    .gift-tab {
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; padding: 4px 8px;
+      border: 0; border-radius: 999px; background: none; color: var(--cv-red); cursor: pointer;
+      font: 600 11px/1.2 var(--font-serif); letter-spacing: .2em; text-transform: uppercase; transition: background-color .2s, color .2s;
+    }
+    .gift-tab b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 22px/1.1 var(--font-script); letter-spacing: 0; text-transform: none; }
+    .gift-tab[aria-selected="true"] { background: linear-gradient(180deg, #8f1d2a, #6a121d); color: #f7e6c2; box-shadow: inset 0 0 0 1px rgba(236, 208, 154, .55); }
+    .gift-tab:not([aria-selected="true"]):hover { background: rgba(184, 145, 74, .12); }
+    .gift-tab:active { transform: scale(.98); }
+    .gift-tab:focus-visible { outline: 2px solid var(--cv-red); outline-offset: 2px; }
+    .gift-popup-qr-box[hidden] { display: none; }
+    .gift-popup-copy-btn { white-space: nowrap; font-size: 13px; letter-spacing: .12em; padding: 12px 22px; }
+    .gift-popup-owner-name { text-transform: uppercase; }
   </style>
 </head>
 <body>
@@ -2308,6 +2376,52 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
       </mask>
       <g id="hd-seal">
         <path mask="url(#hd-hy-cut)" fill="var(--hd-ink, currentColor)" d="M8.6 7.6C20 5.6 44.2 6.8 56 7.7C57.9 19.4 58.2 43.6 56.7 56.3C43.4 58.1 21.2 58.5 8 57C6.2 44.2 6.1 20.8 8.6 7.6Z"/>
+      </g>
+      <!-- Hoa bìa: mẫu đơn đỏ son nhuỵ vàng, lá chỉ vàng, hoa mai nhỏ -->
+      <g id="sh-peony">
+        <g fill="var(--pe-a, #a3283a)" stroke="var(--pe-edge, #ecd09a)" stroke-width=".5" stroke-opacity=".5"><path d="M0 0C-12 -2 -17 -14 -9 -21C-7 -23 -5 -21 -3 -23.5C-1 -25 1.5 -23.5 3.5 -23.5C8 -24 12.5 -20 12 -15C13.5 -9 10 -3 0 0Z" transform="rotate(0.0) scale(1)"/><path d="M0 0C-12 -2 -17 -14 -9 -21C-7 -23 -5 -21 -3 -23.5C-1 -25 1.5 -23.5 3.5 -23.5C8 -24 12.5 -20 12 -15C13.5 -9 10 -3 0 0Z" transform="rotate(45.0) scale(1)"/><path d="M0 0C-12 -2 -17 -14 -9 -21C-7 -23 -5 -21 -3 -23.5C-1 -25 1.5 -23.5 3.5 -23.5C8 -24 12.5 -20 12 -15C13.5 -9 10 -3 0 0Z" transform="rotate(90.0) scale(1)"/><path d="M0 0C-12 -2 -17 -14 -9 -21C-7 -23 -5 -21 -3 -23.5C-1 -25 1.5 -23.5 3.5 -23.5C8 -24 12.5 -20 12 -15C13.5 -9 10 -3 0 0Z" transform="rotate(135.0) scale(1)"/><path d="M0 0C-12 -2 -17 -14 -9 -21C-7 -23 -5 -21 -3 -23.5C-1 -25 1.5 -23.5 3.5 -23.5C8 -24 12.5 -20 12 -15C13.5 -9 10 -3 0 0Z" transform="rotate(180.0) scale(1)"/><path d="M0 0C-12 -2 -17 -14 -9 -21C-7 -23 -5 -21 -3 -23.5C-1 -25 1.5 -23.5 3.5 -23.5C8 -24 12.5 -20 12 -15C13.5 -9 10 -3 0 0Z" transform="rotate(225.0) scale(1)"/><path d="M0 0C-12 -2 -17 -14 -9 -21C-7 -23 -5 -21 -3 -23.5C-1 -25 1.5 -23.5 3.5 -23.5C8 -24 12.5 -20 12 -15C13.5 -9 10 -3 0 0Z" transform="rotate(270.0) scale(1)"/><path d="M0 0C-12 -2 -17 -14 -9 -21C-7 -23 -5 -21 -3 -23.5C-1 -25 1.5 -23.5 3.5 -23.5C8 -24 12.5 -20 12 -15C13.5 -9 10 -3 0 0Z" transform="rotate(315.0) scale(1)"/></g>
+        <g fill="var(--pe-b, #8a1a2b)" stroke="var(--pe-edge, #ecd09a)" stroke-width=".5" stroke-opacity=".5"><path d="M0 0C-12 -2 -17 -14 -9 -21C-7 -23 -5 -21 -3 -23.5C-1 -25 1.5 -23.5 3.5 -23.5C8 -24 12.5 -20 12 -15C13.5 -9 10 -3 0 0Z" transform="rotate(22.0) scale(0.8)"/><path d="M0 0C-12 -2 -17 -14 -9 -21C-7 -23 -5 -21 -3 -23.5C-1 -25 1.5 -23.5 3.5 -23.5C8 -24 12.5 -20 12 -15C13.5 -9 10 -3 0 0Z" transform="rotate(73.4) scale(0.8)"/><path d="M0 0C-12 -2 -17 -14 -9 -21C-7 -23 -5 -21 -3 -23.5C-1 -25 1.5 -23.5 3.5 -23.5C8 -24 12.5 -20 12 -15C13.5 -9 10 -3 0 0Z" transform="rotate(124.9) scale(0.8)"/><path d="M0 0C-12 -2 -17 -14 -9 -21C-7 -23 -5 -21 -3 -23.5C-1 -25 1.5 -23.5 3.5 -23.5C8 -24 12.5 -20 12 -15C13.5 -9 10 -3 0 0Z" transform="rotate(176.3) scale(0.8)"/><path d="M0 0C-12 -2 -17 -14 -9 -21C-7 -23 -5 -21 -3 -23.5C-1 -25 1.5 -23.5 3.5 -23.5C8 -24 12.5 -20 12 -15C13.5 -9 10 -3 0 0Z" transform="rotate(227.7) scale(0.8)"/><path d="M0 0C-12 -2 -17 -14 -9 -21C-7 -23 -5 -21 -3 -23.5C-1 -25 1.5 -23.5 3.5 -23.5C8 -24 12.5 -20 12 -15C13.5 -9 10 -3 0 0Z" transform="rotate(279.1) scale(0.8)"/><path d="M0 0C-12 -2 -17 -14 -9 -21C-7 -23 -5 -21 -3 -23.5C-1 -25 1.5 -23.5 3.5 -23.5C8 -24 12.5 -20 12 -15C13.5 -9 10 -3 0 0Z" transform="rotate(330.6) scale(0.8)"/></g>
+        <g fill="var(--pe-a, #a3283a)" stroke="var(--pe-edge, #ecd09a)" stroke-width=".5" stroke-opacity=".5"><path d="M0 0C-12 -2 -17 -14 -9 -21C-7 -23 -5 -21 -3 -23.5C-1 -25 1.5 -23.5 3.5 -23.5C8 -24 12.5 -20 12 -15C13.5 -9 10 -3 0 0Z" transform="rotate(8.0) scale(0.6)"/><path d="M0 0C-12 -2 -17 -14 -9 -21C-7 -23 -5 -21 -3 -23.5C-1 -25 1.5 -23.5 3.5 -23.5C8 -24 12.5 -20 12 -15C13.5 -9 10 -3 0 0Z" transform="rotate(68.0) scale(0.6)"/><path d="M0 0C-12 -2 -17 -14 -9 -21C-7 -23 -5 -21 -3 -23.5C-1 -25 1.5 -23.5 3.5 -23.5C8 -24 12.5 -20 12 -15C13.5 -9 10 -3 0 0Z" transform="rotate(128.0) scale(0.6)"/><path d="M0 0C-12 -2 -17 -14 -9 -21C-7 -23 -5 -21 -3 -23.5C-1 -25 1.5 -23.5 3.5 -23.5C8 -24 12.5 -20 12 -15C13.5 -9 10 -3 0 0Z" transform="rotate(188.0) scale(0.6)"/><path d="M0 0C-12 -2 -17 -14 -9 -21C-7 -23 -5 -21 -3 -23.5C-1 -25 1.5 -23.5 3.5 -23.5C8 -24 12.5 -20 12 -15C13.5 -9 10 -3 0 0Z" transform="rotate(248.0) scale(0.6)"/><path d="M0 0C-12 -2 -17 -14 -9 -21C-7 -23 -5 -21 -3 -23.5C-1 -25 1.5 -23.5 3.5 -23.5C8 -24 12.5 -20 12 -15C13.5 -9 10 -3 0 0Z" transform="rotate(308.0) scale(0.6)"/></g>
+        <g fill="var(--pe-c, #66101d)"><path d="M0 0C-12 -2 -17 -14 -9 -21C-7 -23 -5 -21 -3 -23.5C-1 -25 1.5 -23.5 3.5 -23.5C8 -24 12.5 -20 12 -15C13.5 -9 10 -3 0 0Z" transform="rotate(40.0) scale(0.42)"/><path d="M0 0C-12 -2 -17 -14 -9 -21C-7 -23 -5 -21 -3 -23.5C-1 -25 1.5 -23.5 3.5 -23.5C8 -24 12.5 -20 12 -15C13.5 -9 10 -3 0 0Z" transform="rotate(112.0) scale(0.42)"/><path d="M0 0C-12 -2 -17 -14 -9 -21C-7 -23 -5 -21 -3 -23.5C-1 -25 1.5 -23.5 3.5 -23.5C8 -24 12.5 -20 12 -15C13.5 -9 10 -3 0 0Z" transform="rotate(184.0) scale(0.42)"/><path d="M0 0C-12 -2 -17 -14 -9 -21C-7 -23 -5 -21 -3 -23.5C-1 -25 1.5 -23.5 3.5 -23.5C8 -24 12.5 -20 12 -15C13.5 -9 10 -3 0 0Z" transform="rotate(256.0) scale(0.42)"/><path d="M0 0C-12 -2 -17 -14 -9 -21C-7 -23 -5 -21 -3 -23.5C-1 -25 1.5 -23.5 3.5 -23.5C8 -24 12.5 -20 12 -15C13.5 -9 10 -3 0 0Z" transform="rotate(328.0) scale(0.42)"/></g>
+        <circle r="4" fill="#d9b46a"/>
+        <g fill="#f3dca8"><circle cx="-3.8" cy="-2.6" r=".95"/><circle cx="3.4" cy="-3.2" r=".95"/><circle cx="4.2" cy="2.4" r=".95"/><circle cx="-.4" cy="4.4" r=".95"/><circle cx="-4.4" cy="1.8" r=".95"/></g>
+      </g>
+      <g id="sh-leaf">
+        <path d="M0 0C7 -8 19 -10 28 -5C19 1 8 4 0 0Z" fill="#b8914a"/>
+        <path d="M1 -.6C9 -4 17 -5.4 26 -5" fill="none" stroke="#fdf9f1" stroke-width=".7" stroke-opacity=".7" stroke-linecap="round"/>
+      </g>
+      <g id="sh-bud">
+        <path d="M0 0C-4 -3 -4 -9 0 -12C4 -9 4 -3 0 0Z" fill="#a3283a"/>
+        <path d="M0 1C-3 -1 -5 -4 -5 -6M0 1C3 -1 5 -4 5 -6" fill="none" stroke="#b8914a" stroke-width="1.1" stroke-linecap="round"/>
+      </g>
+      <g id="sh-flora" style="--hd-petal:#b8303f;--hd-heart:#ecd09a">
+        <!-- Chùm hoa góc: lá vàng toả ra, mẫu đơn đỏ, đỏ đậm và kem xếp sát, chen hoa mai và nụ -->
+        <use href="#sh-leaf" transform="translate(70 60) rotate(-8) scale(1.5)"/>
+        <use href="#sh-leaf" transform="translate(70 60) rotate(18) scale(1.35)"/>
+        <use href="#sh-leaf" transform="translate(70 60) rotate(44) scale(1.45)"/>
+        <use href="#sh-leaf" transform="translate(70 60) rotate(70) scale(1.35)"/>
+        <use href="#sh-leaf" transform="translate(70 60) rotate(96) scale(1.5)"/>
+        <use href="#sh-leaf" transform="translate(60 70) rotate(-30) scale(1.1)"/>
+        <use href="#sh-leaf" transform="translate(60 70) rotate(120) scale(1.1)"/>
+        <use href="#sh-leaf" transform="translate(110 50) rotate(-20) scale(1.1)"/>
+        <use href="#sh-leaf" transform="translate(50 110) rotate(110) scale(1.1)"/>
+        <use href="#sh-leaf" transform="translate(120 90) rotate(30) scale(1)"/>
+        <use href="#sh-leaf" transform="translate(90 120) rotate(60) scale(1)"/>
+        <g fill="none" stroke="#b8914a" stroke-width="1.4" stroke-linecap="round"><path d="M96 40C120 30 142 22 168 20"/><path d="M40 96C30 120 22 142 20 168"/><path d="M110 74C126 70 140 64 154 54"/><path d="M74 110C70 126 64 140 54 154"/></g>
+        <use href="#sh-bud" transform="translate(168 20) rotate(80) scale(1.1)"/>
+        <use href="#sh-bud" transform="translate(20 168) rotate(190) scale(1.1)"/>
+        <use href="#sh-bud" transform="translate(154 54) rotate(60) scale(.9)"/>
+        <use href="#sh-bud" transform="translate(54 154) rotate(210) scale(.9)"/>
+        <use href="#hd-blossom" transform="translate(146 30) rotate(10) scale(1.15)"/>
+        <use href="#hd-blossom" transform="translate(30 146) rotate(-30) scale(1.15)"/>
+        <use href="#hd-blossom" transform="translate(132 80) rotate(40) scale(1.05)"/>
+        <use href="#hd-blossom" transform="translate(80 132) rotate(-10) scale(1.05)"/>
+        <use href="#sh-peony" style="--pe-a:#7c1424;--pe-b:#66101d;--pe-c:#4d0a15" transform="translate(48 112) rotate(-20) scale(1.05)"/>
+        <use href="#sh-peony" style="--pe-a:#f4e8d4;--pe-b:#e8d5b6;--pe-c:#d7bd92;--pe-edge:#b8914a" transform="translate(114 46) rotate(15) scale(1.1)"/>
+        <use href="#sh-peony" transform="translate(104 100) rotate(30) scale(.78)"/>
+        <use href="#sh-peony" transform="translate(58 58) rotate(5) scale(1.6)"/>
+        <use href="#hd-blossom" transform="translate(94 76) rotate(20) scale(.9)"/>
+        <use href="#hd-blossom" transform="translate(78 92) rotate(-40) scale(.85)"/>
       </g>
       <g id="hd-blossom">
         <path fill="var(--hd-petal, currentColor)" d="M0 -1.4C-3.4 -2.8 -4.6 -8.2 -1.6 -10.3C-.7 -9.2 .5 -9.5 1.1 -10.6C4.5 -8.4 3.5 -3 0 -1.4Z"/>
@@ -2395,6 +2509,7 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
         <rect width="320" height="220" rx="6" fill="#000" opacity="0.18"/>
       </svg>
       <div class="env3d-letter">
+        <svg class="sh-flora letter-flora" viewBox="0 0 180 180" aria-hidden="true" focusable="false"><use href="#sh-flora"/></svg>
         <span class="env3d-letter-eyebrow">Lễ Thành Hôn</span>
         <span class="env3d-letter-hy">囍</span>
         <span class="env3d-letter-names"><span>Trung Hiếu</span><span>&amp;</span><span>Thanh Hà</span></span>
@@ -2404,6 +2519,7 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
         <path class="paper-line" vector-effect="non-scaling-stroke" d="M0 0L160 125L320 0M0 220L138 108M320 220L182 108"/>
         <path class="paper-line" vector-effect="non-scaling-stroke" d="M10 24L10 210H310V24" stroke-dasharray="2 4"/>
       </svg>
+      <svg class="sh-flora env3d-flora" viewBox="0 0 180 180" aria-hidden="true" focusable="false"><use href="#sh-flora"/></svg>
       <div class="env3d-flap">
         <svg class="flap-outer" viewBox="0 0 320 136" preserveAspectRatio="none" focusable="false">
           <path class="paper-fill" d="M0 0H320L172 128Q160 138 148 128Z"/>
@@ -2430,6 +2546,8 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
       </div>
 
       <div class="envelope-card">
+        <svg class="sh-flora cover-flora cover-flora-tl" viewBox="0 0 180 180" aria-hidden="true" focusable="false"><use href="#sh-flora"/></svg>
+        <svg class="sh-flora cover-flora cover-flora-br" viewBox="0 0 180 180" aria-hidden="true" focusable="false"><use href="#sh-flora"/></svg>
         <div class="cover-arch">
           <svg viewBox="-6 -6 212 264" aria-hidden="true" focusable="false">
             <defs><clipPath id="cover-arch-clip"><path d="M10 250V104A90 90 0 0 1 190 104V250Z"/></clipPath></defs>
@@ -2599,7 +2717,6 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
       </div>
 
       <!-- Slide Indicator -->
-      <div class="slide-counter-gold" id="slide-counter">5 / 9</div>
     </div>
 
     <!-- NHẪN CƯỚI 3D (Three.js) -->
@@ -2813,7 +2930,6 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
           <span class="cinematic-couple-signature">Trung Hiếu &amp; Thanh Hà</span>
           <span class="cinematic-seal">✦</span>
         </div>
-        <button type="button" class="lantern-btn" id="lantern-btn">Thả đèn lồng</button>
       </div>
     </section>
 
@@ -2875,7 +2991,7 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
             class="gift-popup-qr-img" 
           />
           <div class="gift-popup-acc-number" id="acc-num-val">0000000000</div>
-          <button type="button" class="gift-popup-copy-btn" onclick="copyAccountNumber()">
+          <button type="button" class="gift-popup-copy-btn" data-acc="0000000000" onclick="copyAccountNumber(this)">
             <i class="fa-regular fa-copy"></i> Sao chép số tài khoản
           </button>
         </div>
@@ -2928,7 +3044,7 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
           slideShadows: true,
         },
         autoplay: {
-          delay: 3500,
+          delay: 2000,
           disableOnInteraction: false,
         },
         on: {
@@ -2972,6 +3088,15 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
     function tellHostPopup(open) {
       try {
         if (window.parent !== window) window.parent.dispatchEvent(new window.parent.CustomEvent('wedding:popup', { detail: open }));
+      } catch (e) {}
+    }
+    // Báo trang ngoài bìa đã mở xong: lúc này live lời chúc mới hiện
+    function tellHostOpened() {
+      try {
+        var h = window.parent;
+        if (h === window) return;
+        if (h.weddingHostBar) { var pad = document.createElement('style'); pad.textContent = 'body{padding-bottom:76px}'; document.head.appendChild(pad); }
+        h.dispatchEvent(new h.CustomEvent('wedding:opened'));
       } catch (e) {}
     }
     function playOnHost() {
@@ -3066,24 +3191,17 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
         cine.classList.toggle('has-lanterns', !!l);
         return l;
       });
-      q('#lantern-btn').addEventListener('click', function (e) {
-        e.stopPropagation();
-        if (lanterns.current) lanterns.current.release();
-      });
       cine.addEventListener('click', function (e) {
         if (lanterns.current) lanterns.current.release(e.clientX, e.clientY);
       });
       scene3d.mountNear(cine, function () { return scene3d.mountSilk(cine, q('.cinematic-bg-img')); });
       // 4. Hộp quà
       gift3d = scene3d.mountNear(q('#gift3d'), function () { return scene3d.mountGift(q('#gift3d')); });
-      // 5b. Mèo mở cửa Song Hỷ
+      // 5b. Cửa Song Hỷ 3D (mái ngói, cột, biển 囍), không có mèo
       var catDoor = q('.photo-doors');
       if (catDoor) {
         catDoor.classList.add('cats-layout');
-        var door3d = scene3d.mountNear(catDoor, function () { return scene3d.mountCatDoor(catDoor); });
-        catDoor.addEventListener('click', function (e) {
-          if (door3d.current && !e.target.closest('[data-photo]')) door3d.current.wave();
-        });
+        scene3d.mountNear(catDoor, function () { return scene3d.mountCatDoor(catDoor, { cats: false }); });
       }
       if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
       // 6. Vòng ảnh thay cho Swiper
@@ -3093,8 +3211,7 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
         slides.sort(function (a, b) { return a.dataset.swiperSlideIndex - b.dataset.swiperSlideIndex; });
       }
       var photos = slides.map(function (el) { var im = el.querySelector('img'); return { src: im.src, alt: im.alt }; });
-      if (scene3d.mountAlbum(wrap, photos, q('#slide-counter'))) {
-        wrap.appendChild(q('#slide-counter'));
+      if (scene3d.mountAlbum(wrap, photos)) {
         if (window.albumSwiper) window.albumSwiper.destroy(true, true);
         wrap.classList.add('has-album3d');
         if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
@@ -3169,6 +3286,7 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
       envelopeScreen.classList.add('opened');
       unblockContent();
       window.dispatchEvent(new Event('invite:opened'));
+      tellHostOpened();
       if (sealStars) { sealStars.destroy(); sealStars = null; }
       if (seal3d) { seal3d.destroy(); seal3d = null; }
       playPetals();
@@ -3245,15 +3363,40 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
     });
 
     // 5. Copy Account Number
-    function copyAccountNumber() {
-      const el = document.getElementById('acc-num-val');
-      const acc = el ? el.textContent.trim() : '0000000000';
+    function copyAccountNumber(btn) {
+      const acc = (btn && btn.dataset.acc) || '';
       navigator.clipboard.writeText(acc).then(() => {
         showToast('Đã chép số tài khoản ' + acc);
       }).catch(() => {
         showToast('Số tài khoản: ' + acc);
       });
     }
+
+    // 5b. Thẻ chọn gửi mừng cho chú rể hay cô dâu: bấm hoặc dùng phím mũi tên
+    function selectGiftTab(tab) {
+      var tabs = Array.from(tab.parentNode.querySelectorAll('.gift-tab'));
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+        var panel = document.getElementById(t.getAttribute('aria-controls'));
+        if (panel) panel.hidden = !on;
+      });
+    }
+    document.addEventListener('click', function (e) {
+      var tab = e.target.closest && e.target.closest('.gift-tab');
+      if (tab) selectGiftTab(tab);
+    });
+    document.addEventListener('keydown', function (e) {
+      var tab = e.target.closest && e.target.closest('.gift-tab');
+      if (!tab || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight' && e.key !== 'Home' && e.key !== 'End')) return;
+      var tabs = Array.from(tab.parentNode.querySelectorAll('.gift-tab'));
+      var i = tabs.indexOf(tab);
+      var next = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+      e.preventDefault();
+      selectGiftTab(tabs[next]);
+      tabs[next].focus();
+    });
 
     // 6. Open / Close Gift QR Popup Modal
     let giftOpener = null;
@@ -3518,23 +3661,25 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
       }
     }
 
-    // Cửa mở một lần, chậm, khi khách cuộn tới
+    // Cửa mở theo cuộn: vừa ló vào màn hình là bắt đầu mở, cuộn lên thì khép lại
     var frame = document.querySelector('.doors-frame');
-    if (frame && !still && typeof gsap !== 'undefined' && 'IntersectionObserver' in window) {
+    if (frame && !still && typeof gsap !== 'undefined') {
       var left = frame.querySelector('.door-left');
       var right = frame.querySelector('.door-right');
       var photo = frame.querySelector('.doors-photo img');
-      gsap.set([left, right], { rotationY: 0 });
-      gsap.set(photo, { scale: 1.12 });
-      var seen = new IntersectionObserver(function (entries) {
-        if (!entries.some(function (e) { return e.isIntersecting; })) return;
-        seen.disconnect();
-        gsap.timeline({ defaults: { duration: 2.8, ease: 'power2.inOut' } })
-          .to(left, { rotationY: -112 }, 0.3)
-          .to(right, { rotationY: 112 }, 0.3)
-          .to(photo, { scale: 1, duration: 3.4, ease: 'power2.out' }, 0.5);
-      }, { threshold: 0.6 });
-      seen.observe(frame);
+      var doorTl = gsap.timeline({ paused: true, defaults: { ease: 'none' } })
+        .fromTo(left, { rotationY: 0 }, { rotationY: -112, duration: 1 }, 0)
+        .fromTo(right, { rotationY: 0 }, { rotationY: 112, duration: 1 }, 0)
+        .fromTo(photo, { scale: 1.12 }, { scale: 1, duration: 1 }, 0);
+      var doorTick = function () {
+        var r = frame.getBoundingClientRect();
+        var vh = window.innerHeight || 1;
+        var p = Math.min(1, Math.max(0, (vh - r.top) / (vh * 0.65)));
+        gsap.to(doorTl, { progress: p * p * (3 - 2 * p), duration: 0.35, ease: 'power1.out', overwrite: true });
+      };
+      window.addEventListener('scroll', doorTick, { passive: true });
+      window.addEventListener('resize', doorTick);
+      doorTick();
     }
   })();
   </script>
@@ -3543,6 +3688,23 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
     .split-line-mask { overflow: hidden; display: block; }
     .hero-wait-names .top-couple-header > *, .hero-wait-photo .pagoda-hero-wrap { opacity: 0; }
     .js-anim .pagoda-hero-svg image { transform-box: fill-box; transform-origin: 50% 50%; }
+    /* Vạch vàng tiến độ cuộn ở mép trên */
+    .scroll-gold { position: fixed; z-index: 50; top: 0; left: 0; right: 0; height: 2px; pointer-events: none; transform: scaleX(0); transform-origin: 0 50%;
+      background: linear-gradient(90deg, #b8914a, #ecd09a 60%, #fff4d6); box-shadow: 0 0 8px rgba(236, 208, 154, .7); }
+    /* Bụi vàng lấp lánh trên nền đỏ */
+    .gold-dust { position: absolute; z-index: 1; width: 4px; height: 4px; border-radius: 50%; pointer-events: none; opacity: 0;
+      background: radial-gradient(circle, #fff6dc 0 30%, rgba(236, 208, 154, .8) 45%, transparent 70%); box-shadow: 0 0 6px 1px rgba(236, 208, 154, .55); }
+    /* Vệt sáng lướt qua nút đỏ viền vàng */
+    @media (prefers-reduced-motion: no-preference) {
+      .btn-maps-link, .gift-popup-copy-btn, .envelope-screen .btn-open-envelope { position: relative; overflow: hidden; }
+      .btn-maps-link::after, .gift-popup-copy-btn::after, .envelope-screen .btn-open-envelope::after {
+        content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+        background: linear-gradient(110deg, transparent 38%, rgba(255, 240, 205, .38) 50%, transparent 62%) no-repeat;
+        background-size: 60% 100%; background-position: -120% 0; animation: btn-sheen 4.2s ease-in-out infinite;
+      }
+      .gift-popup-copy-btn::after { animation-delay: 1.2s; }
+    }
+    @keyframes btn-sheen { 0%, 62% { background-position: -120% 0; } 100% { background-position: 260% 0; } }
   </style>
   <script>
   (function () {
@@ -3669,10 +3831,80 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
         gsap.to('.wm-left', { yPercent: -30, ease: 'none', scrollTrigger: { trigger: '.red-body-section', start: 'top bottom', end: 'bottom top', scrub: true } });
         gsap.to('.wm-right', { yPercent: 30, ease: 'none', scrollTrigger: { trigger: '.red-body-section', start: 'top bottom', end: 'bottom top', scrub: true } });
 
+        // 10. Vạch vàng chạy theo tiến độ cuộn cả thiệp
+        var bar = document.createElement('div');
+        bar.className = 'scroll-gold';
+        bar.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(bar);
+        gsap.to(bar, { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: 0.3 } });
+
+        // 11. Gạch chỉ vàng dưới tiêu đề kéo dài ra từ giữa
+        gsap.utils.toArray('.card-title-red, .countdown-heading, .album-title-gold, .gift-box-heading').forEach(function (el) {
+          var size = getComputedStyle(el).backgroundSize;
+          if (!size || size === 'auto' || size.indexOf('%') < 0) return;
+          gsap.fromTo(el, { backgroundSize: '0% 1px' }, { backgroundSize: size, duration: 1.1, ease: 'power2.inOut', delay: 0.25, scrollTrigger: { trigger: el, start: 'top 85%', once: true } });
+        });
+
+        // 12. Đèn lồng rơi xuống từ dây rồi đung đưa; ảnh trong đèn trôi nhẹ theo cuộn
+        gsap.utils.toArray('.lantern-row').forEach(function (row) {
+          gsap.from(row.querySelectorAll('.photo-lantern'), { top: -70, opacity: 0, duration: 1.3, ease: 'back.out(1.6)', stagger: 0.18, scrollTrigger: { trigger: row, start: 'top 85%', once: true } });
+        });
+        gsap.utils.toArray('.photo-lantern .lantern-body img').forEach(function (img) {
+          gsap.fromTo(img, { yPercent: -6, scale: 1.14 }, { yPercent: 6, scale: 1.14, ease: 'none', scrollTrigger: { trigger: img.closest('.photo-lantern'), start: 'top bottom', end: 'bottom top', scrub: true } });
+        });
+
+        // 13. Số đếm ngược lật lên mỗi lần đổi
+        if ('MutationObserver' in window) {
+          document.querySelectorAll('.cd-num').forEach(function (el) {
+            var last = el.textContent;
+            new MutationObserver(function () {
+              if (el.textContent === last) return;
+              last = el.textContent;
+              gsap.fromTo(el, { yPercent: -35, opacity: 0.2, rotationX: 70 }, { yPercent: 0, opacity: 1, rotationX: 0, duration: 0.45, ease: 'power3.out', overwrite: true });
+            }).observe(el, { childList: true, characterData: true, subtree: true });
+          });
+        }
+
+        // 14. Chữ ký tên đôi viết dần ra từ trái sang phải
+        gsap.utils.toArray('.cinematic-couple-signature, footer p:last-child').forEach(function (el) {
+          gsap.fromTo(el, { clipPath: 'inset(-20% 100% -20% 0%)' }, { clipPath: 'inset(-20% 0% -20% 0%)', duration: 1.6, ease: 'power2.inOut', delay: 0.4, scrollTrigger: { trigger: el, start: 'top 90%', once: true } });
+        });
+
+        // 15. Cuối thiệp: con dấu 囍 đóng xuống, cành mai mọc ra
+        var mark = document.querySelector('.footer-mark');
+        if (mark) {
+          gsap.timeline({ scrollTrigger: { trigger: mark, start: 'top 92%', once: true } })
+            .from(mark.querySelector('.hd-seal-svg'), { scale: 2.6, rotation: -24, opacity: 0, duration: 0.5, ease: 'power4.in' })
+            .to(mark, { y: 3, duration: 0.08, yoyo: true, repeat: 1, ease: 'power1.inOut' })
+            .from(mark.querySelector('.footer-sprig'), { scale: 0, rotation: -40, transformOrigin: '0% 100%', duration: 1, ease: 'back.out(1.7)' }, '-=0.05');
+        }
+
+        // 16. Lời mời "Chạm để mở" ở hộp quà nhấp nháy nhẹ
+        gsap.to('.ienv-hint', { opacity: 0.55, duration: 1.2, repeat: -1, yoyo: true, ease: 'sine.inOut' });
+
+        // 17. Bụi vàng lấp lánh trôi lên trên nền đỏ
+        var red = document.querySelector('.red-body-section');
+        if (red) {
+          var rand = function (a, b) { return a + Math.random() * (b - a); };
+          for (var d = 0; d < 18; d++) {
+            var dot = document.createElement('span');
+            dot.className = 'gold-dust';
+            dot.setAttribute('aria-hidden', 'true');
+            dot.style.left = rand(2, 98) + '%';
+            dot.style.top = rand(2, 98) + '%';
+            var sc = rand(0.6, 1.6);
+            red.appendChild(dot);
+            gsap.fromTo(dot, { opacity: 0, y: 0, x: 0, scale: sc }, { opacity: rand(0.5, 0.95), y: -rand(40, 110), x: rand(-24, 24), duration: rand(3.5, 7), delay: rand(0, 6), repeat: -1, yoyo: true, ease: 'sine.inOut' });
+          }
+        }
+
         ScrollTrigger.refresh();
       });
 
-      return function () { document.documentElement.classList.remove('js-anim', 'hero-wait-names', 'hero-wait-photo'); };
+      return function () {
+        document.documentElement.classList.remove('js-anim', 'hero-wait-names', 'hero-wait-photo');
+        document.querySelectorAll('.scroll-gold, .gold-dust').forEach(function (el) { el.remove(); });
+      };
     });
   })();
   </script>
@@ -3807,11 +4039,6 @@ export function renderDynamicSongHyHtml(rawConfig: WeddingConfig, rawGuestName: 
       `<div class="swiper-wrapper">\n${newSlidesHtml}\n        </div>\n      </div>\n\n      <!-- Slide Indicator -->`
     );
 
-    const initialIdx = Math.floor(activePhotos.length / 2) + 1;
-    html = html.replace(
-      /<div class="slide-counter-gold" id="slide-counter">5 \/ 9<\/div>/g,
-      `<div class="slide-counter-gold" id="slide-counter">${initialIdx} / ${activePhotos.length}</div>`
-    );
   }
 
   // Khung ảnh thêm: ảnh thứ 10 vào cửa, 11-15 vào đèn lồng. Thiếu ảnh thì khung tự ẩn.
@@ -3843,25 +4070,31 @@ export function renderDynamicSongHyHtml(rawConfig: WeddingConfig, rawGuestName: 
   // Tên khách mời
   html = html.replace(/Thân Mời Quý Khách/g, guestName);
 
-  // Tài khoản ngân hàng và VietQR nếu có
-  if (config.bankAccounts && config.bankAccounts.length > 0) {
-    const bank = config.bankAccounts[0];
-    if (bank.bankName) {
-      html = html.replace(/Vietcombank \(VCB\)/g, bank.bankName);
-    }
-    if (bank.accountName) {
-      const owner = bank.accountName.toUpperCase();
-      html = html.replace(/(<div class="gift-popup-owner-name">)[^<]*/, (_m, open: string) => open + owner);
-    }
-    if (bank.qrCode) {
-      html = html.replace(
-        /https:\/\/img\.vietqr\.io\/image\/970436-0000000000-compact2\.png\?[^"]+/g,
-        bank.qrCode
-      );
-    }
-    // Sau mã QR, vì địa chỉ QR mẫu cũng chứa dãy số này
-    if (bank.accountNumber) {
-      html = html.replace(/0000000000/g, bank.accountNumber.replace(/[^\w .-]/g, ''));
+  // Tài khoản mừng cưới: chú rể và/hoặc cô dâu. Hai tài khoản thì khách chọn bằng thẻ "Chú rể / Cô dâu".
+  const accounts = (config.bankAccounts || [])
+    .filter((a) => a.accountNumber)
+    .map((a, i) => ({ ...a, role: a.role || (i === 0 ? 'groom' : 'bride') }))
+    .sort((a, b) => (a.role === b.role ? 0 : a.role === 'groom' ? -1 : 1))
+    .slice(0, 2);
+  if (accounts.length) {
+    const boxes = accounts.map((a, i) => {
+      const num = (a.accountNumber || '').replace(/[^\w .-]/g, '');
+      const who = a.role === 'groom' ? `chú rể ${groomName}` : `cô dâu ${brideName}`;
+      const qr = a.qrCode || `https://img.vietqr.io/image/970436-${num}-compact2.png?amount=0&amp;addInfo=MungCuoi`;
+      return `<div class="gift-popup-qr-box" id="gift-acc-${i}"${accounts.length > 1 ? ` role="tabpanel" aria-labelledby="gift-tab-${i}"` : ''}${i ? ' hidden' : ''}>
+          <div class="gift-popup-bank-name">${a.bankName || ''}</div>
+          <div class="gift-popup-owner-name">${a.accountName || ''}</div>
+          <img src="${qr}" alt="Mã QR mừng cưới ${who}" class="gift-popup-qr-img" loading="lazy" />
+          <div class="gift-popup-acc-number">${num}</div>
+          <button type="button" class="gift-popup-copy-btn" data-acc="${num}" onclick="copyAccountNumber(this)"><i class="fa-regular fa-copy"></i> Sao chép số tài khoản</button>
+        </div>`;
+    });
+    const tabs = accounts.length > 1
+      ? `<div class="gift-tabs" role="tablist" aria-label="Gửi mừng cho">${accounts.map((a, i) => `<button type="button" class="gift-tab" role="tab" id="gift-tab-${i}" aria-controls="gift-acc-${i}" aria-selected="${i ? 'false' : 'true'}" tabindex="${i ? -1 : 0}"><span>${a.role === 'groom' ? 'Chú rể' : 'Cô dâu'}</span><b>${a.role === 'groom' ? groomName : brideName}</b></button>`).join('')}</div>`
+      : '';
+    html = html.replace(/<div class="gift-popup-qr-box">[\s\S]*?Sao chép số tài khoản\s*<\/button>\s*<\/div>/, () => tabs + boxes.join(''));
+    if (accounts.length > 1) {
+      html = html.replace('Nếu ở xa không về được, bạn có thể gửi mừng qua mã này.', 'Nếu ở xa không về được, bạn có thể gửi mừng cho chú rể hoặc cô dâu qua mã bên dưới.');
     }
   }
 
@@ -3939,7 +4172,7 @@ function applyInvite(html: string, config: WeddingConfig, v: InviteDetails, date
   }
   swap("this.src='/assets/images/wedding-walk.jpg'", 'this.hidden=true');
   if (!config.coupleQuote) swap('“Hành trình đẹp nhất là hành trình có anh và em cùng bước chung một đường.”', '');
-  if (!config.bankAccounts?.[0]?.accountNumber) hide.push('.gift-box-section');
+  if (!(config.bankAccounts || []).some((x) => x.accountNumber)) hide.push('.gift-box-section');
 
   return hide.length ? html.replace('</head>', () => `<style>${hide.join(', ')} { display: none !important; }</style></head>`) : html;
 }
@@ -3957,7 +4190,10 @@ function withMusic(html: string, music: string): string {
       .replace('</head>', () => '<style>#music-toggle-btn { display: none !important; }</style></head>');
   }
   if (/^(https:\/\/|\/(?!\/))[^\s"'<>\\]+$/.test(music)) {
-    return html.replace(audioTag, () => `<audio id="wedding-audio" loop preload="none" src="${music}"></audio>`);
+    // Đoạn yêu thích (#t=bắt đầu,kết thúc): thẻ audio dùng link trơn, script nhỏ giữ đúng đoạn
+    const { src, start, end } = parseClip(music);
+    const keep = start || end ? `<script>(function(){${KEEP_CLIP_JS}keepClip(document.getElementById('wedding-audio'),${start},${end});})();</script>` : '';
+    return html.replace(audioTag, () => `<audio id="wedding-audio" loop preload="none" src="${src}"></audio>${keep}`);
   }
   return html;
 }

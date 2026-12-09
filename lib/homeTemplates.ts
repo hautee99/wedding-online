@@ -155,7 +155,7 @@ export const HOME_TEMPLATES: HomeTemplate[] = [
     id: 'cuon-phim',
     name: 'Cuộn Phim',
     kind: 'Hoài cổ',
-    note: 'Bấm máy ảnh để mở, lướt ảnh như kéo cuộn phim, bảng ảnh xem lớn.',
+    note: 'Nền giấy kem, bìa là khung phim có ảnh cưới, lướt ảnh như kéo cuộn phim, bảng ảnh xem lớn.',
     cover: '/home/cuon-phim-bia.jpg',
     pages: [
       { src: '/home/cuon-phim-cuon.jpg', alt: 'Dải phim ảnh cưới có tem ngày màu cam trong thiệp Cuộn Phim' },
@@ -190,7 +190,7 @@ export const HOME_TEMPLATES: HomeTemplate[] = [
     id: 'la-thu',
     name: 'Lá Thư',
     kind: 'Thanh lịch',
-    note: 'Phong bì hồng, vé Save our date, tông xanh lam',
+    note: 'Phong bì hồng, vé Save our date, chữ tông hồng',
     cover: '/home/la-thu-bia.jpg',
     pages: [{ src: '/home/la-thu-trang.jpg', alt: 'Một trang bên trong thiệp Lá Thư' }],
   },

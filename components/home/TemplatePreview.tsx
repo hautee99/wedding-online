@@ -6,6 +6,7 @@ import { ContactLinks, hasContact } from '@/components/ContactLinks';
 import type { HomeTemplate } from '@/lib/homeTemplates';
 import { useAuth } from '@/context/AuthContext';
 import { isEmailAdmin } from '@/lib/auth';
+import { templateIdOf } from '@/lib/templates/ids';
 import LiveWishDemo from './LiveWishDemo';
 import { useOpenMusic } from '@/components/useOpenMusic';
 import { reducedMotion } from './motion';
@@ -229,7 +230,14 @@ export default function TemplatePreview({ template, list, onPick, onClose }: {
         </div>
         <div className={s.acts}>
           <button type="button" className={s.dark} disabled={status !== 'ready'} onClick={() => setFull(true)}>Mở toàn màn hình</button>
-          {admin && <Link href="/admin" className={s.text}>Tạo thiệp này</Link>}
+          {admin && (
+            <Link
+              href={`/admin?${new URLSearchParams({ tao: '1', theme: templateIdOf(template.id), groom: groom.trim(), bride: bride.trim(), date })}`}
+              className={s.text}
+            >
+              Tạo thiệp này
+            </Link>
+          )}
         </div>
         {!admin && (
           <div className={s.contact}>
@@ -241,6 +249,12 @@ export default function TemplatePreview({ template, list, onPick, onClose }: {
       </div>
 
       <div className={s.stage}>
+      {!full && (
+        <p className={s.pvCap}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5" /><path d="M10.5 18.5h3" /></svg>
+          <span><b>Thiệp xem thử trên điện thoại</b> Đúng như khách mở link: bấm “Mở thiệp”, rồi cuộn trong máy để xem hết.</span>
+        </p>
+      )}
       <div className={s.phone}>
         <span className={s.pvIsland} aria-hidden="true" />
         <div ref={screen} className={s.screen} aria-busy={status === 'loading'}>
@@ -270,7 +284,7 @@ export default function TemplatePreview({ template, list, onPick, onClose }: {
           <button type="button" className={s.round} onClick={() => go(-1)} aria-label="Mẫu trước">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
           </button>
-          <span>Cuộn trong máy để xem cả thiệp</span>
+          <span>Xem mẫu khác</span>
           <button type="button" className={s.round} onClick={() => go(1)} aria-label="Mẫu sau">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
           </button>

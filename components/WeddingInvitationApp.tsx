@@ -10,6 +10,7 @@ import WishChat from './WishChat';
 import { submitRsvp } from '@/lib/firebaseService';
 import { AUDIO_PLAYLIST, MUSIC_NONE } from '@/lib/music';
 import { RsvpEntry } from '@/lib/types';
+import { parseClip } from '@/lib/musicClip';
 
 import { doc, onSnapshot } from 'firebase/firestore';
 import { db, isFirebaseConfigured } from '@/lib/firebase';
@@ -103,7 +104,7 @@ export default function WeddingInvitationApp({
   const musicOff = music === MUSIC_NONE;
   const playlist = useMemo(() => {
     if (!music || musicOff) return undefined;
-    const preset = AUDIO_PLAYLIST.find((t) => t.src === music);
+    const preset = AUDIO_PLAYLIST.find((t) => t.src === parseClip(music).src);
     return [{ title: config.musicTitle || preset?.title || 'Nhạc nền', src: music }];
   }, [music, musicOff, config.musicTitle]);
 

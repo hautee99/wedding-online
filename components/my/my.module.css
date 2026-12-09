@@ -56,7 +56,6 @@
 .todo { max-width: 46em; }
 .row { display: grid; grid-template-columns: 116px minmax(0, 1fr) auto; gap: 16px; align-items: center; margin-top: 10px; }
 .photo { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; gap: 18px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line); }
-.photo > img, .photo > div:first-child { width: 96px; height: 120px; object-fit: cover; background: var(--color-surface-strong); }
 .photo p b, .photo p span { display: block; }
 .photo p span { font-size: 14px; color: var(--soft); }
 .photo .acts { margin: 0; }
@@ -80,11 +79,19 @@
 .page .sideHint { margin: -4px 0 10px; max-width: 34ch; font-size: 13px; color: var(--soft); text-align: center; }
 .page .labelsToggle input { flex: none; width: 18px; height: 18px; min-height: 0; margin: 0; padding: 0; border: 0; box-shadow: none; accent-color: var(--ink); }
 .page .album .text { min-width: 44px; }
-.guests { list-style: none; max-height: 420px; overflow: auto; margin-top: 14px; border-bottom: 1px solid var(--line); }
-.guests li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
-.guests b { font-weight: 500; overflow-wrap: anywhere; }
-.guests a { grid-row: 2; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.guests button { grid-row: 1 / span 2; grid-column: 2; }
+.guests { list-style: none; max-height: 480px; overflow: auto; margin-top: 10px; border-bottom: 1px solid var(--line); }
+.guests li { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; column-gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+.guestNo { grid-row: 1 / span 2; font-size: 14px; color: var(--soft); font-variant-numeric: tabular-nums; }
+.guests b { grid-column: 2; font-weight: 500; overflow-wrap: anywhere; }
+.guests a { grid-column: 2; grid-row: 2; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.guests button { grid-row: 1 / span 2; grid-column: 3; }
+.guestHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 20px; margin-top: 24px; }
+.guestHead p { margin: 0; }
+.guestHead .acts { margin: 0; }
+.formats { margin-top: 18px; }
+.formats > p { margin: 0 0 4px; font-size: 14px; color: var(--soft); }
+.page .formats label { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; font-size: 15px; color: var(--ink); cursor: pointer; }
+.formats code { font-size: 13px; color: var(--soft); }
 .save { position: sticky; bottom: 0; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; margin-top: 56px; padding: 12px 0 calc(12px + env(safe-area-inset-bottom, 0px)); background: var(--paper); border-top: 1px solid var(--line); }
 .side { position: sticky; top: 24px; height: calc(100vh - 48px); display: flex; flex-direction: column; align-items: center; justify-content: center; }
 .phone { padding: 9px; border-radius: 42px; background: var(--ink); }
@@ -104,7 +111,6 @@
   .two { gap: 0 16px; }
   .two:has(h3) { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .photo { grid-template-columns: 72px minmax(0, 1fr); }
-  .photo > img, .photo > div:first-child { width: 72px; height: 92px; }
   .photo .acts { grid-column: 2; }
   .row { grid-template-columns: 104px minmax(0, 1fr) auto; gap: 10px; }
   .save { gap: 0 18px; }
@@ -122,3 +128,22 @@
 .tune input[type='radio'] { width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--ink); }
 .tune .text { flex: none; }
 .tuneOwn { margin-top: 8px; }
+
+/* Mừng cưới: tài khoản chú rể và cô dâu mỗi người một nhóm */
+.bankGroup { margin-top: 18px; padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--color-text-primary) 14%, transparent); }
+.bankGroup:first-of-type { margin-top: 12px; }
+.bankTitle { margin: 0 0 2px; font-size: 14px; font-weight: 600; color: var(--color-text-primary); }
+
+/* Chọn đoạn nhạc */
+.clip { margin-top: 18px; padding: 16px 0 4px; border-top: 1px solid var(--line); }
+.clipHead { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; margin: 0; }
+.clipHead span { font-size: 14px; color: var(--soft); font-variant-numeric: tabular-nums; }
+.clipBar { position: relative; height: 8px; margin: 14px 0 4px; border-radius: 999px; background: var(--line); }
+.clipBar i { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: var(--ink); }
+.clipBar b { position: absolute; top: -4px; width: 2px; height: 16px; margin-left: -1px; background: var(--color-text-tertiary); }
+.clipField { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 12px; }
+.clipField > label:first-child { flex: 1 1 160px; }
+.page .clipField input[type='range'] { width: 100%; min-height: 44px; padding: 0; border: 0; accent-color: var(--ink); background: none; }
+.page .clipField input[type='range']:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.page .clipTime input { width: 5.5em; text-align: center; font-variant-numeric: tabular-nums; }
+.clipField .error { flex-basis: 100%; }

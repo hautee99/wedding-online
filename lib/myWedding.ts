@@ -1,6 +1,7 @@
 import type { WeddingConfig } from './types';
 import { DEFAULT_TEMPLATE_ID, templateIdOf } from './templates/ids';
 import { AUDIO_PLAYLIST, MUSIC_NONE } from './music';
+import { clipUrl, parseClip } from './musicClip';
 
 /** Phần thiệp mà cặp đôi được sửa. Dùng chung cho form, bản xem thử và kiểm tra ở máy chủ. */
 export interface MyWedding {
@@ -20,13 +21,17 @@ export interface MyWedding {
   groomPhoto: string;
   bridePhoto: string;
   album: string[];
-  bank: { code: string; number: string; owner: string };
+  /** Tài khoản mừng cưới của chú rể */
+  bank: MyBank;
+  /** Tài khoản mừng cưới của cô dâu */
+  bankBride: MyBank;
   /** Id mẫu thiệp (xem lib/templates/ids.ts) */
   theme: string;
   /** Nhạc nền: '' = mặc định của mẫu, 'none' = không nhạc, còn lại là link bài nhạc (xem WeddingConfig.music). */
   music: string;
   musicTitle: string;
 }
+export interface MyBank { code: string; number: string; owner: string }
 export interface MyPerson { name: string; fullName: string; father: string; mother: string; role: string }
 
 export const BANKS: Record<string, string> = {
@@ -52,7 +57,7 @@ export function emptyWedding(groom = '', bride = '', date = '', theme = DEFAULT_
   const person = (name: string, role: string): MyPerson => ({ name, fullName: '', father: '', mother: '', role });
   return {
     groom: person(groom, 'Chú rể'), bride: person(bride, 'Cô dâu'), date, time: '17:30', welcomeTime: '', banquetTime: '',
-    venue: '', address: '', mapUrl: '', quote: '', schedule: [], hero: '', walk: '', groomPhoto: '', bridePhoto: '', album: [], bank: { code: '', number: '', owner: '' },
+    venue: '', address: '', mapUrl: '', quote: '', schedule: [], hero: '', walk: '', groomPhoto: '', bridePhoto: '', album: [], bank: { code: '', number: '', owner: '' }, bankBride: { code: '', number: '', owner: '' },
     theme: templateIdOf(theme),
     music: '',
     musicTitle: '',
@@ -70,9 +75,14 @@ export function parseMyWedding(raw: unknown, allowPhoto: (src: string) => boolea
     return { name: str(p.name, 24), fullName: str(p.fullName, 60), father: str(p.father, 60), mother: str(p.mother, 60), role: str(p.role, 24) || role };
   };
   const photo = (v: unknown) => (typeof v === 'string' && v.length < 400 && allowPhoto(v) ? v : '');
-  const bank = obj(r.bank);
-  const code = typeof bank.code === 'string' && Object.hasOwn(BANKS, bank.code) ? bank.code : '';
-  const number = str(bank.number, 30).replace(/[\s.-]/g, '');
+  const bankOf = (v: unknown): MyBank => {
+    const b = obj(v);
+    return {
+      code: typeof b.code === 'string' && Object.hasOwn(BANKS, b.code) ? b.code : '',
+      number: str(b.number, 30).replace(/[\s.-]/g, ''),
+      owner: str(b.owner, 60),
+    };
+  };
   const value: MyWedding = {
     groom: person(r.groom, 'Chú rể'),
     bride: person(r.bride, 'Cô dâu'),
@@ -91,20 +101,24 @@ export function parseMyWedding(raw: unknown, allowPhoto: (src: string) => boolea
     groomPhoto: photo(r.groomPhoto),
     bridePhoto: photo(r.bridePhoto),
     album: [...new Set((Array.isArray(r.album) ? r.album : []).map(photo).filter(Boolean))].slice(0, MAX_ALBUM),
-    bank: { code, number, owner: str(bank.owner, 60) },
+    bank: bankOf(r.bank),
+    bankBride: bankOf(r.bankBride),
     theme: templateIdOf(r.theme),
     music: musicOf(r.music, allowPhoto),
     musicTitle: str(r.musicTitle, 80),
   };
-  if (!value.music || value.music === MUSIC_NONE || PRESET_MUSIC.has(value.music)) value.musicTitle = '';
+  if (!value.music || value.music === MUSIC_NONE || PRESET_MUSIC.has(parseClip(value.music).src)) value.musicTitle = '';
   const errors: Record<string, string> = {};
   if (!value.groom.name) errors['groom.name'] = 'Điền tên chú rể.';
   if (!value.bride.name) errors['bride.name'] = 'Điền tên cô dâu.';
   if (!value.date) errors.date = 'Chọn ngày cưới.';
   if (value.mapUrl && !isMap(value.mapUrl)) errors.mapUrl = 'Dán link Google Maps (bắt đầu bằng https://).';
-  if (value.bank.number && !/^\d{4,20}$/.test(value.bank.number)) errors['bank.number'] = 'Số tài khoản chỉ gồm 4 đến 20 chữ số.';
-  if (value.bank.number && !code) errors['bank.code'] = 'Chọn ngân hàng.';
-  if (value.bank.number && !value.bank.owner) errors['bank.owner'] = 'Điền tên chủ tài khoản.';
+  for (const key of ['bank', 'bankBride'] as const) {
+    const b = value[key];
+    if (b.number && !/^\d{4,20}$/.test(b.number)) errors[`${key}.number`] = 'Số tài khoản chỉ gồm 4 đến 20 chữ số.';
+    if (b.number && !b.code) errors[`${key}.code`] = 'Chọn ngân hàng.';
+    if (b.number && !b.owner) errors[`${key}.owner`] = 'Điền tên chủ tài khoản.';
+  }
   return { value, errors };
 }
 
@@ -113,8 +127,11 @@ const PRESET_MUSIC = new Set(AUDIO_PLAYLIST.map((t) => t.src));
 /** Nhạc nền hợp lệ: bài có sẵn, 'none', hoặc link mà người sửa được phép dùng (cùng luật với ảnh). */
 function musicOf(v: unknown, allow: (src: string) => boolean): string {
   if (typeof v !== 'string' || !v) return '';
-  if (v === MUSIC_NONE || PRESET_MUSIC.has(v)) return v;
-  return v.length < 400 && /^https:\/\//.test(v) && allow(v) ? v : '';
+  if (v === MUSIC_NONE) return v;
+  // Đoạn yêu thích nằm ở đuôi #t=…: kiểm link bài, rồi ghép lại đoạn đã làm tròn
+  const { src, start, end } = parseClip(v);
+  if (PRESET_MUSIC.has(src)) return clipUrl(src, start, end);
+  return v.length < 400 && /^https:\/\//.test(src) && !src.includes('#') && allow(src) ? clipUrl(src, start, end) : '';
 }
 
 function isMap(v: string) {
@@ -143,14 +160,15 @@ export function toConfig(w: MyWedding): WeddingConfig {
     images: { hero: w.hero, groom: w.groomPhoto, bride: w.bridePhoto, rings: '', walk: w.walk },
     albumPhotos: w.album.map((src) => ({ src, title: '', caption: '' })),
     guestMap: {},
-    bankAccounts: w.bank.number
-      ? [{
-          bankName: BANKS[w.bank.code] || '',
-          accountNumber: w.bank.number,
-          accountName: w.bank.owner,
-          qrCode: `https://img.vietqr.io/image/${w.bank.code}-${w.bank.number}-compact2.png?addInfo=Mung%20cuoi&accountName=${encodeURIComponent(w.bank.owner)}`,
-        }]
-      : [],
+    bankAccounts: ([[w.bank, 'groom'], [w.bankBride, 'bride']] as const)
+      .filter(([b]) => b.number)
+      .map(([b, role]) => ({
+        role,
+        bankName: BANKS[b.code] || '',
+        accountNumber: b.number,
+        accountName: b.owner,
+        qrCode: `https://img.vietqr.io/image/${b.code}-${b.number}-compact2.png?addInfo=Mung%20cuoi&accountName=${encodeURIComponent(b.owner)}`,
+      })),
     music: w.music,
     musicTitle: w.musicTitle,
     invite: {
@@ -164,7 +182,12 @@ export function fromConfig(c: WeddingConfig): MyWedding {
   const person = (p: WeddingConfig['groom'], role?: string): MyPerson => ({
     name: p?.name || '', fullName: p?.fullName || '', father: p?.fatherName || p?.father || '', mother: p?.motherName || p?.mother || '', role: role || '',
   });
-  const account = c.bankAccounts?.[0];
+  const accounts = c.bankAccounts || [];
+  const pick = (role: 'groom' | 'bride', at: number) => accounts.find((a) => a.role === role) || (accounts[at] && !accounts[at].role ? accounts[at] : undefined);
+  const bankOf = (a?: (typeof accounts)[number]): MyBank => ({
+    code: Object.keys(BANKS).find((k) => BANKS[k] === a?.bankName) || '',
+    number: a?.accountNumber || '', owner: a?.accountName || '',
+  });
   const v = c.invite;
   return {
     groom: person(c.groom, v?.groomRole || 'Chú rể'),
@@ -177,10 +200,8 @@ export function fromConfig(c: WeddingConfig): MyWedding {
     schedule: v?.schedule || [],
     hero: c.images?.hero || '', walk: c.images?.walk || '', groomPhoto: c.images?.groom || '', bridePhoto: c.images?.bride || '',
     album: (c.albumPhotos || []).map((p) => p.src),
-    bank: {
-      code: Object.keys(BANKS).find((k) => BANKS[k] === account?.bankName) || '',
-      number: account?.accountNumber || '', owner: account?.accountName || '',
-    },
+    bank: bankOf(pick('groom', 0)),
+    bankBride: bankOf(pick('bride', 1)),
     theme: templateIdOf(c.theme),
     music: c.music || '',
     musicTitle: c.musicTitle || '',
@@ -190,7 +211,7 @@ export function fromConfig(c: WeddingConfig): MyWedding {
 /** Những thứ khách sẽ thấy thiếu, theo thứ tự nên làm. */
 export function missing(w: MyWedding): string[] {
   return [
-    !w.hero && 'ảnh chính',
+    !w.hero && (w.theme === 'song-hy-v2-do' ? 'ảnh khung vòm' : 'ảnh chính'),
     !w.venue && 'nơi tổ chức',
     !w.address && 'địa chỉ',
     !w.mapUrl && 'link chỉ đường',

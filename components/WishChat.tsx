@@ -67,7 +67,6 @@ export default function WishChat({ weddingId, guestName, groomName, brideName }:
     const onPopup = (e: Event) => setPopup((e as CustomEvent<boolean>).detail);
     // Khách gửi lời chúc qua form xác nhận trong thiệp
     const onSent = () => window.triggerHeartBurst?.(window.innerWidth / 2, window.innerHeight * 0.4, 18);
-    window.addEventListener('wedding:play-audio', onOpen);
     window.addEventListener('wedding:opened', onOpen);
     window.addEventListener('wedding:popup', onPopup);
     window.addEventListener('wedding:wish-sent', onSent);
@@ -75,7 +74,6 @@ export default function WishChat({ weddingId, guestName, groomName, brideName }:
     const personal = /^quý khách/i.test(guestName.trim()) ? '' : guestName.trim();
     setName((personal || store('wish_chat_name')).slice(0, NAME_MAX));
     return () => {
-      window.removeEventListener('wedding:play-audio', onOpen);
       window.removeEventListener('wedding:opened', onOpen);
       window.removeEventListener('wedding:popup', onPopup);
       window.removeEventListener('wedding:wish-sent', onSent);
@@ -282,7 +280,7 @@ export default function WishChat({ weddingId, guestName, groomName, brideName }:
                 </div>
               )}
               {status === 'ready' && wishes.length === 0 && (
-                <p className="wish-state">Trang đầu còn trống, mời bạn viết trước.</p>
+                <p className="wish-state">Chưa có lời chúc nào. Bạn hãy là người gửi lời chúc đầu tiên nhé!</p>
               )}
               {wishes.map((w) => (
                 <article key={w.id} className="wish-entry">
@@ -299,15 +297,14 @@ export default function WishChat({ weddingId, guestName, groomName, brideName }:
 
             <form className="wish-form" onSubmit={submit} noValidate>
               <label className="wish-write">
-                <span>
-                  Gửi {groomName} và {brideName},
-                </span>
+                <span>Lời chúc</span>
                 <textarea
                   ref={messageRef}
                   value={message}
                   maxLength={MESSAGE_MAX}
-                  rows={2}
+                  rows={3}
                   enterKeyHint="send"
+                  placeholder={`Chúc ${groomName} và ${brideName}…`}
                   onChange={(e) => setMessage(e.target.value)}
                   onKeyDown={(e) => {
                     // isComposing: đang gõ dấu tiếng Việt thì Enter chỉ chốt chữ
@@ -320,17 +317,18 @@ export default function WishChat({ weddingId, guestName, groomName, brideName }:
               </label>
               <div className="wish-sign">
                 <label>
-                  <span>Ký tên</span>
+                  <span>Tên của bạn</span>
                   <input
                     ref={nameRef}
                     value={name}
                     maxLength={NAME_MAX}
                     autoComplete="name"
+                    placeholder="Ví dụ: Lan Anh"
                     onChange={(e) => setName(e.target.value)}
                   />
                 </label>
                 <button type="submit" className="wish-send" disabled={sending} aria-busy={sending}>
-                  {sending ? 'Đang gửi' : 'Gửi'}
+                  {sending ? 'Đang gửi…' : 'Gửi'}
                 </button>
               </div>
               <div className="wish-foot">

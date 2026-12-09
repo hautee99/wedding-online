@@ -215,14 +215,15 @@ export default function HomePage() {
         </section>
 
         <section id="lien-he" className={s.how} aria-labelledby="lien-he-tieu-de">
-          <h2 id="lien-he-tieu-de">Thiệp cưới theo ý,<br />mẫu riêng</h2>
+          <h2 id="lien-he-tieu-de">Tư vấn và thiết kế<br />thiệp cưới riêng</h2>
           <div className={s.contact}>
-            <p>Chưa ưng mẫu nào? Chúng tôi vẽ riêng một mẫu cho hai bạn: màu cưới, hoa cưới, chữ viết tay, hiệu ứng mở thiệp, tất cả theo ý hai bạn.</p>
+            <p>Ngoài các mẫu có sẵn, chúng tôi tư vấn và thiết kế thiệp cưới riêng cho cô dâu chú rể theo yêu cầu. Hai bạn kể về tiệc cưới, chúng tôi gợi ý kiểu thiệp hợp nhất rồi vẽ một mẫu chỉ dành cho hai bạn.</p>
             <ul className={s.check}>
-              <li>Màu sắc và hoa trang trí theo tông tiệc cưới</li>
+              <li>Tư vấn qua Zalo: chọn phong cách, màu sắc, bố cục hợp với tiệc cưới</li>
+              <li>Màu sắc và hoa trang trí theo tông tiệc, thiệp giấy hoặc trang phục cưới</li>
               <li>Chữ lồng tên hai bạn, lời mời và câu chuyện tình yêu riêng</li>
               <li>Hiệu ứng mở thiệp và bố cục trang theo ý muốn</li>
-              <li>Sửa từ một mẫu có sẵn, hoặc làm mới từ đầu</li>
+              <li>Sửa từ một mẫu có sẵn, hoặc làm mới từ đầu. Sửa đến khi ưng</li>
             </ul>
             {hasContact && <div className={s.acts}><ContactLinks primary={s.dark} secondary={s.text} /></div>}
           </div>
@@ -231,6 +232,10 @@ export default function HomePage() {
         <section id="hoi-dap" className={s.how} aria-labelledby="hoi-dap-tieu-de">
           <h2 id="hoi-dap-tieu-de">Hỏi đáp</h2>
           <div className={s.faq}>
+            <details>
+              <summary>Có thiết kế thiệp riêng theo yêu cầu không?</summary>
+              <p>Có. Nhắn Zalo kể ý tưởng, ảnh tiệc hoặc mẫu bạn thích, chúng tôi tư vấn và vẽ một mẫu riêng cho hai bạn, xem bản nháp và sửa đến khi ưng.</p>
+            </details>
             <details>
               <summary>Gửi thiệp cho khách rồi còn sửa được không?</summary>
               <p>Được. Đổi giờ, đổi ảnh hay sửa chữ, khách mở lại link cũ là thấy bản mới, không cần gửi lại.</p>

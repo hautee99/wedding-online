@@ -655,7 +655,7 @@ export function mountSilk(section: HTMLElement, img: HTMLImageElement): { destro
 
 // --------------------------------------------------------------- 6. Vòng ảnh
 /** Album xếp thành vòng tròn 3D. Dùng CSS3DRenderer nên ảnh ở tên miền nào cũng hiện được. */
-export function mountAlbum(wrap: HTMLElement, sources: { src: string; alt: string }[], counter: HTMLElement | null): boolean {
+export function mountAlbum(wrap: HTMLElement, sources: { src: string; alt: string }[]): boolean {
   const total = sources.length;
   if (motionQuery.matches || total < 2) return false;
   const host = document.createElement('div');
@@ -663,25 +663,11 @@ export function mountAlbum(wrap: HTMLElement, sources: { src: string; alt: strin
   host.tabIndex = 0;
   host.setAttribute('role', 'group');
   host.setAttribute('aria-roledescription', 'vòng ảnh');
-  host.setAttribute('aria-label', 'Album ảnh cưới, dùng phím mũi tên trái phải để xoay');
+  host.setAttribute('aria-label', 'Album ảnh cưới tự xoay; rê chuột hoặc chọn vào để dừng, phím mũi tên trái phải để xem ảnh khác');
   const view = document.createElement('div');
   view.className = 'album3d-view';
   host.appendChild(view);
-  const button = (label: string, icon: string, cls: string) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'album3d-btn ' + cls;
-    b.setAttribute('aria-label', label);
-    b.innerHTML = `<i class="fa-solid ${icon}" aria-hidden="true"></i>`;
-    return b;
-  };
-  const controls = document.createElement('div');
-  controls.className = 'album3d-controls';
-  const prev = button('Ảnh trước', 'fa-chevron-left', '');
-  const pause = button('Dừng tự xoay', 'fa-pause', '');
-  const next = button('Ảnh sau', 'fa-chevron-right', '');
-  controls.append(prev, pause, next);
-  wrap.append(host, controls);
+  wrap.append(host);
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(34, 1, 1, 5000);
@@ -712,31 +698,26 @@ export function mountAlbum(wrap: HTMLElement, sources: { src: string; alt: strin
 
   let angle = -Math.floor(total / 2) * step;
   let target = angle;
-  let shown = -1;
-  let auto = true;
+  let hover = false;
+  let focused = false;
   let frame = 0;
   let last = 0;
   let hold = 0;
   let drag: { x: number; a: number } | null = null;
   let velocity = 0;
   const snap = (v: number) => Math.round(v / step) * step;
-  function setAuto(on: boolean) {
-    auto = on;
-    hold = 0;
-    pause.setAttribute('aria-label', on ? 'Dừng tự xoay' : 'Tự xoay ảnh');
-    pause.firstElementChild!.className = 'fa-solid ' + (on ? 'fa-pause' : 'fa-play');
-  }
+  // Tự xoay liên tục; chỉ tạm dừng khi khách đang rê chuột, chọn bằng phím hoặc kéo ảnh
   function go(dir: number) {
-    setAuto(false);
+    hold = 0;
     target = snap(target) - dir * step;
   }
   function tick(now: number) {
     frame = requestAnimationFrame(tick);
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
-    if (auto && !drag) {
+    if (!drag && !hover && !focused && !motionQuery.matches) {
       hold += dt;
-      if (hold > 3.2) {
+      if (hold > 2) {
         hold = 0;
         target = snap(target) - step;
       }
@@ -747,11 +728,6 @@ export function mountAlbum(wrap: HTMLElement, sources: { src: string; alt: strin
       const f = Math.cos(angle + i * step);
       el.style.opacity = String(f > 0 ? 0.3 + 0.7 * f * f : 0.12);
     });
-    const idx = (((Math.round(-angle / step) % total) + total) % total);
-    if (idx !== shown) {
-      shown = idx;
-      if (counter) counter.textContent = `${idx + 1} / ${total}`;
-    }
     renderer.render(scene, camera);
   }
   const io = new IntersectionObserver((e) => {
@@ -783,11 +759,11 @@ export function mountAlbum(wrap: HTMLElement, sources: { src: string; alt: strin
     const before = target;
     target = drag.a + (e.clientX - drag.x) * (step / 150);
     velocity = target - before;
-    if (Math.abs(e.clientX - drag.x) > 6 && auto) setAuto(false);
   });
   const end = () => {
     if (!drag) return;
     drag = null;
+    hold = 0;
     target = snap(target + velocity * 6);
   };
   host.addEventListener('pointerup', end);
@@ -798,10 +774,10 @@ export function mountAlbum(wrap: HTMLElement, sources: { src: string; alt: strin
     else return;
     e.preventDefault();
   });
-  prev.addEventListener('click', () => go(-1));
-  next.addEventListener('click', () => go(1));
-  pause.addEventListener('click', () => setAuto(!auto));
-  motionQuery.addEventListener('change', () => motionQuery.matches && setAuto(false));
+  host.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hover = true; });
+  host.addEventListener('pointerleave', () => { hover = false; hold = 0; });
+  host.addEventListener('focus', () => (focused = true));
+  host.addEventListener('blur', () => { focused = false; hold = 0; });
   return true;
 }
 

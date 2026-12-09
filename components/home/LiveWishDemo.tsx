@@ -41,10 +41,8 @@ export default function LiveWishDemo({ html, scale, width, height }: { html: str
     window.weddingHostBar = true;
     const onOpen = () => setOpened(true);
     window.addEventListener('wedding:opened', onOpen);
-    window.addEventListener('wedding:play-audio', onOpen);
     return () => {
       window.removeEventListener('wedding:opened', onOpen);
-      window.removeEventListener('wedding:play-audio', onOpen);
       delete window.weddingHostBar;
     };
   }, [html]);
