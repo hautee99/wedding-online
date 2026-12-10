@@ -5,7 +5,6 @@ import { ChatWish } from '@/lib/firebaseService';
 
 const EVERY_MS = 2600; // mỗi lời chúc hiện sau lời trước bao lâu
 const SHOW = 5; // số bong bóng tối đa cùng lúc
-const LOOP_FROM = 6; // ít hơn số này thì không phát lại vòng, để khỏi thấy một lời chúc lặp liên tục
 const KEEP = 30; // vòng phát lại chỉ lấy 30 lời chúc mới nhất
 
 interface WishTickerProps {
@@ -43,8 +42,6 @@ export default function WishTicker({ wishes, fresh, className }: WishTickerProps
     };
 
     let index = -1;
-    let looped = false;
-    const visible = new Set<string>();
 
     const next = (): ChatWish | undefined => {
       const now = fresh.current.shift();
@@ -52,19 +49,26 @@ export default function WishTicker({ wishes, fresh, className }: WishTickerProps
       const list = wishes.current;
       if (index < 0) index = Math.max(0, list.length - KEEP);
       if (index < list.length) return list[index++];
-      looped = true;
-      // Ít lời chúc: để yên những bong bóng đang có, chỉ hiện thêm khi có tin mới
-      if (list.length < LOOP_FROM) return undefined;
+      // Hết lượt thì phát lại từ đầu, lặp mãi
+      if (!list.length) return undefined;
       index = Math.max(0, list.length - KEEP);
       return list[index++];
+    };
+
+    const fade = (old: HTMLElement) => {
+      old.classList.add('is-gone');
+      setTimeout(() => old.remove(), reduce ? 0 : 600);
     };
 
     const push = () => {
       if (document.hidden) return;
       const w = next();
-      if (!w || (looped && visible.has(w.id))) return;
+      if (!w) return;
+      // Lời chúc đang hiện mà tới lượt lặp lại: bỏ bản cũ để nó nổi lên lại ở dưới
+      track.querySelectorAll<HTMLElement>('.wish-bubble:not(.is-gone)').forEach((old) => {
+        if (old.dataset.id === w.id) fade(old);
+      });
       const el = bubble(w);
-      visible.add(w.id);
       track.appendChild(el);
       // Dải neo đáy: bong bóng mới chiếm chỗ dưới cùng, dời cả dải xuống rồi trượt lên lại cho mượt
       if (!reduce) {
@@ -77,14 +81,7 @@ export default function WishTicker({ wishes, fresh, className }: WishTickerProps
         el.classList.add('is-new');
       }
       const items = track.querySelectorAll<HTMLElement>('.wish-bubble:not(.is-gone)');
-      for (let i = 0; i < items.length - SHOW; i++) {
-        const old = items[i];
-        old.classList.add('is-gone');
-        setTimeout(() => {
-          old.remove();
-          if (old.dataset.id) visible.delete(old.dataset.id);
-        }, reduce ? 0 : 600);
-      }
+      for (let i = 0; i < items.length - SHOW; i++) fade(items[i]);
     };
 
     push();

@@ -1327,7 +1327,7 @@ body.admin-mode .admin-container {
   from { opacity: 0; transform: translateY(10px) scale(0.92); }
 }
 
-/* Thanh dưới cùng: ô viết lời chúc, thả tim, sổ lưu bút */
+/* Thanh dưới cùng: ô viết lời chúc, sổ lưu bút */
 .wish-bar {
   position: fixed;
   left: 50%;
@@ -1376,24 +1376,6 @@ body.admin-mode .admin-container {
 
 .wish-bar-write span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .wish-bar-write svg { flex-shrink: 0; color: #6b1e2b; }
-
-.wish-bar-hearts {
-  flex-shrink: 0;
-  padding: 0 16px 0 14px;
-  border-color: rgba(240, 220, 156, 0.7) !important;
-  background: linear-gradient(160deg, #8a2a3b, #6b1e2b);
-  color: #fffdf8;
-  font-weight: 600 !important;
-  font-variant-numeric: tabular-nums;
-}
-
-.wish-bar-hearts svg { animation: wishBeat 1.6s ease-in-out infinite; }
-
-@keyframes wishBeat {
-  0%, 60%, 100% { transform: scale(1); }
-  20% { transform: scale(1.22); }
-  40% { transform: scale(0.94); }
-}
 
 .wish-bar-book {
   position: relative;
@@ -1628,7 +1610,7 @@ body:has(.wish-bar) .music-dock { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wish-panel, .wish-bar, .wish-bar-hearts svg, .wish-ticker .wish-bubble.is-new { animation: none; }
+  .wish-panel, .wish-bar, .wish-ticker .wish-bubble.is-new { animation: none; }
   .wish-track, .wish-ticker .wish-bubble { transition: none; }
 }
 

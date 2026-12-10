@@ -24,12 +24,6 @@ export default function TopToolbar({ music = true }: { music?: boolean }) {
     window.dispatchEvent(new CustomEvent('wedding:toggle-audio'));
   };
 
-  const triggerHearts = () => {
-    if (typeof window.triggerHeartBurst === 'function') {
-      window.triggerHeartBurst(window.innerWidth / 2, window.innerHeight * 0.35, 32);
-    }
-  };
-
   return (
     <header className="top-toolbar" role="banner">
       {/* <a
@@ -67,15 +61,6 @@ export default function TopToolbar({ music = true }: { music?: boolean }) {
         <i className="fa-solid fa-music" />
       </button>}
 
-      <button
-        type="button"
-        className="tool-btn"
-        onClick={triggerHearts}
-        title="Thả Tim Chúc Mừng"
-        aria-label="Thả hiệu ứng tim chúc mừng"
-      >
-        <i className="fa-solid fa-heart" style={{ color: 'var(--rose-blush)' }} />
-      </button>
 
       {/* Auth Profile / Login Button: Chỉ hiển thị khi có tham số bí mật (?mode=manage hoặc ?admin=true) */}
       {isManageMode && (

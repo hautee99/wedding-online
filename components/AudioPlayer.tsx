@@ -14,8 +14,6 @@ interface AudioPlayerProps {
 export default function AudioPlayer({ playlist = AUDIO_PLAYLIST, autoplayOnOpen = false }: AudioPlayerProps) {
   const [currentTrackIndex, setCurrentTrackIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
-  // Thanh nhạc chỉ hiện sau khi khách bấm "Mở thiệp"
-  const [unlocked, setUnlocked] = useState(false);
   const keepPlaying = useRef(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
@@ -55,14 +53,12 @@ export default function AudioPlayer({ playlist = AUDIO_PLAYLIST, autoplayOnOpen 
   }, [playlist.length]);
 
   const nextTrack = useCallback(() => changeTrack(1), [changeTrack]);
-
-  const prevTrack = useCallback(() => changeTrack(-1), [changeTrack]);
+  // Không còn thanh nhạc: bật tắt bằng nút nốt nhạc trên thanh công cụ
 
   // Handle external play requests (e.g. envelope opened or top toolbar button clicked)
   useEffect(() => {
     const handleTriggerAudio = (e: Event) => {
       e.preventDefault(); // báo cho thiệp biết trang đã có trình phát, khỏi bật nhạc riêng
-      setUnlocked(true);
       playAudio();
     };
     const handleToggleAudio = () => {
@@ -111,59 +107,6 @@ export default function AudioPlayer({ playlist = AUDIO_PLAYLIST, autoplayOnOpen 
         onEnded={nextTrack}
         style={{ display: 'none' }}
       />
-
-      {unlocked && <aside className="music-dock" id="music-dock" aria-label="Bộ phát nhạc nền đám cưới">
-        <div
-          className={`vinyl-disc ${isPlaying ? 'spinning' : ''}`}
-          onClick={togglePlay}
-          title={isPlaying ? 'Dừng phát nhạc' : 'Bật phát nhạc'}
-          role="button"
-          aria-label={isPlaying ? 'Dừng phát nhạc' : 'Bật phát nhạc'}
-          tabIndex={0}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              togglePlay();
-            }
-          }}
-        >
-          <i className="fa-solid fa-compact-disc" />
-        </div>
-
-        <div className="dock-info">
-          <div className="dock-song-title">{currentTrack.title}</div>
-        </div>
-
-        <div className="dock-controls">
-          <button
-            type="button"
-            className="dock-ctrl-btn"
-            onClick={prevTrack}
-            title="Bài trước"
-            aria-label="Bài trước"
-          >
-            <i className="fa-solid fa-backward-step" />
-          </button>
-          <button
-            type="button"
-            className="dock-ctrl-btn"
-            onClick={togglePlay}
-            title={isPlaying ? 'Dừng nhạc' : 'Phát nhạc'}
-            aria-label={isPlaying ? 'Dừng nhạc' : 'Phát nhạc'}
-          >
-            <i className={isPlaying ? 'fa-solid fa-pause' : 'fa-solid fa-play'} />
-          </button>
-          <button
-            type="button"
-            className="dock-ctrl-btn"
-            onClick={nextTrack}
-            title="Bài tiếp theo"
-            aria-label="Bài tiếp theo"
-          >
-            <i className="fa-solid fa-forward-step" />
-          </button>
-        </div>
-      </aside>}
     </>
   );
 }
