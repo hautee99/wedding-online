@@ -1,6 +1,7 @@
 import type { WeddingConfig } from '../types';
 import { solarToLunar } from '../lunar';
 import { samplesFor } from './samples';
+import { BANKS } from '../myWedding';
 
 /**
  * Phần dùng chung cho các mẫu thiệp dựng bằng hàm (Hồng Pastel, Kem Hoa Cúc, Hoa Hồng Đỏ):
@@ -103,6 +104,15 @@ const okUrl = (v?: string) => {
   const s = typeof v === 'string' ? v.trim() : '';
   return /^https:\/\/[^\s"'<>]+$/.test(s) || /^\/(?!\/)[^\s"'<>]*$/.test(s) ? s : '';
 };
+/** Mã VietQR dựng từ tên ngân hàng và số tài khoản, khi tài khoản chưa có ảnh QR riêng. */
+const vietQr = (bank = '', number = '', owner = '') => {
+  const key = (x: string) => x.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const b = key(bank);
+  const code = b && Object.keys(BANKS).find((k) => b.startsWith(key(BANKS[k])) || b.startsWith(k));
+  const num = number.replace(/\s+/g, '');
+  if (!code || !/^\d{6,19}$/.test(num)) return '';
+  return `https://img.vietqr.io/image/${code}-${num}-compact2.png?addInfo=Mung%20cuoi${owner ? `&accountName=${encodeURIComponent(owner)}` : ''}`;
+};
 /** Ảnh mẫu thì không hiện trên thiệp thật; ảnh mẫu trình sửa gắn đuôi #o=<ô> để chỉ chỗ đặt ảnh thì vẫn hiện. */
 const isSample = (src: string) => !src.includes('#o=') && (src.startsWith('/assets/images/') || src.startsWith('/assets/stock/'));
 
@@ -146,14 +156,14 @@ export function buildView(raw: WeddingConfig, rawGuest = 'Quý Khách'): InviteV
     gifts = raw.bankAccounts
       .filter((b) => b.accountNumber)
       .slice(0, 2)
-      .map((b) => ({ label: 'Hộp mừng cưới', bank: b.bankName || '', number: b.accountNumber || '', owner: b.accountName || '', qr: okUrl(b.qrCode) }));
+      .map((b) => ({ label: b.role === 'bride' ? 'Cô dâu' : b.role === 'groom' ? 'Chú rể' : 'Hộp mừng cưới', bank: b.bankName || '', number: b.accountNumber || '', owner: b.accountName || '', qr: okUrl(b.qrCode) || vietQr(b.bankName, b.accountNumber, b.accountName) }));
   } else if (!real) {
     gifts = [
       { p: raw.groom, label: 'Chú rể' },
       { p: raw.bride, label: 'Cô dâu' },
     ]
       .filter(({ p }) => p?.bankNumber)
-      .map(({ p, label }) => ({ label, bank: p.bankName, number: p.bankNumber, owner: p.bankAccountName, qr: '' }));
+      .map(({ p, label }) => ({ label, bank: p.bankName, number: p.bankNumber, owner: p.bankAccountName, qr: vietQr(p.bankName, p.bankNumber, p.bankAccountName) }));
   } else gifts = [];
 
   const time = hasDate ? `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` : '';
@@ -281,9 +291,13 @@ export function rsvpHtml(v: InviteView, title = 'Xác nhận tham dự'): string
   </form>`;
 }
 
-export function giftsHtml(v: InviteView, photoFor?: (g: ViewGift, i: number) => string): string {
+/** Chữ chung cho phần mừng cưới ở mọi mẫu. */
+export const GIFT_TITLE = 'Hộp mừng cưới';
+export const GIFT_NOTE = 'Sự hiện diện của bạn là món quà quý giá nhất đối với chúng tôi';
+
+export function giftsHtml(v: InviteView, photoFor?: (g: ViewGift, i: number) => string, note = true): string {
   if (!v.gifts.length) return '';
-  return v.gifts
+  return (note ? `<p class="gift-note">${GIFT_NOTE}</p>` : '') + v.gifts
     .map(
       (g, i) => `<div class="gift" data-reveal>
       ${photoFor ? photoFor(g, i) : ''}
@@ -297,6 +311,16 @@ export function giftsHtml(v: InviteView, photoFor?: (g: ViewGift, i: number) => 
     </div>`
     )
     .join('');
+}
+
+/** Khối Hộp mừng cưới đầy đủ (tiêu đề, lời nhắn, mã QR, số tài khoản) cho mẫu chưa có phần mừng cưới riêng. */
+export function giftBoxHtml(v: InviteView): string {
+  if (!v.gifts.length) return '';
+  return `<section class="gbox" aria-labelledby="gbox-t"><h2 id="gbox-t" data-anim="fadeInUp">${GIFT_TITLE}</h2><p class="gbox-n" data-anim="fadeInUp">${GIFT_NOTE}</p>${v.gifts
+    .map(
+      (g) => `<div class="gbox-c" data-anim="fadeInUp">${g.qr ? `<img src="${g.qr}" alt="Mã QR chuyển khoản ${g.bank}" loading="lazy" />` : ''}<div><p class="gbox-l">${g.label}</p>${g.owner ? `<p class="gbox-o">${g.owner}</p>` : ''}<p class="gbox-b">${g.bank}${g.bank ? ' · ' : ''}<b>${g.number}</b></p><button type="button" data-copy="${g.number}">Sao chép số tài khoản</button></div></div>`
+    )
+    .join('')}</section>`;
 }
 
 export function mapHtml(v: InviteView, cls = 'map'): string {
@@ -340,6 +364,19 @@ button{cursor:pointer}
 .rsvp button[type=submit]{padding:12px;border:0;border-radius:8px;font-weight:600}
 .rsvp button[disabled]{opacity:.6;cursor:progress}
 .rsvp-status{min-height:1.2em;text-align:center;font-size:14px}
+.gift-note{text-align:center;font-size:14px;line-height:1.6;margin:0 auto 14px;max-width:320px;opacity:.85}
+.gbox{margin:56px auto 24px;padding:0 20px;max-width:420px;text-align:center}
+.gbox h2{font-size:30px;font-weight:400;margin:0 0 8px;line-height:1.25}
+.gbox-n{font-size:14px;line-height:1.6;margin:0 auto 20px;max-width:320px;opacity:.85}
+.gbox-c{display:flex;gap:16px;align-items:center;text-align:left;padding:14px;margin-top:14px;border:1px solid currentColor;border-color:color-mix(in srgb,currentColor 22%,transparent);border-radius:14px;background:rgba(255,255,255,.72)}
+.gbox-c img{flex:none;width:116px;height:116px;object-fit:contain;border-radius:8px;background:#fff}
+.gbox-c>div{display:grid;gap:4px;min-width:0}
+.gbox-l{font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
+.gbox-o{font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.gbox-b{font-size:14px;overflow-wrap:anywhere}
+.gbox-c button{justify-self:start;min-height:44px;margin-top:4px;padding:0 16px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+.gbox-c button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media (max-width:360px){.gbox-c{flex-direction:column;text-align:center}.gbox-c>div{justify-items:center}.gbox-c button{justify-self:center}}
 .gift-copy{border:0;background:none;text-decoration:underline;text-underline-offset:3px;font-size:13px;padding:4px 0}
 
 

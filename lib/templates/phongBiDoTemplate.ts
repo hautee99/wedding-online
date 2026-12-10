@@ -206,7 +206,7 @@ function renderLetter(config: WeddingConfig, guestName: string, theme: LetterThe
   ${countdownHtml(v)}
   <p class="ask c" data-anim="fadeIn">Vui lòng điền xác nhận để chúng mình đón tiếp và chuẩn bị được chu đáo hơn<br/>Trân trọng!</p>
   <div class="rsvp-box" data-anim="fadeInUp">${rsvpHtml(v)}</div>
-  ${v.gifts.length ? `<button type="button" class="giftb" data-anim="fadeInUp" data-gift-toggle aria-expanded="false" aria-controls="gift-list"><span class="a-wobble" style="position:absolute;top:-36px;left:25px;width:150px;height:100px">${HEARTBOX}</span>Gửi Quà Mừng</button><div class="gift-list" id="gift-list">${giftsHtml(v)}</div>` : ''}
+  ${v.gifts.length ? `<button type="button" class="giftb" data-anim="fadeInUp" data-gift-toggle aria-expanded="false" aria-controls="gift-list"><span class="a-wobble" style="position:absolute;top:-36px;left:25px;width:150px;height:100px">${HEARTBOX}</span>Hộp Mừng Cưới</button><div class="gift-list" id="gift-list">${giftsHtml(v)}</div>` : ''}
   <div class="thx" data-anim="fadeInUp"><h2>Lời Cảm Ơn</h2><p>Trân trọng cảm ơn ${v.guest} đã dành thời gian đến chung vui và chúc phúc cho chúng tôi.<br/>Sự hiện diện của ${v.guest} là niềm vinh hạnh và hạnh phúc lớn lao của gia đình chúng tôi.</p></div>
   ${endP ? `<div class="endp" data-anim="fadeIn">${img(endP, alt)}</div>` : '<div style="height:60px"></div>'}
 </div>`;

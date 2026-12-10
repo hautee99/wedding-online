@@ -1,5 +1,5 @@
 import type { WeddingConfig } from '../types';
-import { buildView, countdownHtml, documentHtml, HEART_PATH, img, mapHtml, photoQueue, rsvpHtml } from './shared';
+import { buildView, giftBoxHtml, countdownHtml, documentHtml, HEART_PATH, img, mapHtml, photoQueue, rsvpHtml } from './shared';
 
 /**
  * Mẫu Đỏ Đô Viết Tay, dựng lại 1:1 theo mẫu CineLove "thiep-cuoi-38" (đo ở khổ 375px, cao 4324px):
@@ -180,6 +180,7 @@ export function renderDoDoVietTayHtml(config: WeddingConfig, guestName = 'Quý K
     <p class="xn c" data-anim="fadeInUp">Xác nhận tham dự</p>
     <div class="c" style="margin-top:10px" data-anim="zoomIn">${hy(85, 'position:relative;display:inline-grid')}</div>
     <div class="rsvp-box" data-anim="fadeInUp">${rsvpHtml(v)}</div>
+  ${giftBoxHtml(v)}
   </article>
 
   <div class="props" data-anim="fadeIn">${PROPS}</div>

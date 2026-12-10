@@ -1,6 +1,6 @@
 import type { WeddingConfig } from '../types';
 import { buildView, documentHtml, img, photoQueue, rsvpHtml, sprockets } from './shared';
-import { FALL_CSS, heartFallHtml, initials, PAPER, SAMPLE_WISHES } from './motdoiKit';
+import { FALL_CSS, heartFallHtml, initials, PAPER } from './motdoiKit';
 
 /**
  * Mẫu Ngọc Lan, dựng lại 1:1 theo mẫu "Lan trắng" (lan-trang) của motdoi.com.vn (đo ở khổ 375px, cao 7272px):
@@ -520,10 +520,9 @@ ${heartFallHtml('#e58a9a', 12)}
   <section class="nl-rs"><h2 class="nl-h" data-anim="fadeInUp">Xác nhận tham dự</h2><p class="nl-p" data-anim="fadeIn">Vui lòng xác nhận sự tham dự của quý khách để chúng tôi chuẩn bị đón tiếp một cách chu đáo nhất.<br/>Trân trọng cảm ơn!</p>${rsvp}<span class="nl-band nl-em">${EMB_BAND}</span></section>
   <section class="nl-gb"><h2 class="nl-h" data-anim="fadeInUp">Sổ lưu bút</h2><p class="nl-p" data-anim="fadeIn">Hãy để lại chữ ký và lời chúc của bạn — mỗi nét bút là một lời chúc phúc gửi đến đôi trẻ.</p>
     <div class="bx" data-anim="fadeInUp"><p class="bh"><span>Chữ ký lưu niệm</span>${v.real ? '' : '<small>0 chữ ký</small>'}</p><div class="ph">${gbP ? img(gbP, alt) : ''}${v.real ? '' : '<p>Hãy là người đầu tiên ký tên</p>'}</div><button type="button" class="nl-bt" data-sign>${PEN}Ký tên &amp; gửi lời chúc</button></div>
-    ${v.real ? '' : SAMPLE_WISHES.map(([n, d, m]) => `<article class="nl-wi" data-anim="fadeInUp"><p class="h"><strong>${n}</strong><time>${d}</time></p><p>${m}${/[.!?]$/.test(m) ? '' : '!'}</p></article>`).join('')}
     <span class="nl-band nl-em">${EMB_BAND}</span>
   </section>
-  ${v.gifts.length ? `<section class="nl-gf"><p class="nl-p" data-anim="fadeIn">Sự hiện diện của bạn là niềm vui lớn nhất. Nếu muốn gửi thêm lời chúc phúc bằng quà mừng, bạn có thể dùng mã QR bên dưới.</p><button type="button" class="nl-bt o" data-gift-toggle aria-controls="nl-gifts" aria-expanded="false">${GIFT}Gửi quà mừng cưới</button><div class="gift-list nl-gl" id="nl-gifts">${gifts}</div></section>` : '<div style="height:53px"></div>'}
+  ${v.gifts.length ? `<section class="nl-gf"><p class="nl-p" data-anim="fadeIn">Sự hiện diện của bạn là món quà quý giá nhất đối với chúng tôi</p><button type="button" class="nl-bt o" data-gift-toggle aria-controls="nl-gifts" aria-expanded="false">${GIFT}Hộp mừng cưới</button><div class="gift-list nl-gl" id="nl-gifts">${gifts}</div></section>` : '<div style="height:53px"></div>'}
   <footer class="nl-ft">${endP ? img(endP, alt) : ''}<div class="bd"><h2 data-anim="fadeInUp">Thank you!</h2><p data-anim="fadeIn">Cảm ơn bạn đã dành tình cảm cho chúng mình! Sự hiện diện của bạn là món quà quý giá nhất, khiến ngày trọng đại của chúng mình thêm trọn vẹn.</p><p class="nm">${g.name} &amp; ${b.name}</p>${
     v.iso ? `<div class="cd" data-countdown="${v.iso}" role="timer" aria-label="Thời gian đến ngày cưới">${cdCell('d')}<i>:</i>${cdCell('h')}<i>:</i>${cdCell('m')}<i>:</i>${cdCell('s')}</div>` : ''
   }</div></footer>

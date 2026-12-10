@@ -6,7 +6,7 @@ import {
   createUser,
   linkSocialAccount,
 } from '@/lib/usersStorage';
-import { toClientUser, LinkedSocialAccount } from '@/lib/auth';
+import { toClientUser, LinkedSocialAccount, isEmailAdmin } from '@/lib/auth';
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -85,6 +85,8 @@ export async function GET(request: Request) {
     const googleName = profile.name || 'Người dùng Google';
     const googlePicture = profile.picture || undefined;
 
+    const adminGoogle = profile.email_verified === true && isEmailAdmin(googleEmail);
+
     const socialData: LinkedSocialAccount = {
       provider: 'google',
       providerId: googleSub,
@@ -101,7 +103,7 @@ export async function GET(request: Request) {
 
     if (isLinkingMode && effectiveUserId) {
       const { clientUser } = linkSocialAccount(effectiveUserId, socialData);
-      await setSessionCookie(clientUser);
+      await setSessionCookie(clientUser, { adminGoogle });
 
       const dest = new URL(returnTo, request.url);
       dest.searchParams.set('linked', 'google_success');
@@ -114,7 +116,7 @@ export async function GET(request: Request) {
     if (user) {
       // Found web account linked to this Google profile
       const clientUser = toClientUser(user);
-      await setSessionCookie(clientUser);
+      await setSessionCookie(clientUser, { adminGoogle });
       return NextResponse.redirect(new URL(returnTo, request.url));
     }
 
@@ -125,7 +127,7 @@ export async function GET(request: Request) {
       if (user) {
         // Automatically link this Google account to the existing web account
         const { clientUser } = linkSocialAccount(user.id, socialData);
-        await setSessionCookie(clientUser);
+        await setSessionCookie(clientUser, { adminGoogle });
         return NextResponse.redirect(new URL(returnTo, request.url));
       }
     }
@@ -141,7 +143,7 @@ export async function GET(request: Request) {
     });
 
     const clientUser = toClientUser(newUser);
-    await setSessionCookie(clientUser);
+    await setSessionCookie(clientUser, { adminGoogle });
 
     return NextResponse.redirect(new URL(returnTo, request.url));
   } catch (err) {

@@ -1,7 +1,7 @@
 import type { WeddingConfig } from '../types';
 import type { InviteView } from './shared';
 import { buildView, documentHtml, HEART_PATH, img, photoQueue, rsvpHtml } from './shared';
-import { FALL_CSS, heartFallHtml, PAPER, SAMPLE_WISHES } from './motdoiKit';
+import { FALL_CSS, heartFallHtml, PAPER } from './motdoiKit';
 
 /**
  * Mẫu Hoa Be, dựng lại 1:1 theo mẫu "Hoa be" của motdoi.com.vn (đo ở khổ 375px, cao 8307px):
@@ -230,6 +230,7 @@ ${FALL_CSS}
 .hb-gc p{margin-top:9px;font-size:12px;line-height:14.4px;letter-spacing:.24px}
 .hb-gc a,.hb-gc button{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:104px;height:36px;margin-top:9px;border-radius:999px;border:1px solid rgba(138,39,51,.35);background:rgba(255,253,249,.78);font:600 12px/12px var(--pf);color:var(--r);text-decoration:none;cursor:pointer}
 .hb-gc a svg,.hb-gc button svg{width:13px;height:13px}
+.hb-gq-t{font-family:var(--gv);font-weight:400;font-size:33.9px;line-height:42.9px;text-align:center;margin:0 0 14px;color:var(--r)}
 .hb-gq .nt{margin:12px 8px 0;font-style:italic;font-size:12px;line-height:17.4px;color:rgba(138,39,51,.82);text-align:center}
 
 /* Lời cảm ơn */
@@ -524,17 +525,10 @@ ${heartFallHtml('#b48a64', 12)}
     <h2>Sổ Lưu Bút</h2>
     <p class="ds">Ký tên và gửi những lời chúc tốt đẹp nhất đến cô dâu chú rể trong ngày trọng đại.</p>
     <div class="hb-bx" data-anim="fadeInUp">
-      <div class="hd"><strong>${PEN}Những chữ ký thân thương</strong>${v.real ? '' : '<small>2 chữ ký</small>'}</div>
+      <div class="hd"><strong>${PEN}Những chữ ký thân thương</strong></div>
       ${gbP ? `<div class="pic">${img(gbP, alt)}${v.real ? '' : `<i class="sg" style="left:105px;top:207px">${sig(0)}</i><i class="sg" style="left:214px;top:294px">${sig(2)}</i>`}<a href="${gbP}" download target="_blank" rel="noopener" aria-label="Tải ảnh">${DL}</a></div>` : ''}
       <div class="bt"><button type="button" class="hb-bt" data-sign>${PEN}Ký tên &amp; gửi lời chúc</button></div>
     </div>
-    ${
-      v.real
-        ? ''
-        : `<div class="hb-bx wl" data-anim="fadeInUp"><div class="hd"><strong class="s">Lời chúc từ những người thương</strong><small>${SAMPLE_WISHES.length} lời chúc</small></div>${SAMPLE_WISHES.map(
-            ([n, d, m], i) => `<article class="hb-wi"><div class="h"><i>${sig(i)}</i><strong>${n}</strong><time>${d}</time></div><p>${m}</p></article>`,
-          ).join('')}</div>`
-    }
   </section>
   <section class="hb-rs">
     <span class="hb-fl" style="left:-113px;top:-79px;width:298px;height:298px;opacity:.17;rotate:20deg">${SPRAY}</span>
@@ -542,7 +536,7 @@ ${heartFallHtml('#b48a64', 12)}
     <p class="ds">Vui lòng xác nhận để chúng mình chuẩn bị đón tiếp bạn chu đáo nhất.</p>
     ${rsvp}
   </section>
-  ${v.gifts.length ? `<section class="hb-gq" aria-label="Mừng cưới">${gifts}<p class="nt">Sự hiện diện của bạn là món quà quý giá nhất đối với chúng tôi</p></section>` : ''}
+  ${v.gifts.length ? `<section class="hb-gq" aria-labelledby="hb-gq-t"><h2 class="hb-gq-t" id="hb-gq-t" data-anim="fadeInUp">Hộp mừng cưới</h2>${gifts}<p class="nt">Sự hiện diện của bạn là món quà quý giá nhất đối với chúng tôi</p></section>` : ''}
   <footer class="hb-ft">${endP ? img(endP, alt) : ''}<div class="bd" data-anim="fadeInUp"><h2>Thank you</h2><p>Cảm ơn bạn đã dành tình cảm cho chúng mình! Sự hiện diện của bạn là món quà quý giá nhất, khiến ngày trọng đại của chúng mình thêm trọn vẹn và đáng nhớ.</p><small>${g.name} &amp; ${b.name}${v.hasDate ? ` · ${v.day}.${v.month}.${v.yearStr}` : ''}</small></div></footer>
 </div>
 ${JS}`;

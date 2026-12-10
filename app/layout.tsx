@@ -2,8 +2,9 @@ import type { Metadata, Viewport } from 'next';
 import { cormorant, beVietnamPro, dancing, patrick, sedgwick } from './fonts';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import './globals.css';
+import { SITE_URL } from '@/lib/site';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://dungautomation-dev.github.io/thiepcuoionline';
+const siteUrl = SITE_URL;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

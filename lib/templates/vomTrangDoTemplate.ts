@@ -197,7 +197,7 @@ export function renderVomTrangDoHtml(config: WeddingConfig, guestName = 'Quý Kh
   <section class="rs"><span class="rose" style="top:-20px;left:-149px;width:291px;height:353px">${SWIRL('#631717')}</span><div class="rsvp-box" data-anim="fadeInUp">${rsvpHtml(v)}</div></section>
 
   <section class="gift" data-anim="fadeInUp">
-    <h3>Hộp Quà Yêu Thương</h3>
+    <h3>Hộp Mừng Cưới</h3>
     ${v.gifts.length ? `<button type="button" class="a-wobble" style="animation-duration:2s" data-gift-toggle aria-expanded="false" aria-controls="gift-list" aria-label="Xem thông tin mừng cưới">${GIFT}</button><div class="gift-list" id="gift-list">${giftsHtml(v)}</div>` : `<span class="a-wobble" style="display:block;width:87px;height:87px;margin:26px auto 0;animation-duration:2s">${GIFT}</span>`}
     <p>Cảm ơn ${v.guest} đã đồng hành và chúc phúc cho hành trình yêu thương của chúng mình. Niềm vui hôm nay trọn vẹn hơn khi có ${v.guest} cùng sẻ chia! 🌷</p>
   </section>

@@ -6,10 +6,10 @@ import { mainContact } from '@/components/ContactLinks';
 import s from './home.module.css';
 
 const LINKS = [
-  { id: 'ben-trong', label: 'Khách thấy gì' },
-  { id: 'mau', label: 'Mẫu thiệp' },
-  { id: 'cach-lam', label: 'Cách làm' },
-  { id: 'hoi-dap', label: 'Hỏi đáp' },
+  { id: 'guest-view', label: 'Khách thấy gì' },
+  { id: 'templates', label: 'Mẫu thiệp' },
+  { id: 'how-it-works', label: 'Cách làm' },
+  { id: 'faq', label: 'Hỏi đáp' },
 ];
 
 /** Thanh trên cùng: menu dạng viên có vệt sáng trượt theo phần đang xem; trên điện thoại menu xuống đáy màn hình. */
@@ -70,7 +70,7 @@ export default function HomeNav({ admin }: { admin: boolean }) {
   ) : mainContact ? (
     <a href={mainContact.href} className={s.navCta} {...(mainContact.ext ? { target: '_blank', rel: 'noreferrer' } : {})}>Nhắn làm thiệp</a>
   ) : (
-    <a href="#lien-he" className={s.navCta}>Nhắn làm thiệp</a>
+    <a href="#contact" className={s.navCta}>Nhắn làm thiệp</a>
   );
 
   return (

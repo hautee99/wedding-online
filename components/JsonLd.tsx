@@ -1,4 +1,5 @@
 import { WeddingConfig } from '@/lib/types';
+import { SITE_URL } from '@/lib/site';
 
 interface JsonLdProps {
   config: WeddingConfig;
@@ -9,7 +10,7 @@ interface JsonLdProps {
 /** JSON trong thẻ script: chặn chuỗi đóng thẻ do người dùng nhập. */
 const safeJson = (v: unknown) => JSON.stringify(v).replace(/</g, '\\u003c');
 
-export default function JsonLd({ config, siteUrl = 'https://dungautomation-dev.github.io/thiepcuoionline', guestName }: JsonLdProps) {
+export default function JsonLd({ config, siteUrl = SITE_URL, guestName }: JsonLdProps) {
   const weddingEventSchema = {
     '@context': 'https://schema.org',
     '@type': 'Event',

@@ -1,5 +1,5 @@
 import type { WeddingConfig } from '../types';
-import { buildView, countdownHtml, documentHtml, HEART_PATH, img, mapHtml, photoQueue, rsvpHtml } from './shared';
+import { buildView, giftBoxHtml, countdownHtml, documentHtml, HEART_PATH, img, mapHtml, photoQueue, rsvpHtml } from './shared';
 
 /**
  * Mẫu Tạp Chí Our Love Begins, dựng lại 1:1 theo mẫu CineLove "thiep-cuoi-61" (đo ở khổ 375px, cao 4129px):
@@ -177,6 +177,7 @@ ${intro}
   ${v.venue || v.mapEmbed ? `<p class="loc c" data-anim="fadeIn">LOCATION</p>${v.venue ? `<p class="vk c">Địa điểm tổ chức</p><p class="vn c" data-anim="zoomIn">${v.venue}</p>` : ''}${v.address ? `<p class="va c">${v.address}</p>` : ''}<div class="mapw">${mapHtml(v)}</div>` : ''}
   ${countdownHtml(v)}
   <div class="rsvp-box" data-anim="fadeInUp">${rsvpHtml(v)}</div>
+  ${giftBoxHtml(v)}
   ${endP ? `<div class="endp" data-anim="fadeIn">${img(endP, alt)}<p data-anim="fadeInUp">“Hẹn gặp ${v.guest} trong ngày hạnh phúc của chúng mình.<br/>Rất mong được đón tiếp ${v.guest} trong ngày vui đặc biệt này, bởi sự hiện diện của ${v.guest} chính là niềm hạnh phúc trọn vẹn của chúng mình.”</p></div>` : '<div style="height:40px"></div>'}
 </div>`;
 

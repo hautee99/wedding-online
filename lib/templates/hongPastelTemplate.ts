@@ -10,12 +10,13 @@ const ENV = envelopeArt({ paper: '#8b3a3e', side: '#94403f', bottom: '#a34b4d', 
  */
 export const HONG_PASTEL_ID = 'hong-pastel';
 
+/** Allura (chữ viết tay), Noto Serif Display (tiêu đề), Lora (chữ thân): đều có dấu tiếng Việt. */
 const FONTS =
-  'family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Quicksand:wght@400;500;600';
+  'family=Allura&family=Noto+Serif+Display:ital,wght@0,400;0,500;0,600;1,400&family=Lora:ital,wght@0,400;0,500;0,600;1,400';
 
 const CSS = () => `
 :root{--bg:#f6e8e7;--paper:#fbf4f3;--wine:#8b3a3e;--wine-d:#6e2b2f;--rose:#cf9a98;--ink:#4b3535;--muted:#86706f;--gold:#b88e57;
-  --script:'Great Vibes',cursive;--serif:'Playfair Display',serif;--sans:'Quicksand',sans-serif}
+  --script:'Allura',cursive;--serif:'Noto Serif Display',serif;--sans:'Lora',serif}
 body{background:#ead8d7;color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.65}
 .page{background:var(--bg)}
 .script{font-family:var(--script);font-weight:400}
@@ -159,10 +160,103 @@ body{background:#ead8d7;color:var(--ink);font-family:var(--sans);font-size:15px;
 .cover .hd-rose{position:absolute;left:10px;right:auto;top:auto;bottom:14px;width:54px;rotate:-12deg;opacity:.9}
 .cover{position:relative}
 .thanks p:not(.script){color:var(--muted);font-size:13px;letter-spacing:.3em;text-transform:uppercase}
+
+/* Cỡ chữ theo bộ font mới: Allura nhỏ mắt hơn Great Vibes */
+.h-script{font-size:52px}
+.cover .names span{font-size:40px}
+.cover .names .amp{font-style:italic;font-size:30px}
+.tap{font-size:34px}
+.vows{grid-template-columns:72px 1fr}
+.vows-label{font-size:28px;text-align:center}
+.vows-names{font-size:44px;line-height:1.2}
+.vows-names .amp{font-size:34px}
+.p-card .script{font-size:34px}
+.thanks .script{font-size:72px}
+.cover h1,.gifts h2{letter-spacing:.14em}
+.party h2{letter-spacing:.06em}
+.date-row b{font-weight:500}
+
+/* Chuyển động: bìa hiện lần lượt, phong bì bồng bềnh, tim bay khi mở, cánh hoa rơi, chữ viết tay tự viết */
+@keyframes hpIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes hpFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes hpSeal{0%,100%{scale:1}50%{scale:1.08}}
+@keyframes hpRing{from{opacity:.7;transform:scale(.9)}to{opacity:0;transform:scale(1.8)}}
+@keyframes hpBurst{0%{opacity:0;transform:translate(0,0) scale(.3)}20%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1) rotate(var(--r))}}
+@keyframes hpKen{from{transform:scale(1.14)}to{transform:none}}
+@keyframes hpPop{from{opacity:0;scale:.4}70%{scale:1.1}to{opacity:1;scale:1}}
+@keyframes hpBeat{0%,60%,100%{scale:1}15%{scale:1.2}30%{scale:1}45%{scale:1.12}}
+@keyframes hpFlyL{from{opacity:0;transform:translateX(-70px)}to{opacity:1;transform:none}}
+@keyframes hpFlyR{from{opacity:0;transform:translateX(70px)}to{opacity:1;transform:none}}
+@keyframes hpGrow{from{transform:scaleX(0)}to{transform:none}}
+@keyframes hpTilt{from{opacity:0;transform:translateY(26px) rotate(-6deg)}to{opacity:1;transform:none}}
+@keyframes hpDrop{from{opacity:0;transform:translateY(-22px) rotate(-8deg)}to{opacity:1;transform:none}}
+@keyframes hpSway{0%,100%{transform:rotate(0)}50%{transform:rotate(-4deg)}}
+@keyframes hpSpin{to{transform:rotate(360deg)}}
+@keyframes hpPetal{0%{transform:translate(0,-30px) rotate(0)}50%{transform:translate(var(--sw),52vh) rotate(200deg)}100%{transform:translate(0,108vh) rotate(400deg)}}
+.cover>.kicker,.cover>h1,.cover>.names,.cover>.hy,.cover>.guest,.cover>.env-wrap{animation:hpIn 1s cubic-bezier(.2,.7,.2,1) both}
+.cover>h1{animation-delay:.15s}.cover>.names{animation-delay:.3s}.cover>.hy{animation-delay:.5s}.cover>.guest{animation-delay:.65s}.cover>.env-wrap{animation-delay:.85s}
+.cover .tap{animation:hpIn 1s cubic-bezier(.2,.7,.2,1) 1.2s both,pulse 2.2s ease-in-out 2.4s infinite}
+.cover .hy{animation:hpIn 1s cubic-bezier(.2,.7,.2,1) .5s both,hpSway 5s ease-in-out 1.6s infinite}
+html:not(.is-open) .env{animation:hpFloat 4.5s ease-in-out 2s infinite}
+html:not(.is-open) .seal{animation:hpSeal 2.4s ease-in-out infinite}
+.seal::after{content:"";position:absolute;inset:2px;border-radius:50%;border:1.5px solid var(--gold);animation:hpRing 2.4s ease-out infinite;pointer-events:none}
+.is-open .seal::after{animation:none;opacity:0}
+.burst{position:absolute;left:50%;top:45%;z-index:6;width:0;height:0;pointer-events:none}
+.burst i{position:absolute;left:-9px;top:-9px;width:18px;height:18px;opacity:0;background:${heartUrl('#cf9a98')} center/contain no-repeat}
+.burst i:nth-child(odd){background-image:${heartUrl('#8b3a3e')}}
+.is-open .burst i{animation:hpBurst 1.5s cubic-bezier(.2,.7,.3,1) var(--t,0s) both}
+.hero{overflow:hidden}
+.is-open .hero>img{animation:hpKen 14s cubic-bezier(.2,.6,.3,1) both}
+.hero .cd-cell{opacity:0}
+.is-open .hero .cd-cell{animation:hpPop .8s ease-out 1.6s both}
+.is-open .hero .cd-cell:nth-child(2){animation-delay:1.75s}.is-open .hero .cd-cell:nth-child(3){animation-delay:1.9s}.is-open .hero .cd-cell:nth-child(4){animation-delay:2.05s}
+@keyframes hpWrite{from{opacity:0;clip-path:inset(-20% 100% -20% -8%)}20%{opacity:1}to{opacity:1;clip-path:inset(-20% -8% -20% -8%)}}
+[data-reveal].rv-write{transform:none;transition:none}
+[data-reveal].rv-write.in{animation:hpWrite 1.9s cubic-bezier(.6,.1,.3,1) both}
+.date-row b{display:inline-block}
+.date-row.in b{animation:hpPop .9s ease-out .3s both}
+.date-row span{transition:opacity .8s ease .6s,transform .8s ease .6s}
+.date-row:not(.in) span{opacity:0}
+.date-row:not(.in) span:first-child{transform:translateX(-16px)}.date-row:not(.in) span:last-child{transform:translateX(16px)}
+.btn{transition:translate .2s ease}
+.marry-word{opacity:0}
+.marry-stage.in .w1{animation:hpFlyL .9s cubic-bezier(.2,.7,.2,1) .2s both}
+.marry-stage.in .w2{animation:hpFlyL .9s cubic-bezier(.2,.7,.2,1) .4s both}
+.marry-stage.in .w3{animation:hpFlyR .9s cubic-bezier(.2,.7,.2,1) .7s both}
+.marry-stage.in .w4{animation:hpFlyR .9s cubic-bezier(.2,.7,.2,1) .9s both}
+.marry-stage.in .w5{animation:hpPop .8s ease-out 1.2s both}
+.marry-stage[data-reveal]{transform:none}
+.marry-block{transform-origin:right;transform:scaleX(0)}
+.marry-stage.in .marry-block{animation:hpGrow 1.1s cubic-bezier(.2,.7,.2,1) both}
+.marry-a[data-reveal]{transform:translateX(50px) rotate(4deg);transition-duration:1.1s}
+.marry-b[data-reveal]{transform:translateX(-50px) rotate(-4deg);transition-duration:1.1s;transition-delay:.25s}
+.marry-a.in,.marry-b.in{transform:none}
+.p-photo{overflow:hidden}
+.person .p-card{opacity:0}
+.person.in .p-card{animation:hpTilt 1.1s cubic-bezier(.2,.7,.2,1) .25s both}
+.person.in .p-photo img{animation:hpKen 1.8s cubic-bezier(.2,.6,.3,1) both}
+.cal-card .tag{opacity:0}
+.cal-card.in .tag{animation:hpDrop .8s cubic-bezier(.2,.7,.2,1) .4s both}
+.cal-d.is-day i{animation:hpBeat 1.6s ease-in-out infinite}
+.tl li::before{scale:0}
+.tl li.in::before{animation:hpPop .7s ease-out .2s both}
+.gallery img{opacity:0}
+.gallery.in img{animation:hpIn 1s cubic-bezier(.2,.7,.2,1) both}
+.gallery.in img:nth-child(2){animation-delay:.15s}.gallery.in img:nth-child(3){animation-delay:.3s}.gallery.in img:nth-child(4){animation-delay:.45s}.gallery.in img:nth-child(5){animation-delay:.6s}
+.gift-ring svg{animation:hpSpin 40s linear infinite}
+.hd-rose{transform-origin:50% 100%;animation:hpSway 6s ease-in-out infinite}
+.hp-petals{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
+.hp-petals i{position:absolute;top:-30px;display:block;width:var(--s);height:calc(var(--s)*1.3);border-radius:80% 0 80% 0;background:linear-gradient(135deg,#f6d3d2,#e3a7a6);opacity:.75;animation:hpPetal var(--d) linear var(--t) infinite}
+@media (prefers-reduced-motion:reduce){.hp-petals,.burst{display:none}[data-reveal].rv-write{animation:none}.marry-word,.person .p-card,.cal-card .tag,.gallery img,.hero .cd-cell{opacity:1}.marry-block{transform:none}.tl li::before{scale:1}.date-row:not(.in) span{opacity:1;transform:none}}
 `;
 
 const SEAL = waxSeal('#b88e57', '#7a5428', '#ecd3a4', SEAL_HEART, 'seal-gold');
 const ROSE = roseSprig('#8b3a3e', 'rgba(207,154,152,.45)', '#8a9a6e');
+/** Tim bay ra từ phong bì khi mở, hướng và độ trễ cố định để máy chủ và máy khách dựng giống nhau. */
+const BURST = [[-120, -150, -30], [-70, -200, 20], [-20, -230, -10], [40, -210, 25], [95, -170, -20], [130, -110, 30], [-140, -70, 15], [150, -40, -25], [0, -150, 10], [-90, -110, -15]]
+  .map(([x, y, r], i) => `<i style="--x:${x}px;--y:${y}px;--r:${r}deg;--t:${(0.25 + (i % 5) * 0.08).toFixed(2)}s"></i>`).join('');
+/** Cánh hoa hồng phấn rơi khắp trang. */
+const PETALS = `<div class="hp-petals" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<i style="left:${(i * 37 + 5) % 96}%;--s:${9 + (i % 4) * 3}px;--d:${(11 + ((i * 2.7) % 8)).toFixed(1)}s;--t:${(-((i * 3.1) % 12)).toFixed(1)}s;--sw:${((i % 5) - 2) * 22}px"></i>`).join('')}</div>`;
 
 export function renderHongPastelHtml(config: WeddingConfig, guestName = 'Quý Khách'): string {
   const v = buildView(config, guestName);
@@ -192,6 +286,7 @@ export function renderHongPastelHtml(config: WeddingConfig, guestName = 'Quý Kh
       : `<div class="p-card" data-reveal style="margin:0 0 20px"><p class="script">${p.fullName}</p><small>${p.role}</small></div>`;
 
   const body = `
+${PETALS}
 <div class="page">
   <header class="cover" data-cover>
     <p class="kicker">WEDDING INVITATION</p>
@@ -204,6 +299,7 @@ export function renderHongPastelHtml(config: WeddingConfig, guestName = 'Quý Kh
         <div class="env-letter">${img(coverPhoto, `Ảnh cưới ${g.name} và ${b.name}`, '', true)}</div>
         <div class="env-flap" aria-hidden="true"></div>
         <div class="seal" aria-hidden="true">${SEAL}</div>
+        <span class="burst" aria-hidden="true">${BURST}</span>
       </div>
     </div>
     <button type="button" class="tap" data-open>Chạm để mở thiệp</button>
@@ -220,7 +316,7 @@ export function renderHongPastelHtml(config: WeddingConfig, guestName = 'Quý Kh
     </section>
 
     <section class="sec">
-      <div class="vows" data-reveal>
+      <div class="vows rv-write" data-reveal>
         <div class="vows-label" aria-hidden="true">Lễ<br/>Thành<br/>Hôn</div>
         <p class="vows-names"><span class="sr">Lễ thành hôn của </span>${g.fullName}<span class="amp">&amp;</span><span class="b">${b.fullName}</span></p>
       </div>
@@ -239,7 +335,7 @@ export function renderHongPastelHtml(config: WeddingConfig, guestName = 'Quý Kh
 
     ${marryA && marryB ? `<section class="marry" aria-label="Marry me? Yes I do!">
       <p class="kick spaced" data-reveal>Sweet wedding</p>
-      <div class="marry-stage" aria-hidden="true">
+      <div class="marry-stage" aria-hidden="true" data-reveal>
         <div class="marry-block"></div>
         <div class="marry-a" data-reveal>${img(marryA, '')}</div>
         <div class="marry-b" data-reveal>${img(marryB, '')}</div>
@@ -249,33 +345,33 @@ export function renderHongPastelHtml(config: WeddingConfig, guestName = 'Quý Kh
     </section>` : ''}
 
     <section class="sec about">
-      <h2 class="h-script" data-reveal>About us</h2>
+      <h2 class="h-script rv-write" data-reveal>About us</h2>
       ${person(b, v.photos.bride, false)}
       ${person(g, v.photos.groom, true)}
     </section>
 
     ${v.hasDate ? `<section class="sec save">
-      <h2 class="h-script" data-reveal>Save the date</h2>
+      <h2 class="h-script rv-write" data-reveal>Save the date</h2>
       <div class="cal-card" data-reveal><span class="tag">${v.yearStr} / ${v.monthEn}</span>${calendarHtml(v)}</div>
       ${scheduleHtml(v)}
     </section>` : v.schedule.length ? `<section class="sec">${scheduleHtml(v)}</section>` : ''}
 
-    ${rest.length >= 3 ? `<section class="sec"><h2 class="h-script" data-reveal>Our moments</h2><div class="gallery">${rest.map((s, i) => img(s, `Ảnh cưới ${i + 1}`)).join('')}</div></section>` : ''}
+    ${rest.length >= 3 ? `<section class="sec"><h2 class="h-script rv-write" data-reveal>Our moments</h2><div class="gallery" data-reveal>${rest.map((s, i) => img(s, `Ảnh cưới ${i + 1}`)).join('')}</div></section>` : ''}
 
     <section class="sec rsvp-wrap">${rsvpHtml(v)}</section>
 
     ${v.gifts.length ? `<section class="sec gifts">
-      <h2 data-reveal>GỬI QUÀ MỪNG</h2>
-      <p class="intro" data-reveal>Sự hiện diện của bạn là món quà ý nghĩa nhất. Nếu không thể đến chung vui, bạn có thể gửi lời chúc và quà mừng qua đây.</p>
+      <h2 data-reveal>HỘP MỪNG CƯỚI</h2>
+      <p class="intro" data-reveal>Sự hiện diện của bạn là món quà quý giá nhất đối với chúng tôi</p>
       ${giftsHtml(v, (gift, i) => {
         const face = gift.label === 'Cô dâu' ? v.photos.bride : gift.label === 'Chú rể' ? v.photos.groom : at(i);
         return face ? `<div class="gift-ring">${img(face, '')}${leafWreath('#a8b38f', i + 3)}</div>` : '';
-      })}
+      }, false)}
     </section>` : ''}
 
     <footer class="thanks">
       ${ROSE}
-      <p class="script">Thank you</p>
+      <p class="script rv-write" data-reveal>Thank you</p>
       <p>${g.name} &amp; ${b.name}</p>
     </footer>
   </main>

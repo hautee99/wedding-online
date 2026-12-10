@@ -272,7 +272,7 @@ function Editor({ slug, base, home, draft, admin = false }: EditorProps) {
         <fieldset><legend>Hai bạn và gia đình</legend><div className={s.two}>{person('groom', 'Nhà trai')}{person('bride', 'Nhà gái')}</div></fieldset>
 
         <fieldset>
-          <legend>Ngày giờ và địa điểm</legend>
+          <legend>Ngày giờ và địa điểm tiệc nhà trai</legend>
           <div className={s.two}>
             {field('date', 'Ngày cưới', w.date, (v) => set({ date: v }), { type: 'date', min: '2020-01-01', max: '2099-12-31' })}
             {field('time', 'Giờ tiệc', w.time, (v) => set({ time: v }), { type: 'time' })}
@@ -283,6 +283,18 @@ function Editor({ slug, base, home, draft, admin = false }: EditorProps) {
           {field('address', 'Địa chỉ', w.address, (v) => set({ address: v }), { maxLength: 200 })}
           {field('mapUrl', 'Link Google Maps', w.mapUrl, (v) => set({ mapUrl: v }), { type: 'url', inputMode: 'url', maxLength: 500, placeholder: 'https://maps.app.goo.gl/' })}
           <p className={s.small}>Ngày âm lịch tự tính theo ngày cưới, bạn xem lại với gia đình giúp nhé.</p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Tiệc nhà gái</legend>
+          <p className={s.small}>Để trống nếu hai nhà tổ chức chung một tiệc. Đã điền thì thiệp hiện hai thẻ Nhà Trai / Nhà Gái.</p>
+          <div className={s.two}>
+            {field('brideParty.date', 'Ngày tiệc', w.brideParty.date, (v) => set({ brideParty: { ...w.brideParty, date: v } }), { type: 'date', min: '2020-01-01', max: '2099-12-31' })}
+            {field('brideParty.time', 'Giờ tiệc', w.brideParty.time, (v) => set({ brideParty: { ...w.brideParty, time: v } }), { type: 'time' })}
+          </div>
+          {field('brideParty.venue', 'Nơi tổ chức', w.brideParty.venue, (v) => set({ brideParty: { ...w.brideParty, venue: v } }), { maxLength: 100, placeholder: 'Tư gia nhà gái' })}
+          {field('brideParty.address', 'Địa chỉ', w.brideParty.address, (v) => set({ brideParty: { ...w.brideParty, address: v } }), { maxLength: 200 })}
+          {field('brideParty.mapUrl', 'Link Google Maps', w.brideParty.mapUrl, (v) => set({ brideParty: { ...w.brideParty, mapUrl: v } }), { type: 'url', inputMode: 'url', maxLength: 500, placeholder: 'https://maps.app.goo.gl/' })}
         </fieldset>
 
         <fieldset>

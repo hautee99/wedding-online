@@ -6,7 +6,6 @@ import { reducedMotion } from './motion';
 import { ContactLinks, hasContact } from '@/components/ContactLinks';
 import { FEATURED, HOME_TEMPLATES, type HomeTemplate } from '@/lib/homeTemplates';
 import { useAuth } from '@/context/AuthContext';
-import { isEmailAdmin } from '@/lib/auth';
 import TemplatePreview from './TemplatePreview';
 import FeaturedArc, { type Featured } from './FeaturedArc';
 import InsideScroll from './InsideScroll';
@@ -17,7 +16,7 @@ import s from './home.module.css';
 
 export default function HomePage() {
   const { user } = useAuth();
-  const admin = !!user && isEmailAdmin(user.email);
+  const admin = !!user?.isAdmin;
   const [kind, setKind] = useState('Tất cả');
   const [open, setOpen] = useState<HomeTemplate | null>(null);
   const opener = useRef<HTMLElement | null>(null);
@@ -136,7 +135,7 @@ export default function HomePage() {
 
   return (
     <div className={s.page}>
-      <a className={s.skip} href="#mau">Tới mẫu thiệp</a>
+      <a className={s.skip} href="#templates">Tới mẫu thiệp</a>
       <HomeNav admin={admin} />
 
       <main>
@@ -144,10 +143,10 @@ export default function HomePage() {
         {featured[pick] && <InsideScroll f={featured[pick]} />}
         {featured[pick] && <Traveller f={featured[pick]} travel={travel} />}
 
-        <section id="mau" className={s.show} aria-labelledby="mau-tieu-de">
+        <section id="templates" className={s.show} aria-labelledby="templates-title">
           <div className={s.lead}>
             <div>
-              <h2 id="mau-tieu-de">Tất cả {HOME_TEMPLATES.length} mẫu thiệp</h2>
+              <h2 id="templates-title">Tất cả {HOME_TEMPLATES.length} mẫu thiệp</h2>
               <p className={s.sub}>Bấm vào mẫu để xem thử với tên hai bạn.</p>
             </div>
             {single ? (
@@ -193,8 +192,8 @@ export default function HomePage() {
           )}
         </section>
 
-        <section id="cach-lam" className={s.how} aria-labelledby="cach-lam-tieu-de">
-          <h2 id="cach-lam-tieu-de">Cách làm</h2>
+        <section id="how-it-works" className={s.how} aria-labelledby="how-it-works-title">
+          <h2 id="how-it-works-title">Cách làm</h2>
           <ol>
             <li><b>Chọn mẫu</b><span>Xem thử với tên hai bạn ngay trên trang này.</span></li>
             <li><b>Gửi thông tin qua Zalo</b><span>Tên mẫu, ảnh cưới, giờ lễ, địa chỉ, tài khoản mừng cưới.</span></li>
@@ -203,8 +202,8 @@ export default function HomePage() {
           </ol>
         </section>
 
-        <section id="chuan-bi" className={s.how} aria-labelledby="chuan-bi-tieu-de">
-          <h2 id="chuan-bi-tieu-de">Cần chuẩn bị gì</h2>
+        <section id="prepare" className={s.how} aria-labelledby="prepare-title">
+          <h2 id="prepare-title">Cần chuẩn bị gì</h2>
           <ul className={s.check}>
             <li>Tên đầy đủ hai bạn và tên bố mẹ hai bên</li>
             <li>Ngày giờ lễ, tên và địa chỉ nơi tổ chức</li>
@@ -214,8 +213,8 @@ export default function HomePage() {
           </ul>
         </section>
 
-        <section id="lien-he" className={s.how} aria-labelledby="lien-he-tieu-de">
-          <h2 id="lien-he-tieu-de">Tư vấn và thiết kế<br />thiệp cưới riêng</h2>
+        <section id="contact" className={s.how} aria-labelledby="contact-title">
+          <h2 id="contact-title">Tư vấn và thiết kế<br />thiệp cưới riêng</h2>
           <div className={s.contact}>
             <p>Ngoài các mẫu có sẵn, chúng tôi tư vấn và thiết kế thiệp cưới riêng cho cô dâu chú rể theo yêu cầu. Hai bạn kể về tiệc cưới, chúng tôi gợi ý kiểu thiệp hợp nhất rồi vẽ một mẫu chỉ dành cho hai bạn.</p>
             <ul className={s.check}>
@@ -229,8 +228,8 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section id="hoi-dap" className={s.how} aria-labelledby="hoi-dap-tieu-de">
-          <h2 id="hoi-dap-tieu-de">Hỏi đáp</h2>
+        <section id="faq" className={s.how} aria-labelledby="faq-title">
+          <h2 id="faq-title">Hỏi đáp</h2>
           <div className={s.faq}>
             <details>
               <summary>Có thiết kế thiệp riêng theo yêu cầu không?</summary>

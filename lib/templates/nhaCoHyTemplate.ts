@@ -142,7 +142,7 @@ export function renderNhaCoHyHtml(config: WeddingConfig, guestName = 'Quý Khác
     <section class="sec">${rsvpHtml(v)}</section>
     ${after ? `<div class="lv" style="margin:0 12px" data-anim="slideInUp">${img(after, `Ảnh cưới ${g.name} và ${b.name}`)}</div>` : ''}
     ${gal.length >= 3 ? `<section class="sec" style="padding:20px 12px 0;color:var(--red)">${galleryHtml(gal, `Ảnh cưới ${g.name} và ${b.name}`)}</section>` : ''}
-    ${v.gifts.length ? `<section class="sec" style="padding-top:0"><p class="gift-h" data-anim="slideInUp">Gửi quà mừng tới cô dâu - chú rể</p>${giftsHtml(v)}</section>` : ''}
+    ${v.gifts.length ? `<section class="sec" style="padding-top:0"><p class="gift-h" data-anim="slideInUp">Hộp mừng cưới</p>${giftsHtml(v)}</section>` : ''}
     <p class="sec thanks" data-anim="slideInUp">Thank you</p>
   </main>
 </div>`;

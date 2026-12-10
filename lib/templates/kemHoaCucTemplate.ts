@@ -230,7 +230,7 @@ export function renderKemHoaCucHtml(config: WeddingConfig, guestName = 'Quý Kh�
 
     <section class="sec rsvp-wrap">${rsvpHtml(v)}</section>
 
-    ${v.gifts.length ? `<section class="sec gifts"><h2 data-reveal>Hộp quà cưới</h2>${giftsHtml(v)}</section>` : ''}
+    ${v.gifts.length ? `<section class="sec gifts"><h2 data-reveal>Hộp mừng cưới</h2>${giftsHtml(v)}</section>` : ''}
 
     <footer class="end">
       <p class="script">Thank you</p>

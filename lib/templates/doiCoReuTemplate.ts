@@ -199,7 +199,7 @@ export function renderDoiCoReuHtml(config: WeddingConfig, guestName = 'Quý Khá
   <div class="alb" style="height:${albAll.length > 5 ? 990 : 740}px">${albAll.map((x, i) => `<span style="${albPos[i]}" data-anim="${i % 2 ? 'fadeInRight' : 'fadeInLeft'}">${img(x, alt)}</span>`).join('')}</div>` : ''}
   <p class="ask c" data-anim="fadeInUp">Hãy xác nhận sự có mặt của ${v.guest} để chúng mình chuẩn bị đón tiếp một cách chu đáo nhất.<br/>Trân trọng!</p>
   <div class="rsvp-box" data-anim="fadeInUp">${rsvpHtml(v)}</div>
-  ${v.gifts.length ? `<p class="gm c" data-anim="fadeIn">Gửi mừng cưới</p><button type="button" class="giftb a-wobble" data-gift-toggle aria-expanded="false" aria-controls="gift-list" aria-label="Xem thông tin mừng cưới">${GIFT}</button><div class="gift-list" id="gift-list">${giftsHtml(v)}</div>` : ''}
+  ${v.gifts.length ? `<p class="gm c" data-anim="fadeIn">Hộp mừng cưới</p><button type="button" class="giftb a-wobble" data-gift-toggle aria-expanded="false" aria-controls="gift-list" aria-label="Xem thông tin mừng cưới">${GIFT}</button><div class="gift-list" id="gift-list">${giftsHtml(v)}</div>` : ''}
   ${endP ? `<div class="endp" data-anim="fadeIn">${img(endP, alt)}<p>Cảm ơn ${v.guest} đã dành tình cảm cho chúng mình! Sự hiện diện của ${v.guest} chính là món quà ý nghĩa nhất, và chúng mình vô cùng trân quý khi được cùng ${v.guest} chia sẻ niềm hạnh phúc trong ngày trọng đại này.</p></div>` : ''}
   <p class="thx c" data-anim="fadeInUp">Thankyou !</p>
 </div>`;

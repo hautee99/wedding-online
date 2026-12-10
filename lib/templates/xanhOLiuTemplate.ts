@@ -180,7 +180,7 @@ export function renderXanhOLiuHtml(config: WeddingConfig, guestName = 'Quý Khá
 
     ${album.length >= 3 ? `<section class="sec"><h2 class="albumh" data-anim="slideInUp">ALBUM <i>of</i> LOVE</h2><div class="masonry">${album.map((s, i) => `<span data-anim="slideInUp">${img(s, `Ảnh cưới ${i + 1}`)}</span>`).join('')}</div></section>` : ''}
     <section class="sec">${rsvpHtml(v)}</section>
-    ${v.gifts.length ? `<section class="sec" style="padding-top:0"><p class="gift-h" data-anim="slideInUp">Gửi mừng cưới</p>${giftsHtml(v)}</section>` : ''}
+    ${v.gifts.length ? `<section class="sec" style="padding-top:0"><p class="gift-h" data-anim="slideInUp">Hộp mừng cưới</p>${giftsHtml(v)}</section>` : ''}
     ${endPhoto ? `<div class="end-photo" data-anim="fadeIn">${img(endPhoto, `Ảnh cưới ${g.name} và ${b.name}`)}</div>` : ''}
     <p class="sec thanks" data-anim="slideInUp">Thank you!</p>
   </main>

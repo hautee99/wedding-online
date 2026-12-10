@@ -137,11 +137,6 @@ const MAIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const PIN = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
 const COPY = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>';
 
-const WISHES = [
-  ['Khách mời Nguyễn An', 'Chúc hai bạn thật nhiều hạnh phúc! Mong những ngày phía trước luôn ngọt ngào và rực rỡ. Thương mến gửi lời chúc tốt đẹp nhất.'],
-  ['Gia đình Minh Thư', 'Chúc mừng hạnh phúc hai con! Trăm năm tình viên mãn, bạc đầu nghĩa phu thê.'],
-  ['Bạn thân Quốc Bảo', 'Cuối cùng cũng đến ngày này rồi! Chúc hai bạn mãi mãi hạnh phúc bên nhau nhé.'],
-];
 
 const JS = `<script>(function(){
 document.querySelectorAll('[data-acd]').forEach(function(b){b.addEventListener('click',function(){var l=document.getElementById(b.getAttribute('aria-controls'));var o=l.hidden;l.hidden=!o;b.setAttribute('aria-expanded',o?'true':'false')})});
@@ -221,9 +216,9 @@ export function renderNangTrangHtml(config: WeddingConfig, guestName = 'Quý Kh�
   <div class="rsvp-box" id="rsvp-box" hidden>${rsvpHtml(v)}</div>
   ${gal.length ? `<p class="h c" style="margin-top:60px" data-anim="fadeInUp">Thư viện ảnh cưới</p>${gallery}` : ''}
   ${lf ? `<div class="lf" data-anim="fadeIn"><p aria-hidden="true">( Lifetime Of Love Begins )</p><span>${img(lf, alt)}</span></div>` : ''}
-  ${!v.real ? `<p class="h c" style="margin-top:60px" data-anim="fadeInUp">Sổ lưu bút</p><ul class="gb">${WISHES.map(([n, m]) => `<li data-anim="fadeInUp"><b>${n}</b><p>${m}</p></li>`).join('')}</ul>` : `<p class="h c" style="margin-top:60px" data-anim="fadeInUp">Sổ lưu bút</p>`}
+  <p class="h c" style="margin-top:60px" data-anim="fadeInUp">Sổ lưu bút</p>
   <div class="wr"><button type="button" class="btn" style="font-weight:500" data-rsvp-open aria-controls="rsvp-box">Viết lời chúc</button></div>
-  ${gifts.length ? `<p class="h c" style="margin-top:70px" data-anim="fadeInUp">Thông tin mừng cưới</p><p class="p c" style="margin-top:32px">Đối với những vị khó có thể đến tham dự,<br/>chúng con đã ghi số tài khoản.<br/>Mong quý vị rộng lòng thông cảm.</p>
+  ${gifts.length ? `<p class="h c" style="margin-top:70px" data-anim="fadeInUp">Hộp mừng cưới</p><p class="p c" style="margin-top:32px">Sự hiện diện của bạn là món quà quý giá nhất đối với chúng tôi</p>
   <div class="acd">${gifts.map((x, i) => `<button type="button" data-acd aria-expanded="false" aria-controls="acd-${i}">${i === 0 ? 'Nhà trai' : 'Nhà gái'}</button><ul id="acd-${i}" hidden><li>${x.owner || x.label}<span>${x.bank} ${x.number}<button type="button" class="gift-copy" data-copy="${x.number}" aria-label="Sao chép số tài khoản">${COPY}</button></span>${x.qr ? `<img src="${x.qr}" alt="Mã QR ${x.bank}" loading="lazy"/>` : ''}</li></ul>`).join('')}</div>` : ''}
   <div style="height:190px"></div>
   <p class="bof c" data-anim="fadeIn"><small>THE</small><b>Beginning</b><i>of</i> <b style="display:inline">Forever</b></p>

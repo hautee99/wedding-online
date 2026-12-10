@@ -141,7 +141,7 @@ export function renderDenTrangHtml(config: WeddingConfig, guestName = 'Quý Khá
   <p class="att c" data-anim="fadeIn">Attendance confirmation</p>
   <p class="c" style="font-size:10.5px;line-height:17px;margin-top:8px">Guests should be able to RSVP directly through the website</p>
   <div class="rsvp-box" data-anim="fadeInUp">${rsvpHtml(v)}</div>
-  ${v.gifts.length ? `<span class="dia" style="margin-top:40px"></span><p class="h c" style="margin-top:20px">SEND WEDDING GIFT</p><p class="c" style="font-size:11px">With all our love, sent your way</p><button type="button" class="giftb a-wobble" data-gift-toggle aria-expanded="false" aria-controls="gift-list" aria-label="Xem thông tin mừng cưới">${ENV}</button><div class="gift-list" id="gift-list">${giftsHtml(v)}</div>` : ''}
+  ${v.gifts.length ? `<span class="dia" style="margin-top:40px"></span><p class="h c" style="margin-top:20px">HỘP MỪNG CƯỚI</p><p class="c" style="font-size:11px">Sự hiện diện của bạn là món quà quý giá nhất đối với chúng tôi</p><button type="button" class="giftb a-wobble" data-gift-toggle aria-expanded="false" aria-controls="gift-list" aria-label="Xem thông tin mừng cưới">${ENV}</button><div class="gift-list" id="gift-list">${giftsHtml(v, undefined, false)}</div>` : ''}
   ${endP ? `<div class="endp" data-anim="fadeIn">${img(endP, '')}<p>We sincerely hope to have you there on this important day to witness and share this happiness with us.</p><b>Thank you very much.</b></div>` : ''}
 </div>`;
 

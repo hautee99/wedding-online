@@ -154,7 +154,7 @@ export function renderLichKepGiayHtml(config: WeddingConfig, guestName = 'Quý K
     <div class="tl" style="--n:${sched.length}">${sched.map((s, i) => `<div data-anim="fadeInUp"><span class="ic">${ICONS[i % ICONS.length]}</span><span class="hd">${HEART}</span>${s.time}<br/>${s.title}</div>`).join('')}</div></section>` : ''}
   <p class="ask c" data-anim="fadeInUp">Hãy xác nhận sự có mặt của ${v.guest} để chúng mình chuẩn bị đón tiếp một cách chu đáo nhất.<br/>Trân trọng!</p>
   <div class="rsvp-box" data-anim="fadeInUp">${rsvpHtml(v)}</div>
-  ${v.gifts.length ? `<button type="button" class="giftb a-pulse" data-gift-toggle aria-expanded="false" aria-controls="gift-list">Hộp quà mừng</button>
+  ${v.gifts.length ? `<button type="button" class="giftb a-pulse" data-gift-toggle aria-expanded="false" aria-controls="gift-list">Hộp mừng cưới</button>
   ${v.gifts[0].qr ? `<img class="qr" src="${v.gifts[0].qr}" alt="Mã QR mừng cưới" loading="lazy"/>` : ''}
   <div class="gown" data-anim="fadeInUp"><p class="t">${v.gifts[0].label || 'Mừng cưới'}</p>${v.gifts[0].owner ? `<p class="o">${v.gifts[0].owner}</p>` : ''}<p class="k">${v.gifts[0].bank} - ${v.gifts[0].number}</p></div>
   <div class="gift-list" id="gift-list">${giftsHtml(v)}</div>` : ''}

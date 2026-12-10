@@ -34,7 +34,7 @@ interface WishChatProps {
 
 /**
  * Live lời chúc (kiểu ZenLove): bong bóng lời chúc nổi lên góc trái như bình luận livestream,
- * thanh dưới cùng có ô gửi lời chúc, nút bắn tim và sổ lưu bút để xem lại tất cả.
+ * thanh dưới cùng có ô gửi lời chúc, nút thả tim và sổ lưu bút để xem lại tất cả.
  */
 export default function WishChat({ weddingId, guestName, groomName, brideName }: WishChatProps) {
   const [ready, setReady] = useState(false); // sau khi khách mở thiệp
@@ -212,17 +212,17 @@ export default function WishChat({ weddingId, guestName, groomName, brideName }:
       {!open && (
         <div className="wish-bar" role="toolbar" aria-label="Lời chúc">
           <button type="button" className="wish-bar-write" aria-haspopup="dialog" onClick={() => openPanel(true)}>
-            <span>Gửi lời chúc…</span>
+            <span>Viết lời chúc…</span>
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
               <path d="M8 9h8M8 13h4M10.5 19.5 8 21v-3H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
               <path d="m18 22 3.35-3.28a2.14 2.14 0 0 0 0-3.07 2.24 2.24 0 0 0-3.13 0l-.22.22-.22-.22a2.24 2.24 0 0 0-3.13 0 2.14 2.14 0 0 0 0 3.07L18 22Z" fill="currentColor" />
             </svg>
           </button>
-          <button ref={heartsRef} type="button" className="wish-bar-hearts" onClick={shootHearts} aria-label="Bắn tim chúc mừng">
+          <button ref={heartsRef} type="button" className="wish-bar-hearts" onClick={shootHearts} aria-label="Thả tim chúc mừng">
             <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
               <path d="M12 21s-7.5-4.6-9.6-9.1C.9 8.6 2.9 4.5 6.7 4.5c2.1 0 3.6 1.1 4.3 2.6h2c.7-1.5 2.2-2.6 4.3-2.6 3.8 0 5.8 4.1 4.3 7.4C19.5 16.4 12 21 12 21Z" fill="currentColor" />
             </svg>
-            <span>{hearts > 0 ? hearts : 'Bắn tim'}</span>
+            <span>{hearts > 0 ? hearts : 'Thả tim'}</span>
           </button>
           <button
             ref={toggleRef}

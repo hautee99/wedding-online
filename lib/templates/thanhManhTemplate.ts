@@ -1,6 +1,6 @@
 import type { WeddingConfig } from '../types';
 import { buildView, documentHtml, HEART_PATH, img, photoQueue, rsvpHtml, svgUrl } from './shared';
-import { PAPER, SAMPLE_WISHES } from './motdoiKit';
+import { PAPER } from './motdoiKit';
 
 /**
  * Mẫu Thanh Mảnh, dựng lại 1:1 theo mẫu "Thanh mảnh" của motdoi.com.vn (đo ở khổ 375px, cao 9819px):
@@ -10,14 +10,14 @@ import { PAPER, SAMPLE_WISHES } from './motdoiKit';
  * và "&"; thân mời, nút Nhà gái / Nhà trai đổi lễ; thẻ lễ "Tháng · ngày lớn · Năm", âm lịch, bản đồ; ảnh rộng;
  * "Timeline" có hình minh hoạ; Dress code; "Our moments" ảnh lớn + lưới so le, chạm để phóng to; "Guestbook" ảnh có
  * nút ký tên rung nhẹ; "Xác nhận tham dự"; "Mừng hạnh phúc" hai thẻ mã QR nghiêng; chân trang ảnh "Countdown" và
- * lời cảm ơn. Font: Ballet, Dancing Script, Caveat, Cormorant Garamond, Playfair Display, Montserrat giữ đúng bản
- * gốc; names / katty / carlytte (chữ viết tay nét mảnh) → Ms Madi, madamGhea → Cormorant Garamond.
+ * lời cảm ơn. Font: Ms Madi (tên), Ballet (tiêu đề viết tay), Cormorant Garamond nghiêng thay Dancing Script / Caveat
+ * (Caveat thiếu dấu tiếng Việt) cho chữ thân sang hơn, Montserrat cho nhãn nhỏ; điểm chỉ vàng mảnh và kim tuyến.
  * Không dùng ảnh nào của motdoi: tim màu nước, sổ tay, hình minh hoạ lịch trình đều tự vẽ bằng SVG / CSS.
  */
 export const THANH_MANH_ID = 'thanh-manh';
 
 const FONTS =
-  'family=Ms+Madi&family=Ballet&family=Dancing+Script:wght@500;600;700&family=Caveat:wght@600&family=Cormorant+Garamond:wght@500;600&family=Playfair+Display:wght@500&family=Montserrat:wght@400;500;600';
+  'family=Ms+Madi&family=Ballet&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Montserrat:wght@400;500;600';
 
 const RD = '#8b2f30';
 
@@ -25,14 +25,14 @@ const RD = '#8b2f30';
 const HOLES = svgUrl(`<svg xmlns='http://www.w3.org/2000/svg' width='14' height='31'><rect x='2.5' y='6' width='8' height='15' rx='1.6' fill='#fffdf6' stroke='#3b3232' stroke-width='1.2'/></svg>`);
 
 const CSS = `
-:root{--rd:${RD};--ink:#161515;--br:#756560;--bd:#51413c;--pp:#fffdf9;--ln:#d8cfc0;--ms:'Ms Madi',cursive;--ba:'Ballet',cursive;--ds:'Dancing Script',cursive;--cv:'Caveat','Dancing Script',cursive;--cg:'Cormorant Garamond',serif;--pf:'Playfair Display',serif;--mo:'Montserrat',sans-serif}
+:root{--rd:${RD};--ink:#161515;--br:#756560;--bd:#51413c;--pp:#fffdf9;--ln:#d8cfc0;--ms:'Ms Madi',cursive;--ba:'Ballet',cursive;--ds:'Cormorant Garamond',serif;--cv:'Cormorant Garamond',serif;--cg:'Cormorant Garamond',serif;--pf:'Cormorant Garamond',serif;--gd:#b8955a;--gd2:#e6cf9a;--mo:'Montserrat',sans-serif}
 body{background:#fcfcfc;font-family:var(--mo);color:var(--ink)}
 .page *{font-variant-numeric:lining-nums}
 .page{max-width:430px;background:#fff;box-shadow:0 0 40px rgba(81,57,44,.1)}
 .tm-w{position:relative;width:375px;max-width:100%;margin:0 auto}
 .tm-h2{font-family:var(--ba);font-weight:400;font-size:37.5px;line-height:60px;text-align:center;padding:19px 0}
 .tm-sub{font-family:var(--ds);font-weight:600;font-size:18px;line-height:27px;text-align:center}
-@keyframes tmReveal{from{opacity:0}to{opacity:1}}
+@keyframes tmReveal{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}
 @keyframes tmPing{75%,100%{opacity:0;transform:scale(2)}}
 @keyframes tmWiggle{0%,82%,100%{transform:rotate(0)}84%{transform:rotate(-3deg)}87%{transform:rotate(3deg)}90%{transform:rotate(-2deg)}93%{transform:rotate(1.5deg)}96%{transform:rotate(-.5deg)}}
 /* Ảnh đầu "Save The Date" */
@@ -75,11 +75,11 @@ body{background:#fcfcfc;font-family:var(--mo);color:var(--ink)}
 /* Sổ tay kể chuyện */
 .tm-st{position:relative;padding-top:24px}
 .tm-bk{position:relative;width:301px;height:514px;margin:0 0 0 35px}
-.tm-bk>i{position:absolute;inset:0;background:#efe7d6 ${PAPER};border:1px solid #6d625a;box-shadow:2px 3px 6px rgba(0,0,0,.18)}
+.tm-bk>i{position:absolute;inset:0;background:#fbfaf7 ${PAPER};border:1px solid #b9aea4;box-shadow:2px 3px 6px rgba(0,0,0,.18)}
 .tm-bk>i.b1{rotate:-3.2deg;translate:-14px -6px}
 .tm-bk>i.b1::before{content:"";position:absolute;left:-2px;top:20px;bottom:30px;width:14px;background:${HOLES} 0 0/14px 31px repeat-y}
 .tm-bk>i.b2{rotate:3deg;translate:16px 8px}
-.tm-sh{position:absolute;inset:0;background:#ece5d4 ${PAPER};border:1px solid #5b514a;box-shadow:2px 4px 8px rgba(0,0,0,.2)}
+.tm-sh{position:absolute;inset:0;background:#fff ${PAPER};border:1px solid #a99d93;box-shadow:2px 4px 8px rgba(0,0,0,.2)}
 .tm-sh::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:14px;background:${HOLES} 0 0/14px 31px repeat-y}
 .tm-pg{position:absolute;left:33px;top:24px;right:20px;bottom:20px;text-align:center;animation:tmReveal .25s ease-out}
 .tm-pg[hidden]{display:none}
@@ -150,7 +150,7 @@ body{background:#fcfcfc;font-family:var(--mo);color:var(--ink)}
 .tm-ph.end{width:245px;height:322px;margin:28px auto 0}
 .tm-mo .ln{display:flex;align-items:center;gap:12px;margin:9px 0 0 2px;font-family:var(--ds);font-weight:500;font-size:18px;line-height:27px;color:#66504b}
 .tm-mo .ln::after{content:"";flex:1;height:1px;background:#e3d8cc}
-.tm-grid{display:grid;grid-template-columns:154px 154px;justify-content:space-between;row-gap:48.5px;margin-top:26px}
+.tm-grid{display:grid;grid-template-columns:154px 154px;justify-content:space-between;align-items:start;row-gap:48.5px;margin-top:26px}
 .tm-grid .tm-ph:nth-child(even){margin-top:30px}
 .tm-mo .cap{margin-top:27px;text-align:center;font-size:14px;font-weight:500;line-height:23.8px;color:#796960}
 .tm-lb{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;background:rgba(20,14,12,.88);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s linear .3s}
@@ -235,7 +235,153 @@ body{background:#fcfcfc;font-family:var(--mo);color:var(--ink)}
 .tm-ft .cd-cell b{display:block;font-variant-numeric:lining-nums;font-family:var(--cg);font-weight:600;font-size:22.5px;line-height:22.5px}
 .tm-ft .cd-cell span{display:block;margin-top:2px;font-size:13px;font-weight:500;line-height:19.5px;letter-spacing:.26px;text-transform:uppercase}
 .tm-ft p{margin-top:22px;font-family:var(--ds);font-weight:600;font-size:18px;line-height:29.7px;text-shadow:0 1px 6px rgba(0,0,0,.35)}
+
+/* Nâng cấp sang trọng: chữ Cormorant nghiêng thay nét bút bi, chỉ vàng mảnh, khung ảnh viền vàng */
+.tm-sub,.tm-pg h3,.tm-pg p,.tm-iv .k,.tm-iv .gu,.tm-ev .lu,.tm-tl span,.tm-dc em,.tm-mo .ln,.tm-gb .wi strong,.tm-gb .wi p,.tm-gc h3,.tm-ft p{font-style:italic}
+.tm-sub{font-weight:500;font-size:19px;color:#5b4a45}
+.tm-pg h3{font-weight:600;font-size:26px;color:var(--rd)}
+.tm-pg p{font-weight:500;font-size:19px;line-height:29px}
+.tm-iv .k{font-size:22px;letter-spacing:.02em}
+.tm-iv .gu{font-size:26px;font-weight:600;color:var(--rd);border-bottom:1px solid var(--gd)}
+.tm-iv .t{font-family:var(--cg);font-style:italic;font-size:18px;line-height:28px;padding:0 44px}
+.tm-ev h2{font-weight:600;font-size:26px;letter-spacing:.16em;text-transform:uppercase}
+.tm-ev .dr span{border-color:var(--gd);color:#5b4a45}
+.tm-ev .dr strong{font-family:var(--cg);font-weight:500;font-size:68px;line-height:60px}
+.tm-ev .lu{font-size:18px}
+.tm-ev h3{font-family:var(--cg);font-weight:600;font-size:20px;letter-spacing:.06em;text-transform:uppercase;color:var(--rd)}
+.tm-ev .go{min-height:44px;line-height:30px;border-color:var(--gd);letter-spacing:.12em;text-transform:uppercase;font-size:11.5px}
+.tm-ev .map{border-color:var(--gd);padding:4px;background:#fff}
+.tm-tl time{font-style:normal;font-weight:600;font-size:22px;color:var(--rd);min-width:62px}
+.tm-tl span{font-weight:500;font-size:21px}
+.tm-fam h2{font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:18px;color:var(--rd)}
+.tm-fam p{font-size:15px}
+.tm-cal .hd h2{font-weight:600;letter-spacing:.06em}
+.tm-gc h3{font-weight:600;font-size:22px;color:var(--rd)}
+.tm-ft p{font-weight:500;font-size:19px}
+.tm-ft .cd-cell b{font-weight:600;font-size:24px}
+.tm-orn i{background:linear-gradient(90deg,transparent,var(--gd))}.tm-orn i:last-child{background:linear-gradient(90deg,var(--gd),transparent)}
+.tm-orn b{border-color:var(--gd);background:var(--gd2)}
+.tm-sw button{min-height:44px;letter-spacing:.08em}
+.tm-sw button[aria-selected=true]{box-shadow:inset 0 0 0 1px var(--gd2)}
+.tm-nav button{border-color:rgba(184,149,90,.5)}
+.tm-sw button:focus-visible,.tm-nav button:focus-visible,.tm-ph:focus-visible,.tm-gb .sg:focus-visible,.tm-gc .dl:focus-visible,.tm-ev .go:focus-visible{outline:2px solid var(--rd);outline-offset:3px}
+/* Chỉ vàng dưới tiêu đề viết tay */
+.tm-h2{position:relative;color:#2a2020}
+.tm-h2::after{content:"";display:block;width:120px;height:9px;margin:2px auto 0;background:${svgUrl("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 9'><path d='M0 4.5H52M68 4.5H120' stroke='#b8955a' stroke-width='.8'/><path d='M60 .5L64 4.5L60 8.5L56 4.5Z' fill='#e6cf9a' stroke='#b8955a' stroke-width='.7'/></svg>")} center/100% 100% no-repeat;transform:scaleX(0);transition:transform 1.2s cubic-bezier(.2,.7,.2,1) .4s}
+.tm-h2.in::after{transform:none}
+/* Khung chỉ vàng trên ảnh */
+.tm-hero .tm-w::before{content:"";position:absolute;inset:14px 14px 40px;border:1px solid rgba(230,207,154,.75);pointer-events:none}
+.tm-pc::before,.tm-gb .im::before,.tm-wide::before{content:"";position:absolute;inset:10px;z-index:2;border:1px solid rgba(230,207,154,.8);border-radius:inherit;pointer-events:none}
+.tm-pc::before{border-radius:12px}
+.tm-wide{position:relative}
+/* Ảnh album: viền giấy trắng mỏng, chỉ vàng mảnh, bóng mềm; nút phóng to kính mờ nhỏ gọn */
+.tm-ph{padding:5px;border:1px solid rgba(184,149,90,.3);border-radius:2px;background:#fff;box-shadow:0 14px 28px -18px rgba(81,57,44,.45);transition:box-shadow .4s ease,translate .4s ease}
+.tm-ph:hover{box-shadow:0 18px 34px -16px rgba(81,57,44,.5);translate:0 -3px}
+.tm-ph img{border-radius:1px}
+.tm-ph i{right:12px;bottom:12px;width:26px;height:26px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.6);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:.85;transition:opacity .3s,scale .3s}
+.tm-ph i svg{width:11px;height:11px}
+.tm-ph:hover i,.tm-ph:focus-visible i{opacity:1;scale:1.1}
+.tm-grid{row-gap:22px}
+.tm-grid .tm-ph:nth-child(even){margin-top:44px}
+.tm-mo .ln{margin-top:14px;font-size:19px;color:#8a7064}
+.tm-mo .ln::before{content:"";width:5px;height:5px;border:1px solid var(--gd);rotate:45deg;flex:none}
+.tm-mo .ln::after{background:linear-gradient(90deg,var(--gd),transparent);opacity:.6}
+.tm-gc{border-color:rgba(184,149,90,.5)}
+.tm-gc::before{content:"";position:absolute;inset:5px;border:1px solid rgba(184,149,90,.3);pointer-events:none}
+.tm-gc{position:relative}
+.tm-ft .cd-cell{border-color:var(--gd2)}
+
+/* Chuyển động */
+@keyframes tmKen{from{transform:scale(1.16)}to{transform:none}}
+@keyframes tmWrite{from{opacity:0;clip-path:inset(-30% 100% -30% -10%)}15%{opacity:1}to{opacity:1;clip-path:inset(-30% -10% -30% -10%)}}
+@keyframes tmFrame{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+@keyframes tmPop{from{opacity:0;transform:scale(.3)}70%{transform:scale(1.12)}to{opacity:1;transform:none}}
+@keyframes tmBeat{0%,60%,100%{scale:1}15%{scale:1.16}30%{scale:1}45%{scale:1.08}}
+@keyframes tmCurtain{from{opacity:0;clip-path:inset(100% 0 0 0 round 20px)}to{opacity:1;clip-path:inset(0 0 0 0 round 20px)}}
+@keyframes tmDrop{from{opacity:0;transform:translateY(-40px) rotate(-6deg)}to{opacity:1;transform:none}}
+@keyframes tmSwingL{from{opacity:0;transform:translateY(30px) rotate(-12deg)}to{opacity:1;transform:none}}
+@keyframes tmSwingR{from{opacity:0;transform:translateY(30px) rotate(12deg)}to{opacity:1;transform:none}}
+@keyframes tmRise{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
+@keyframes tmFlip{from{opacity:0;transform:perspective(400px) rotateX(-90deg)}to{opacity:1;transform:none}}
+@keyframes tmGlint{0%,100%{opacity:0;scale:.3}50%{opacity:1;scale:1}}
+@keyframes tmDust{0%{opacity:0;transform:translateY(0)}20%{opacity:.9}100%{opacity:0;transform:translateY(-120px)}}
+@keyframes tmSheen{0%,70%{transform:translateX(-120%) skewX(-20deg)}100%{transform:translateX(220%) skewX(-20deg)}}
+[data-anim="tmWrite"].in{animation-name:tmWrite;animation-duration:2s;animation-timing-function:cubic-bezier(.6,.1,.3,1)}
+[data-anim="tmCurtain"].in{animation-name:tmCurtain;animation-duration:1.4s;animation-timing-function:cubic-bezier(.7,0,.2,1)}
+[data-anim="tmDrop"].in{animation-name:tmDrop;animation-duration:1.2s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+[data-anim="tmRise"].in{animation-name:tmRise;animation-duration:1.1s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+[data-anim="tmSwingL"].in{animation-name:tmSwingL;animation-duration:1.2s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+[data-anim="tmSwingR"].in{animation-name:tmSwingR;animation-duration:1.2s;animation-timing-function:cubic-bezier(.2,.7,.2,1);animation-delay:.18s}
+.tm-hero>img{animation:tmKen 9s cubic-bezier(.2,.6,.3,1) both}
+.tm-hero .tm-w::before{animation:tmFrame 1.6s ease .6s both}
+.tm-hero .g[data-anim].in{animation-delay:.5s}.tm-hero .a[data-anim].in{animation-delay:1.3s}.tm-hero .b[data-anim].in{animation-delay:1.6s}
+.tm-iv [data-anim="tmWrite"]+[data-anim].in{animation-delay:.6s}
+.tm-iv .n:last-of-type[data-anim].in{animation-delay:1s}
+.tm-cal .is-day i{opacity:0}
+.tm-cal.in .is-day i{animation:tmPop .9s ease-out .5s both,tmBeat 1.8s ease-in-out 1.6s infinite}
+.tm-cal tbody td{transition:opacity .6s ease}
+.tm-cal:not(.in) tbody td{opacity:0}
+.tm-cal.in tbody tr:nth-child(2) td{transition-delay:.08s}.tm-cal.in tbody tr:nth-child(3) td{transition-delay:.16s}.tm-cal.in tbody tr:nth-child(4) td{transition-delay:.24s}.tm-cal.in tbody tr:nth-child(5) td{transition-delay:.32s}.tm-cal.in tbody tr:nth-child(6) td{transition-delay:.4s}
+.tm-pc.b[data-anim].in{animation-delay:.2s}
+.tm-pc figcaption{transition:opacity .8s ease .9s,transform .8s ease .9s}
+.tm-pc:not(.in) figcaption{opacity:0;transform:translateY(12px)}
+.tm-ev .dr strong{display:inline-block}
+.tm-ev.in .dr strong{animation:tmPop .9s ease-out .3s both}
+.tm-ev .dr span{transition:opacity .8s ease .5s,transform .8s ease .5s}
+.tm-ev:not(.in) .dr span{opacity:0}
+.tm-ev:not(.in) .dr span:first-child{transform:translateX(-18px)}.tm-ev:not(.in) .dr span:last-child{transform:translateX(18px)}
+.tm-orn i{transform:scaleX(0);transition:transform 1.2s cubic-bezier(.2,.7,.2,1) .2s}
+.tm-orn i:first-child{transform-origin:right}.tm-orn i:last-child{transform-origin:left}
+.tm-orn.in i{transform:none}
+.tm-tl li>i{opacity:0}
+.tm-tl li.in>i{animation:tmPop .8s ease-out .2s both}
+.tm-dc div i{opacity:0}
+.tm-dc div.in i{animation:tmPop .7s ease-out both}
+.tm-dc div.in i:nth-child(2){animation-delay:.15s}.tm-dc div.in i:nth-child(3){animation-delay:.3s}
+.tm-ph{overflow:hidden}
+.tm-ph img{transition:transform .9s cubic-bezier(.2,.7,.2,1)}
+.tm-ph:hover img{transform:scale(1.05)}
+.tm-ph:not(.in) img{transform:scale(1.12)}
+.tm-ph.in img{transition-duration:1.6s}
+.tm-ft .cd-cell{opacity:0}
+.tm-ft .cd.in .cd-cell{animation:tmFlip .8s cubic-bezier(.2,.7,.2,1) both}
+.tm-ft .cd.in .cd-cell:nth-child(2){animation-delay:.12s}.tm-ft .cd.in .cd-cell:nth-child(3){animation-delay:.24s}.tm-ft .cd.in .cd-cell:nth-child(4){animation-delay:.36s}
+.tm-gb .sg{overflow:hidden}
+.tm-gb .sg::after{content:"";position:absolute;inset:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,240,210,.45),transparent);animation:tmSheen 3.6s ease-in-out infinite;pointer-events:none}
+.tm-glints{position:absolute;inset:0;z-index:3;pointer-events:none}
+.tm-glints i{position:absolute;width:var(--s);height:var(--s);background:radial-gradient(circle,#fff8e4 0,#e6cf9a 40%,transparent 70%);clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);animation:tmGlint 3.2s ease-in-out var(--t) infinite}
+.tm-dust{position:absolute;inset:0;z-index:3;overflow:hidden;pointer-events:none}
+.tm-dust i{position:absolute;bottom:0;width:3px;height:3px;border-radius:50%;background:#f1dca6;box-shadow:0 0 6px #e6cf9a;animation:tmDust var(--d) linear var(--t) infinite}
+/* Sổ tay: các tờ xoè ra, chữ hiện từng dòng, lật trang có tờ giấy lật qua gáy lò xo, vuốt để lật */
+@keyframes tmFan1{from{rotate:0deg;translate:0 0}to{rotate:-3.2deg;translate:-14px -6px}}
+@keyframes tmFan2{from{rotate:0deg;translate:0 0}to{rotate:3deg;translate:16px 8px}}
+@keyframes tmLine{from{opacity:0;transform:translateY(12px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+@keyframes tmLeafN{0%{opacity:1;transform:perspective(1100px) rotateY(0)}100%{opacity:0;transform:perspective(1100px) rotateY(-110deg)}}
+@keyframes tmLeafP{0%{opacity:.4;transform:perspective(1100px) rotateY(-110deg)}85%{opacity:1;transform:perspective(1100px) rotateY(0)}100%{opacity:0;transform:perspective(1100px) rotateY(0)}}
+@keyframes tmNudge{0%,100%{transform:none}50%{transform:translateX(4px)}}
+.tm-bk.in>i.b1{animation:tmFan1 1.1s cubic-bezier(.2,.7,.2,1) .6s both}
+.tm-bk.in>i.b2{animation:tmFan2 1.1s cubic-bezier(.2,.7,.2,1) .7s both}
+.tm-bk.in .tm-pg{animation:none}
+.tm-bk.in .tm-pg>*{animation:tmLine .8s cubic-bezier(.2,.7,.2,1) both}
+.tm-bk.in .tm-pg>small{animation-delay:.35s}.tm-bk.in .tm-pg>h3{animation-delay:.5s}.tm-bk.in .tm-pg>p{animation-delay:.7s;animation-duration:1.1s}
+.tm-bk.in .tm-pg h3{position:relative}
+.tm-bk.in .tm-pg h3::after{content:"";display:block;width:56px;height:1px;margin:6px auto 0;background:var(--gd);transform:scaleX(0);animation:tmGrow .9s ease .9s forwards}
+@keyframes tmGrow{to{transform:none}}
+.tm-sh{touch-action:pan-y}
+.tm-sh .lf{position:absolute;inset:-1px;z-index:5;background:#fff ${PAPER};border:1px solid #a99d93;transform-origin:14px 50%;opacity:0;pointer-events:none;box-shadow:inset -30px 0 40px -30px rgba(60,40,30,.35),6px 4px 14px rgba(0,0,0,.18)}
+.tm-sh .lf::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:14px;background:${HOLES} 0 0/14px 31px repeat-y}
+.tm-sh[data-dir=next] .lf.go{animation:tmLeafN .75s cubic-bezier(.4,.1,.3,1) both}
+.tm-sh[data-dir=prev] .lf.go{animation:tmLeafP .75s cubic-bezier(.4,.1,.3,1) both}
+.tm-bk.in~.tm-nav [data-next]:not(:disabled) svg{animation:tmNudge 1.2s ease-in-out 2s 4}
+@media (prefers-reduced-motion:reduce){.tm-sh .lf{display:none}.tm-bk .tm-pg>*,.tm-bk .tm-pg h3::after{animation:none!important;opacity:1;transform:none;filter:none}}
+@media (prefers-reduced-motion:reduce){.tm-glints,.tm-dust{display:none}.tm-h2::after,.tm-orn i{transform:none}.tm-cal .is-day i,.tm-tl li>i,.tm-dc div i,.tm-ft .cd-cell{opacity:1}.tm-cal:not(.in) tbody td,.tm-pc:not(.in) figcaption,.tm-ev:not(.in) .dr span{opacity:1;transform:none}.tm-ph:not(.in) img{transform:none}.tm-gb .sg::after{display:none}}
 `;
+
+/** Kim tuyến vàng bốn cánh, vị trí cố định để máy chủ và máy khách dựng giống nhau. */
+const glints = (pts: [number, number, number][]) =>
+  `<span class="tm-glints" aria-hidden="true">${pts.map(([x, y, z], i) => `<i style="left:${x}%;top:${y}%;--s:${z}px;--t:${(i * 0.53) % 3.2}s"></i>`).join('')}</span>`;
+const dust = (n: number) =>
+  `<span class="tm-dust" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i style="left:${(i * 29 + 7) % 96}%;--d:${(5 + (i % 4) * 1.3).toFixed(1)}s;--t:${(-(i * 0.9) % 6).toFixed(1)}s"></i>`).join('')}</span>`;
 
 const svg = (vb: string, inner: string) => `<svg viewBox="${vb}" aria-hidden="true" focusable="false">${inner}</svg>`;
 const ico = (d: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -276,7 +422,7 @@ const SAMPLE_STORY: [string, string, string][] = [
 const JS = `<script>(function(){
 var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.querySelectorAll('[data-side]').forEach(function(b){b.addEventListener('click',function(){var k=b.getAttribute('data-side');document.querySelectorAll('[data-side]').forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false')});document.querySelectorAll('[data-for]').forEach(function(p){p.hidden=p.getAttribute('data-for')!==k&&p.getAttribute('data-for')!=='all'})})});
-document.querySelectorAll('.tm-st').forEach(function(st){var pgs=st.querySelectorAll('.tm-pg'),i=0,pv=st.querySelector('[data-prev]'),nx=st.querySelector('[data-next]'),cur=st.querySelector('[data-cur]');if(!pv)return;function go(n){i=Math.max(0,Math.min(pgs.length-1,n));pgs.forEach(function(p,k){p.hidden=k!==i});cur.textContent=(i<9?'0':'')+(i+1);pv.disabled=i===0;nx.disabled=i===pgs.length-1}pv.addEventListener('click',function(){go(i-1)});nx.addEventListener('click',function(){go(i+1)});go(0)});
+document.querySelectorAll('.tm-st').forEach(function(st){var pgs=st.querySelectorAll('.tm-pg'),i=0,pv=st.querySelector('[data-prev]'),nx=st.querySelector('[data-next]'),cur=st.querySelector('[data-cur]');if(!pv)return;var sh=st.querySelector('.tm-sh'),lf=sh.querySelector('.lf');function go(n,anim){n=Math.max(0,Math.min(pgs.length-1,n));if(anim&&n!==i&&!reduce){sh.setAttribute('data-dir',n>i?'next':'prev');lf.classList.remove('go');void lf.offsetWidth;lf.classList.add('go')}i=n;pgs.forEach(function(p,k){p.hidden=k!==i});cur.textContent=(i<9?'0':'')+(i+1);pv.disabled=i===0;nx.disabled=i===pgs.length-1}pv.addEventListener('click',function(){go(i-1,1)});nx.addEventListener('click',function(){go(i+1,1)});var x0=null;sh.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});sh.addEventListener('touchend',function(e){if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>40)go(i+(dx<0?1:-1),1)});go(0)});
 document.querySelectorAll('.tm-stp').forEach(function(s){var o=s.querySelector('output'),h=s.querySelector('input'),d=s.querySelector('[data-dec]');function set(n){n=Math.max(1,Math.min(10,n));o.textContent=n;h.value=n;d.disabled=n<=1}d.addEventListener('click',function(){set(+h.value-1)});s.querySelector('[data-inc]').addEventListener('click',function(){set(+h.value+1)});var f=s.closest('form');if(f)f.addEventListener('reset',function(){setTimeout(function(){set(1)})});set(1)});
 var lb=document.querySelector('.tm-lb');if(lb){var li=lb.querySelector('img');var close=function(){lb.classList.remove('on');lb.setAttribute('aria-hidden','true')};document.querySelectorAll('[data-zoom]').forEach(function(b){b.addEventListener('click',function(){var im=b.querySelector('img');if(!im)return;li.src=im.currentSrc||im.src;li.alt=im.alt;lb.classList.add('on');lb.setAttribute('aria-hidden','false');lb.querySelector('button').focus()})});lb.addEventListener('click',function(e){if(e.target!==li)close()});document.addEventListener('keydown',function(e){if(e.key==='Escape')close()})}
 var s=document.querySelector('[data-sign]');if(s)s.addEventListener('click',function(){var f=document.querySelector('.rsvp textarea');if(f){f.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'});setTimeout(function(){f.focus()},500)}});
@@ -313,7 +459,7 @@ export function renderThanhManhHtml(config: WeddingConfig, guestName = 'Quý Kh�
   const hasFam = !!(g.father || g.mother || b.father || b.mother);
 
   const ev = (title: string, t: string, side: string, place: string, addr: string, map: boolean) =>
-    `<div class="tm-ev" data-for="${side}"${side === 'trai' ? ' hidden' : ''}><h2>${title}</h2>${
+    `<div class="tm-ev" data-anim="tmRise" data-for="${side}"${side === 'trai' ? ' hidden' : ''}><h2>${title}</h2>${
       v.hasDate
         ? `<p class="at">Vào lúc ${t ? `${t} ` : ''}${v.weekday}</p><div class="dr"><span>Tháng ${Number(v.month)}</span><strong>${v.dayNum}</strong><span>Năm ${v.yearStr}</span></div>${lun ? `<p class="lu">${lun}</p>` : ''}`
         : ''
@@ -324,7 +470,7 @@ export function renderThanhManhHtml(config: WeddingConfig, guestName = 'Quý Kh�
   // Sổ tay: thiệp xem thử có chuyện tình mẫu; thiệp thật chỉ hiện lời nhắn của cặp đôi (nếu có).
   const pages: [string, string, string][] = v.real ? (v.quote ? [['', 'Chuyện của chúng mình', v.quote]] : []) : SAMPLE_STORY;
   const story = pages.length
-    ? `<section class="tm-st" aria-label="Chuyện tình của chúng mình"><div class="tm-bk" data-anim="fadeInUp"><i class="b1"></i><i class="b2"></i><div class="tm-sh">${pages
+    ? `<section class="tm-st" aria-label="Chuyện tình của chúng mình"><div class="tm-bk" data-anim="tmDrop"><i class="b1"></i><i class="b2"></i><div class="tm-sh"><i class="lf" aria-hidden="true"></i>${pages
         .map(([y, t, p], i) => `<article class="tm-pg"${i ? ' hidden' : ''}>${y ? `<small>${y}</small>` : ''}<h3>${t}</h3><p>${p}</p></article>`)
         .join('')}</div></div>${
         pages.length > 1
@@ -355,7 +501,7 @@ export function renderThanhManhHtml(config: WeddingConfig, guestName = 'Quý Kh�
 
   const gifts = v.gifts
     .map(
-      (x) => `<article class="tm-gc" data-anim="fadeInUp"><h3>${x.label}</h3>${x.owner ? `<p class="nm">${x.owner}</p>` : ''}${
+      (x, i) => `<article class="tm-gc" data-anim="${i % 2 ? 'tmSwingR' : 'tmSwingL'}"><h3>${x.label}</h3>${x.owner ? `<p class="nm">${x.owner}</p>` : ''}${
         x.qr
           ? `<button type="button" class="qr" data-zoom aria-label="Phóng to mã QR">${img(x.qr, `Mã QR chuyển khoản ${x.bank}`)}</button><p class="hn">Chạm để phóng to</p><a class="dl" href="${x.qr}" download target="_blank" rel="noopener">${DOWNLOAD}Tải mã QR</a>`
           : `<div class="qr no">${x.bank}<b>${x.number}</b></div><p class="hn">Số tài khoản</p><button type="button" class="dl" data-copy="${x.number}">Sao chép</button>`
@@ -369,70 +515,67 @@ export function renderThanhManhHtml(config: WeddingConfig, guestName = 'Quý Kh�
   <section class="tm-hero">
     ${img(hero, alt, '', true)}
     <div class="tm-w">
-      <h1 data-anim="fadeIn">Save The Date</h1>
-      <p class="g" data-anim="fadeInLeft">${g.name}</p>
+      <h1 data-anim="tmWrite">Save The Date</h1>
+      <p class="g" data-anim="tmWrite">${g.name}</p>
       <span class="a" aria-hidden="true" data-anim="zoomIn">&amp;</span>
-      <p class="b" data-anim="fadeInRight">${b.name}</p>
+      <p class="b" data-anim="tmWrite">${b.name}</p>
     </div>
+    ${glints([[12, 22, 14], [84, 14, 18], [70, 46, 10], [22, 62, 12], [90, 70, 16], [50, 8, 9]])}${dust(10)}
   </section>
   ${
     v.hasDate
-      ? `<section class="tm-cal"><div class="tm-w"><div class="hd"><p>Our wedding day</p><h2>Tháng ${Number(v.month)}</h2></div>${calTable(v)}<time datetime="${v.iso}">${v.weekday}<span>·</span>${v.day}.${v.month}.${v.yearStr}</time></div></section>`
+      ? `<section class="tm-cal" data-anim="fadeIn"><div class="tm-w"><div class="hd"><p>Our wedding day</p><h2>Tháng ${Number(v.month)}</h2></div>${calTable(v)}<time datetime="${v.iso}">${v.weekday}<span>·</span>${v.day}.${v.month}.${v.yearStr}</time></div></section>`
       : ''
   }
   ${
     groomP || brideP
-      ? `<section class="tm-pp"><div class="tm-w">${groomP ? `<figure class="tm-pc" data-anim="fadeInLeft">${img(groomP, `Chú rể ${g.name}`)}<figcaption><span>Chú rể</span><strong>${g.name}</strong></figcaption></figure>` : ''}${
-          brideP ? `<figure class="tm-pc b" data-anim="fadeInRight">${img(brideP, `Cô dâu ${b.name}`)}<figcaption><span>Cô dâu</span><strong>${b.name}</strong></figcaption></figure>` : ''
+      ? `<section class="tm-pp"><div class="tm-w">${groomP ? `<figure class="tm-pc" data-anim="tmCurtain">${img(groomP, `Chú rể ${g.name}`)}<figcaption><span>Chú rể</span><strong>${g.name}</strong></figcaption></figure>` : ''}${
+          brideP ? `<figure class="tm-pc b" data-anim="tmCurtain">${img(brideP, `Cô dâu ${b.name}`)}<figcaption><span>Cô dâu</span><strong>${b.name}</strong></figcaption></figure>` : ''
         }</div></section>`
       : ''
   }
   <div class="tm-w">${story}</div>
-  ${hasFam ? `<section class="tm-fam" data-anim="fadeInUp"><div><h2>Nhà Trai</h2>${par(g)}</div><div><h2>Nhà Gái</h2>${par(b)}</div></section>` : ''}
+  ${hasFam ? `<section class="tm-fam" data-anim="tmRise"><div><h2>Nhà Trai</h2>${par(g)}</div><div><h2>Nhà Gái</h2>${par(b)}</div></section>` : ''}
   <section class="tm-iv">
-    <p class="n" data-anim="fadeInLeft">${g.name}</p><span class="a" aria-hidden="true" data-anim="zoomIn">&amp;</span><p class="n" data-anim="fadeInRight">${b.name}</p>
-    <p class="k">Thân mời</p>
+    <p class="n" data-anim="tmWrite">${g.name}</p><span class="a" aria-hidden="true" data-anim="zoomIn">&amp;</span><p class="n" data-anim="tmWrite">${b.name}</p>
+    <p class="k" data-anim="fadeIn">Thân mời</p>
     <p><span class="gu">${guest}</span></p>
     ${ceremony ? `<div class="tm-sw" role="tablist" aria-label="Xem lễ của nhà gái hoặc nhà trai"><button type="button" role="tab" data-side="gai" aria-selected="true">Nhà gái</button><button type="button" role="tab" data-side="trai" aria-selected="false">Nhà trai</button></div>` : ''}
     <p class="t">Tới dự buổi tiệc thân mật chung vui cùng gia đình chúng tôi</p>
-    <span class="tm-orn" aria-hidden="true"><i></i><b></b><i></i></span>
+    <span class="tm-orn" aria-hidden="true" data-anim="fadeIn"><i></i><b></b><i></i></span>
   </section>
   ${ceremony ? `${ev('Lễ Vu Quy', ceremony.time, 'gai', 'Tư gia nhà gái', '', false)}${ev('Lễ Thành Hôn', ceremony.time, 'trai', 'Tư gia nhà trai', '', false)}` : ''}
   ${v.hasDate || v.venue || v.address ? ev('Tiệc Cưới', v.time, 'all', v.venue, v.address, true) : ''}
-  ${wide ? `<div class="tm-wide" data-anim="fadeIn">${img(wide, alt)}</div>` : ''}
+  ${wide ? `<div class="tm-wide" data-anim="tmCurtain">${img(wide, alt)}</div>` : ''}
   ${
     v.schedule.length
-      ? `<section class="tm-sc"><h2 class="tm-h2" data-anim="zoomIn">Timeline</h2><ol class="tm-tl">${v.schedule
-          .map((s, i) => `<li data-anim="fadeInUp"><i>${TL_ART[i % TL_ART.length]}</i>${s.time ? `<time>${s.time}</time>` : ''}<span>${s.title}</span></li>`)
-          .join('')}</ol><div class="tm-dc"><em>Dress code</em><div aria-label="Gợi ý màu trang phục: trắng, be, đỏ rượu"><i style="background:#fff"></i><i style="background:#d9c7b8"></i><i style="background:#8f1d2c"></i></div></div></section>`
+      ? `<section class="tm-sc"><h2 class="tm-h2" data-anim="tmWrite">Timeline</h2><ol class="tm-tl">${v.schedule
+          .map((s, i) => `<li data-anim="fadeInLeft" style="animation-delay:${(i % 6) * 0.1}s"><i>${TL_ART[i % TL_ART.length]}</i>${s.time ? `<time>${s.time}</time>` : ''}<span>${s.title}</span></li>`)
+          .join('')}</ol><div class="tm-dc"><em>Dress code</em><div data-anim="fadeIn" aria-label="Gợi ý màu trang phục: trắng, be, đỏ rượu"><i style="background:#fff"></i><i style="background:#d9c7b8"></i><i style="background:#8f1d2c"></i></div></div></section>`
       : ''
   }
   ${
     alb.length
-      ? `<section class="tm-mo"><div class="tm-w"><h2 class="tm-h2" style="padding-top:0" data-anim="zoomIn">Our moments</h2>${ph(albBig, 'big', 'fadeInUp')}${
-          albMid.length ? `<p class="ln">Ngày mình có nhau</p><div class="tm-grid">${albMid.map((x, i) => ph(x, '', i % 2 ? 'fadeInRight' : 'fadeInLeft')).join('')}</div>` : ''
-        }${albEnd ? ph(albEnd, 'end', 'fadeInUp') : ''}<p class="cap">Chạm vào ảnh để xem trọn khoảnh khắc</p></div></section>`
+      ? `<section class="tm-mo"><div class="tm-w"><h2 class="tm-h2" style="padding-top:0" data-anim="tmWrite">Our moments</h2>${ph(albBig, 'big', 'tmRise')}${
+          albMid.length ? `<p class="ln">Ngày mình có nhau</p><div class="tm-grid">${albMid.map((x, i) => ph(x, '', 'tmRise')).join('')}</div>` : ''
+        }${albEnd ? ph(albEnd, 'end', 'tmRise') : ''}<p class="cap">Chạm vào ảnh để xem trọn khoảnh khắc</p></div></section>`
       : ''
   }
-  <section class="tm-gb"><div class="tm-w"><h2 class="tm-h2" data-anim="zoomIn">Guestbook</h2><p class="tm-sub">Đôi lời yêu thương, lưu lại cùng chúng mình.</p>
-    <div class="bx" data-anim="fadeInUp">
+  <section class="tm-gb"><div class="tm-w"><h2 class="tm-h2" data-anim="tmWrite">Guestbook</h2><p class="tm-sub">Đôi lời yêu thương, lưu lại cùng chúng mình.</p>
+    <div class="bx" data-anim="tmRise">
       ${gbP ? `<div class="im">${img(gbP, alt)}<p>Hãy là người đầu tiên ký tên!</p></div>` : ''}
       <div class="act"><span class="png" aria-hidden="true"></span><button type="button" class="sg" data-sign>${PEN}Ký tên</button><p class="stp"><span><b>1</b>Ký tên</span><span>·</span><span><b>2</b>Viết lời chúc</span><span>·</span><span><b>3</b>Gửi</span></p></div>
-      ${
-        v.real
-          ? `<div class="ws">${HEART_O}<p>Chưa có lời chúc nào. Hãy là người đầu tiên!</p></div>`
-          : `<div class="ws has">${SAMPLE_WISHES.map(([n, d, m]) => `<article class="wi"><time>${d}</time><strong>${n}</strong><p>${m}</p></article>`).join('')}</div>`
-      }
+      <div class="ws">${HEART_O}<p>Chưa có lời chúc nào. Hãy là người đầu tiên!</p></div>
     </div>
   </div></section>
-  <section class="tm-rs"><div class="tm-w"><h2 class="tm-h2" style="padding-top:0" data-anim="zoomIn">Xác nhận tham dự</h2><p class="tm-sub">Cho chúng mình biết bạn sẽ đến nhé!</p>${rsvp}</div></section>
+  <section class="tm-rs"><div class="tm-w"><h2 class="tm-h2" style="padding-top:0" data-anim="tmWrite">Xác nhận tham dự</h2><p class="tm-sub">Cho chúng mình biết bạn sẽ đến nhé!</p>${rsvp}</div></section>
   ${
     v.gifts.length
-      ? `<section class="tm-gf"><div class="tm-w"><h2 class="tm-h2" data-anim="zoomIn">Mừng hạnh phúc</h2><p class="tm-sub">Sự hiện diện của bạn là món quà quý giá nhất đối với chúng tôi</p><div class="tm-gl">${gifts}</div></div></section>`
+      ? `<section class="tm-gf"><div class="tm-w"><h2 class="tm-h2" data-anim="tmWrite">Hộp mừng cưới</h2><p class="tm-sub">Sự hiện diện của bạn là món quà quý giá nhất đối với chúng tôi</p><div class="tm-gl">${gifts}</div></div></section>`
       : ''
   }
-  <footer class="tm-ft">${endP ? img(endP, alt) : ''}<div class="tm-w">
-    ${v.iso ? `<h2 data-anim="fadeInRight">Countdown</h2><div class="cd" data-countdown="${v.iso}" role="timer" aria-label="Thời gian đến ngày cưới">${cdCell('d', 'Ngày')}${cdCell('h', 'Giờ')}${cdCell('m', 'Phút')}${cdCell('s', 'Giây')}</div>` : '<h2 data-anim="fadeInRight">Thank you</h2>'}
+  <footer class="tm-ft">${endP ? img(endP, alt) : ''}${dust(8)}<div class="tm-w">
+    ${v.iso ? `<h2 data-anim="tmWrite">Countdown</h2><div class="cd" data-anim="fadeIn" data-countdown="${v.iso}" role="timer" aria-label="Thời gian đến ngày cưới">${cdCell('d', 'Ngày')}${cdCell('h', 'Giờ')}${cdCell('m', 'Phút')}${cdCell('s', 'Giây')}</div>` : '<h2 data-anim="tmWrite">Thank you</h2>'}
     <p data-anim="fadeInUp">Cảm ơn bạn đã dành tình cảm cho chúng mình! Sự hiện diện của bạn chính là món quà ý nghĩa nhất, và chúng mình vô cùng trân quý khi được cùng bạn chia sẻ niềm hạnh phúc trong ngày trọng đại này.</p>
   </div></footer>
 </div>

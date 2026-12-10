@@ -272,12 +272,12 @@ export default function FeaturedArc({ items, onPick, onView, travel }: { items: 
 
   const cur = items[idx];
   return (
-    <section id="noi-bat" ref={sec} className={s.hero} aria-roledescription="carousel" aria-label="Mẫu thiệp nổi bật">
+    <section id="featured" ref={sec} className={s.hero} aria-roledescription="carousel" aria-label="Mẫu thiệp nổi bật">
       <div ref={revealEl} className={s.reveal} aria-hidden="true" />
       <div className={s.rings} aria-hidden="true" />
       <div className={s.heroHead}>
-        <h1 id="tieu-de">Thiệp cưới online, chúng tôi làm giúp hai bạn.</h1>
-        <p className={s.sub}>Chọn mẫu, gõ tên hai bạn để xem thử. Ưng mẫu nào thì nhắn cho chúng tôi, hoặc <a href="#lien-he">đặt thiết kế thiệp riêng</a> theo ý hai bạn.</p>
+        <h1 id="hero-title">Thiệp cưới online, chúng tôi làm giúp hai bạn.</h1>
+        <p className={s.sub}>Chọn mẫu, gõ tên hai bạn để xem thử. Ưng mẫu nào thì nhắn cho chúng tôi, hoặc <a href="#contact">đặt thiết kế thiệp riêng</a> theo ý hai bạn.</p>
       </div>
 
       <div ref={stage} className={s.arc} aria-hidden="true">

@@ -388,7 +388,7 @@ ${heartFallHtml(T.fall, 10)}
     <div class="gb" data-anim="fadeInUp">${gbP ? img(gbP, alt) : ''}</div>
     <div style="padding:15px 29px 0" data-anim="fadeInUp"><button type="button" class="bt" data-sign>${ico('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>')}Ký tên &amp; gửi lời chúc</button></div>
   </section>
-  ${v.gifts.length ? `<section class="sec" style="padding-top:40px"><h2 class="sh shc" data-anim="fadeInUp">Gửi Quà Mừng Cưới</h2><div class="gq">${gifts}</div></section>` : ''}
+  ${v.gifts.length ? `<section class="sec" style="padding-top:40px"><h2 class="sh shc" data-anim="fadeInUp">Hộp Mừng Cưới</h2><p class="gift-note" data-anim="fadeInUp">Sự hiện diện của bạn là món quà quý giá nhất đối với chúng tôi</p><div class="gq">${gifts}</div></section>` : ''}
   <footer class="ft">${endP ? img(endP, alt) : ''}<div class="bd"><h2 data-anim="fadeIn">Lời cảm ơn!</h2><p data-anim="fadeInUp">Cảm ơn bạn đã dành tình cảm cho chúng mình! Sự hiện diện của bạn là món quà quý giá nhất, khiến ngày trọng đại của chúng mình thêm trọn vẹn.</p></div></footer>
 </div>
 ${JS}`;

@@ -1,5 +1,5 @@
 import type { WeddingConfig } from '../types';
-import { buildView, countdownHtml, documentHtml, HEART_PATH, img, mapHtml, photoQueue, rsvpHtml } from './shared';
+import { buildView, giftBoxHtml, countdownHtml, documentHtml, HEART_PATH, img, mapHtml, photoQueue, rsvpHtml } from './shared';
 
 /**
  * Mẫu Hỷ Vàng Đỏ, dựng lại 1:1 theo mẫu CineLove "thiep-cuoi-17" (đo ở khổ 375px, cao 7324px):
@@ -152,6 +152,7 @@ export function renderHyVangDoHtml(config: WeddingConfig, guestName = 'Quý Khá
   <p class="info c" data-anim="fadeInUp">${[v.venue, v.address].filter(Boolean).join(', ')}${v.hasDate ? `<br/>${v.weekday} ngày ${v.day} tháng ${v.month} năm ${v.yearStr}<br/>${v.lunar ? v.lunar.replace(/^\(|\)$/g, '') + ' ' : ''}${v.time}` : ''}</p>
   ${endP ? `<section class="red" style="height:300px;margin-top:40px" data-anim="fadeIn">${img(endP, alt)}${gold(16, 300)}</section>` : ''}
   <div class="rsvp-box" data-anim="fadeInUp">${rsvpHtml(v)}</div>
+  ${giftBoxHtml(v)}
   <p class="c" style="font-size:15px;line-height:22px;margin-top:20px">Love triumphs over everything<br/>Love has no age,<br/>no limit and no death.</p>
   <p class="end c" data-anim="fadeInUp">Hôn lễ là nghi thức long trọng nhất cho một lời hứa trọn đời. Chúng mình đã quyết định nắm tay nhau đi hết cuộc đời, yêu nhau bằng cả tấm lòng, dưới danh nghĩa là một gia đình. Và hôm nay, chúng mình mong được chia sẻ hạnh phúc ấy, để niềm vui lan tỏa cùng bốn mùa trong tim các bạn.</p>
   <p class="thx c" data-anim="fadeInUp">Thank you</p>

@@ -1,5 +1,5 @@
 import type { WeddingConfig } from '../types';
-import { buildView, countdownHtml, documentHtml, HEART_PATH, img, mapHtml, photoQueue, rsvpHtml } from './shared';
+import { buildView, giftBoxHtml, countdownHtml, documentHtml, HEART_PATH, img, mapHtml, photoQueue, rsvpHtml } from './shared';
 
 /**
  * Mẫu Sân Vườn Trắng, dựng lại 1:1 theo mẫu CineLove "thiep-cuoi-28" (đo ở khổ 375px, cao 5647px):
@@ -140,6 +140,7 @@ export function renderSanVuonTrangHtml(config: WeddingConfig, guestName = 'Quý 
   ${two.length ? `<div class="two">${two.map((x, i) => `<span data-anim="${i ? 'fadeInRight' : 'fadeInLeft'}">${img(x, alt)}</span>`).join('')}</div>` : ''}
   ${poem(['Bao ngày qua, lòng đầy biết ơn', 'Gia đình thương, bạn bè luôn đồng hành.', 'Ngày trọng đại, mong có bạn bên cạnh', 'Cùng chúng mình khởi hành hành trình mới.'])}
   <div class="rsvp-box" data-anim="fadeInUp">${rsvpHtml(v)}</div>
+  ${giftBoxHtml(v)}
   <p class="hw c" data-anim="fadeIn">HAPPY WEDDING</p>
   ${v.hasDate ? `<p class="hd c">${v.day}.${v.month}.${v.yearStr}</p>` : '<div style="height:50px"></div>'}
 </div>`;

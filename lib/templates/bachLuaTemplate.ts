@@ -167,7 +167,7 @@ export function renderBachLuaHtml(config: WeddingConfig, guestName = 'Quý Khác
     </section>
 
     ${v.gifts.length ? `<section class="sec" style="padding-top:0">
-      <p class="giftbar" data-anim="fadeInUp">Hộp quà mừng</p>
+      <p class="giftbar" data-anim="fadeInUp">Hộp mừng cưới</p>
       <div class="gift-ic loop-wobble" aria-hidden="true">${iconFor(5)}</div>
       ${giftsHtml(v)}
     </section>` : ''}

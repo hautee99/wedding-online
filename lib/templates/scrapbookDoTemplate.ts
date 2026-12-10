@@ -1,5 +1,5 @@
 import type { WeddingConfig } from '../types';
-import { buildView, countdownHtml, documentHtml, HEART_PATH, img, mapHtml, photoQueue, rsvpHtml } from './shared';
+import { buildView, giftBoxHtml, countdownHtml, documentHtml, HEART_PATH, img, mapHtml, photoQueue, rsvpHtml } from './shared';
 
 /**
  * Mẫu Scrapbook Đỏ, dựng lại 1:1 theo mẫu CineLove "thiep-cuoi-8" (đo ở khổ 375px, cao 7687px):
@@ -156,6 +156,7 @@ export function renderScrapbookDoHtml(config: WeddingConfig, guestName = 'Quý K
   ${p5 ? `<section style="position:relative;height:300px;margin-top:30px">${PUSHPIN.replace('position:absolute;', 'position:absolute;top:-6px;left:60px;')}<span class="pin" style="top:10px;left:20px;width:250px;height:180px;rotate:-4deg" data-anim="fadeInLeft">${img(p5, alt)}</span>${p6[0] ? `<span class="pin" style="top:120px;left:150px;width:200px;height:150px;rotate:5deg" data-anim="fadeInRight">${img(p6[0], alt)}</span>` : ''}</section>` : ''}
   <p class="verse c" data-anim="fadeInUp">Tình yêu như hoa bay trong gió.<br/>Chập chờn lay động.<br/>Gặp được em, thế gian bỗng rực rỡ biết bao.</p>
   <div class="rsvp-box" data-anim="fadeInUp">${rsvpHtml(v)}</div>
+  ${giftBoxHtml(v)}
   <p class="c" style="font-family:var(--ds);font-size:20px;color:var(--rd);margin-top:30px">Rất hân hạnh được đón tiếp !</p>
   <span class="hy" aria-hidden="true">${HY_COUPLE}</span>
 </div>`;

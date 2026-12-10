@@ -221,7 +221,7 @@ export function renderHoaHongDoHtml(config: WeddingConfig, guestName = 'Quý Kh�
       </div>
     </section>` : ''}
 
-    ${v.gifts.length ? `<section class="sec gifts"><h2 data-reveal>Hộp Yêu Thương</h2>${giftsHtml(v)}</section>` : ''}
+    ${v.gifts.length ? `<section class="sec gifts"><h2 data-reveal>Hộp Mừng Cưới</h2>${giftsHtml(v)}</section>` : ''}
 
     <footer class="end">
       ${ROSE}

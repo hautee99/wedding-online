@@ -1,7 +1,7 @@
 import type { WeddingConfig } from '../types';
 import { buildView, countdownHtml, documentHtml, HEART_PATH, img, photoQueue, rsvpHtml } from './shared';
 import type { InviteView } from './shared';
-import { initials, SAMPLE_WISHES } from './motdoiKit';
+import { initials } from './motdoiKit';
 
 /**
  * Mẫu Thiên Nhiên 01, dựng lại 1:1 theo mẫu "Thiên nhiên 01" (nature-01) của motdoi.com.vn (đo ở khổ 375px, cao
@@ -547,7 +547,7 @@ export function renderThienNhien01Html(config: WeddingConfig, guestName = 'Quý 
     <div class="bx" data-anim="fadeInUp">
       <div class="ph">${gbP ? img(gbP, alt) : ''}<p>Hãy là người đầu tiên ký tên!</p></div>
       <div class="ac"><button type="button" class="bt" data-sign>${PEN}Ký tên gửi lời chúc</button><p class="st"><span><b>1</b>Ký tên</span>·<span><b>2</b>Chọn vị trí</span>·<span><b>3</b>Viết lời chúc &amp; gửi</span></p></div>
-      ${v.real ? `<p class="em">${ico('<path d="M12 20.5 3.6 12.3A4.9 4.9 0 0 1 12 6.1a4.9 4.9 0 0 1 8.4 6.2z"/>')}Chưa có lời chúc nào. Hãy là người đầu tiên!</p>` : `<div class="wl">${SAMPLE_WISHES.map(([n, d, m]) => `<article class="wi"><header><strong>${n}</strong><time>${d}</time></header><p>${m}</p></article>`).join('')}</div>`}
+      <p class="em">${ico('<path d="M12 20.5 3.6 12.3A4.9 4.9 0 0 1 12 6.1a4.9 4.9 0 0 1 8.4 6.2z"/>')}Chưa có lời chúc nào. Hãy là người đầu tiên!</p>
     </div>
   </section>
   <section class="n1-rs" id="n1-rsvp">
@@ -557,7 +557,7 @@ export function renderThienNhien01Html(config: WeddingConfig, guestName = 'Quý 
   ${v.gifts.length ? `<section class="n1-gf">
     <h2 class="n1-h" data-anim="fadeInUp">Hộp Mừng Cưới</h2>
     <div class="bxw"><i class="gl" aria-hidden="true"></i><button type="button" class="box" data-gift-toggle aria-controls="n1-gl" aria-expanded="false" aria-label="Mở hộp mừng cưới">${GIFT_BOX}</button><span class="gs" aria-hidden="true">${GLASSES}</span><p class="lb">Mừng cưới</p></div>
-    <p class="tx" data-anim="fadeIn">Sự hiện diện của quý khách là món quà quý giá nhất đối với chúng tôi</p>
+    <p class="tx" data-anim="fadeIn">Sự hiện diện của bạn là món quà quý giá nhất đối với chúng tôi</p>
     <div class="gift-list" id="n1-gl">${gifts}</div>
   </section>` : ''}
   <footer class="n1-ft">${endP ? img(endP, alt) : ''}<div><h2 data-anim="zoomIn">Thank you</h2><p data-anim="fadeInUp">Cảm ơn bạn đã dành tình cảm cho chúng mình! Sự hiện diện của bạn là món quà quý giá nhất, khiến ngày trọng đại của chúng mình thêm trọn vẹn và đáng nhớ.</p></div></footer>

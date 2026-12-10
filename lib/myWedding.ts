@@ -1,4 +1,4 @@
-import type { WeddingConfig } from './types';
+import type { PartyInfo, WeddingConfig } from './types';
 import { DEFAULT_TEMPLATE_ID, templateIdOf } from './templates/ids';
 import { AUDIO_PLAYLIST, MUSIC_NONE } from './music';
 import { clipUrl, parseClip } from './musicClip';
@@ -14,6 +14,8 @@ export interface MyWedding {
   venue: string;
   address: string;
   mapUrl: string;
+  /** Tiệc nhà gái riêng; để trống nếu hai nhà chung một tiệc. Các trường phía trên là tiệc nhà trai. */
+  brideParty: PartyInfo;
   quote: string;
   schedule: { time: string; title: string }[];
   hero: string;
@@ -53,11 +55,15 @@ function isDate(v: string) {
   return /^20\d{2}-\d{2}-\d{2}$/.test(v) && !isNaN(d.getTime()) && d.toISOString().startsWith(v);
 }
 
+const NO_PARTY: PartyInfo = { date: '', time: '', venue: '', address: '', mapUrl: '' };
+/** Có tiệc nhà gái riêng khi đã điền nơi tổ chức hoặc địa chỉ. */
+export const hasBrideParty = (p?: PartyInfo) => !!(p && (p.venue || p.address));
+
 export function emptyWedding(groom = '', bride = '', date = '', theme = DEFAULT_TEMPLATE_ID): MyWedding {
   const person = (name: string, role: string): MyPerson => ({ name, fullName: '', father: '', mother: '', role });
   return {
     groom: person(groom, 'Chú rể'), bride: person(bride, 'Cô dâu'), date, time: '17:30', welcomeTime: '', banquetTime: '',
-    venue: '', address: '', mapUrl: '', quote: '', schedule: [], hero: '', walk: '', groomPhoto: '', bridePhoto: '', album: [], bank: { code: '', number: '', owner: '' }, bankBride: { code: '', number: '', owner: '' },
+    venue: '', address: '', mapUrl: '', brideParty: { ...NO_PARTY }, quote: '', schedule: [], hero: '', walk: '', groomPhoto: '', bridePhoto: '', album: [], bank: { code: '', number: '', owner: '' }, bankBride: { code: '', number: '', owner: '' },
     theme: templateIdOf(theme),
     music: '',
     musicTitle: '',
@@ -93,6 +99,11 @@ export function parseMyWedding(raw: unknown, allowPhoto: (src: string) => boolea
     venue: str(r.venue, 100),
     address: str(r.address, 200),
     mapUrl: str(r.mapUrl, 500),
+    brideParty: (() => {
+      const p = obj(r.brideParty);
+      const date = typeof p.date === 'string' && isDate(p.date) ? p.date : '';
+      return { date, time: time(p.time), venue: str(p.venue, 100), address: str(p.address, 200), mapUrl: str(p.mapUrl, 500) };
+    })(),
     quote: str(r.quote, 220),
     schedule: (Array.isArray(r.schedule) ? r.schedule : []).slice(0, MAX_SCHEDULE)
       .map((x) => ({ time: time(obj(x).time), title: str(obj(x).title, 80) })).filter((x) => x.time && x.title),
@@ -113,6 +124,7 @@ export function parseMyWedding(raw: unknown, allowPhoto: (src: string) => boolea
   if (!value.bride.name) errors['bride.name'] = 'Điền tên cô dâu.';
   if (!value.date) errors.date = 'Chọn ngày cưới.';
   if (value.mapUrl && !isMap(value.mapUrl)) errors.mapUrl = 'Dán link Google Maps (bắt đầu bằng https://).';
+  if (value.brideParty.mapUrl && !isMap(value.brideParty.mapUrl)) errors['brideParty.mapUrl'] = 'Dán link Google Maps (bắt đầu bằng https://).';
   for (const key of ['bank', 'bankBride'] as const) {
     const b = value[key];
     if (b.number && !/^\d{4,20}$/.test(b.number)) errors[`${key}.number`] = 'Số tài khoản chỉ gồm 4 đến 20 chữ số.';
@@ -156,7 +168,9 @@ export function toConfig(w: MyWedding): WeddingConfig {
     groom: person(w.groom),
     bride: person(w.bride),
     ceremonyGroom: { ...ceremony, title: 'Lễ cưới', time: `${w.time} ${w.date.split('-').reverse().join('/')}`.trim(), venue: w.venue, address: w.address, mapUrl: w.mapUrl },
-    ceremonyBride: { ...ceremony },
+    ceremonyBride: hasBrideParty(w.brideParty)
+      ? { ...ceremony, title: 'Tiệc nhà gái', time: `${w.brideParty.time} ${(w.brideParty.date || w.date).split('-').reverse().join('/')}`.trim(), venue: w.brideParty.venue, address: w.brideParty.address, mapUrl: w.brideParty.mapUrl }
+      : { ...ceremony },
     images: { hero: w.hero, groom: w.groomPhoto, bride: w.bridePhoto, rings: '', walk: w.walk },
     albumPhotos: w.album.map((src) => ({ src, title: '', caption: '' })),
     guestMap: {},
@@ -174,6 +188,7 @@ export function toConfig(w: MyWedding): WeddingConfig {
     invite: {
       venue: w.venue, address: w.address, mapUrl: w.mapUrl, welcomeTime: w.welcomeTime, banquetTime: w.banquetTime,
       groomRole: w.groom.role, brideRole: w.bride.role, schedule: w.schedule,
+      ...(hasBrideParty(w.brideParty) ? { brideParty: w.brideParty } : {}),
     },
   };
 }
@@ -196,6 +211,7 @@ export function fromConfig(c: WeddingConfig): MyWedding {
     time: (c.weddingDate || '').slice(11, 16) || '17:30',
     welcomeTime: v?.welcomeTime || '', banquetTime: v?.banquetTime || '',
     venue: v?.venue || '', address: v?.address || '', mapUrl: v?.mapUrl || '',
+    brideParty: { ...NO_PARTY, ...(v?.brideParty || {}) },
     quote: c.coupleQuote || '',
     schedule: v?.schedule || [],
     hero: c.images?.hero || '', walk: c.images?.walk || '', groomPhoto: c.images?.groom || '', bridePhoto: c.images?.bride || '',

@@ -1,7 +1,7 @@
 import type { WeddingConfig } from '../types';
 import { buildView, documentHtml, img, photoQueue, rsvpHtml } from './shared';
 import type { InviteView } from './shared';
-import { FALL_CSS, heartFallHtml, PAPER, SAMPLE_WISHES } from './motdoiKit';
+import { FALL_CSS, heartFallHtml, PAPER } from './motdoiKit';
 
 /**
  * Mẫu Song Hỷ, dựng lại 1:1 theo mẫu "Song hỷ" của motdoi.com.vn (đo ở khổ 375px, cao 7984px; trang gốc cuộn
@@ -519,11 +519,7 @@ ${heartFallHtml('#e07a88', 12)}
       <div class="im">${gbP ? img(gbP, alt) : ''}<p>${v.real ? 'Gửi lời chúc tới hai bạn!' : 'Hãy là người đầu tiên ký tên!'}</p></div>
       <span class="bw"><button type="button" data-sign>${PEN}Thử ký tên</button></span>
       <p class="steps"><span><b>1</b>Ký tên</span><span><b>2</b>Viết lời chúc</span><span><b>3</b>Gửi</span></p>
-      ${
-        v.real
-          ? `<div class="em">${HEART_O}<p>Lời chúc của bạn sẽ được gửi tới cô dâu chú rể.</p></div>`
-          : SAMPLE_WISHES.map(([n, d, m]) => `<article class="wi"><strong>${n}<time>${d}</time></strong><p>${m}</p></article>`).join('')
-      }
+      <div class="em">${HEART_O}<p>Lời chúc của bạn sẽ được gửi tới cô dâu chú rể.</p></div>
     </div>
   </section>
   <section class="sh-rs sh-ppr">
@@ -534,7 +530,7 @@ ${heartFallHtml('#e07a88', 12)}
   </section>
   ${
     v.gifts.length
-      ? `<section class="sh-gf sh-ppr"><span class="sh-art sh-fire fc">${FIRE_R}</span><p class="sh-k" data-anim="fadeInUp">Hộp mừng cưới</p><h2 class="sh-h2" data-anim="fadeInUp">Gửi trao yêu thương</h2><p class="tx">Sự hiện diện của bạn là món quà quý giá nhất<br/>đối với chúng tôi</p>
+      ? `<section class="sh-gf sh-ppr"><span class="sh-art sh-fire fc">${FIRE_R}</span><p class="sh-k" data-anim="fadeInUp">Hộp mừng cưới</p><h2 class="sh-h2" data-anim="fadeInUp">Gửi trao yêu thương</h2><p class="tx">Sự hiện diện của bạn là món quà quý giá nhất đối với chúng tôi</p>
     <button type="button" class="lx" data-gift-toggle aria-expanded="false" aria-controls="sh-gifts" aria-label="Mở bao lì xì xem thông tin mừng cưới"><span class="gl" aria-hidden="true"></span><span class="bx">${LIXI}</span></button><p class="cap">CHẠM ĐỂ MỞ LÌ XÌ</p>
     <div class="gift-list" id="sh-gifts">${giftCards}</div></section>`
       : ''

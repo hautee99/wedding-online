@@ -21,6 +21,8 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
   } = useAuth();
 
   const [mode, setMode] = useState<'login' | 'register'>('login');
+  // Địa chỉ quay về OAuth theo đúng tên miền đang mở (localhost, staging hay production)
+  const origin = typeof window === 'undefined' ? '' : window.location.origin;
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -212,7 +214,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
                       <li>
                         Thêm Authorized redirect URI:
                         <code style={{ background: '#fff', padding: '2px 4px', borderRadius: '4px', marginLeft: '4px' }}>
-                          http://localhost:3000/api/auth/callback/google
+                          {origin}/api/auth/callback/google
                         </code>
                       </li>
                       <li>Dán <code>GOOGLE_CLIENT_ID</code> và <code>GOOGLE_CLIENT_SECRET</code> vào file <code>.env.local</code>.</li>
@@ -224,7 +226,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
                       <li>
                         Thêm Valid OAuth Redirect URI:
                         <code style={{ background: '#fff', padding: '2px 4px', borderRadius: '4px', marginLeft: '4px' }}>
-                          http://localhost:3000/api/auth/callback/facebook
+                          {origin}/api/auth/callback/facebook
                         </code>
                       </li>
                       <li>Dán <code>FACEBOOK_APP_ID</code> và <code>FACEBOOK_APP_SECRET</code> vào file <code>.env.local</code>.</li>

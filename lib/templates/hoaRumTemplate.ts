@@ -1,6 +1,6 @@
 import type { WeddingConfig } from '../types';
 import { buildView, countdownHtml, documentHtml, giftsHtml, HEART_PATH, img, leafWreath, photoQueue, rsvpHtml, waxSeal } from './shared';
-import { FALL_CSS, heartFallHtml, initials, PAPER, SAMPLE_WISHES } from './motdoiKit';
+import { FALL_CSS, heartFallHtml, initials, PAPER } from './motdoiKit';
 
 /**
  * Mẫu Hoa Rum, dựng lại 1:1 theo mẫu "Hoa rum" của motdoi.com.vn (đo ở khổ 375px, cao 6758px):
@@ -228,8 +228,6 @@ const SEAL_CALLA = `<path d="M0 9C-1 3-5-1-4-7C-2-9 2-9 4-10C3-6 4-3 6-2C3 1 1 4
 const HEART = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART_PATH}" fill="currentColor"/></svg>`;
 const PIN = `<svg class="pin" viewBox="0 0 16 20" aria-hidden="true"><path d="M8 0a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.6A2.6 2.6 0 1 1 8 4.4a2.6 2.6 0 0 1 0 5.2z" fill="#000"/></svg>`;
 const ico = (d: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-/** Nét chữ ký mẫu nguệch ngoạc. */
-const sig = (seed: number) => `<svg class="sg" viewBox="0 0 47 17" aria-hidden="true"><path d="M2 ${10 + (seed % 3)}C6 4 9 14 13 8S19 ${4 + seed} 23 10s6 3 9-2 5-2 7 1 4 1 6-2" fill="none" stroke="#111" stroke-width="1.3" stroke-linecap="round"/></svg>`;
 
 const JS = `<script>(function(){
 document.querySelectorAll('[data-side]').forEach(function(b){b.addEventListener('click',function(){var k=b.getAttribute('data-side');document.querySelectorAll('[data-side]').forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false')});document.querySelectorAll('[data-for]').forEach(function(p){p.hidden=p.getAttribute('data-for')!==k&&p.getAttribute('data-for')!=='all'})})});
@@ -347,11 +345,10 @@ ${heartFallHtml('#d98597', 10)}
   ${alb.length ? `<section class="sec" style="padding-top:22px"><h2 class="sh">Album Hình Cưới</h2><p class="d">Những khung hình nhỏ giữ lại hành trình của chúng tôi — từ ánh mắt đầu tiên đến ngày cùng nhau về chung một nhà. Mời bạn cùng chúng tôi cất giữ những khoảnh khắc thật bình yên này.</p><div class="alb">${alb.map((x, i) => `<span data-anim="${i % 2 ? 'fadeInRight' : 'fadeInLeft'}">${img(x, alt)}</span>`).join('')}</div></section>` : ''}
   <section class="sec" style="padding-top:22px"><h2 class="sh">Xác Nhận Tham Dự</h2><p class="d">Sự có mặt của quý khách là niềm vui lớn của gia đình chúng tôi. Xin dành chút thời gian xác nhận để chúng tôi chuẩn bị đón tiếp thật chu đáo. Trân trọng!</p><div class="rs">${rsvp}</div></section>
   <section class="sec" style="padding-top:30px"><h2 class="sh">Sổ Lưu Bút</h2><p class="d">Một chữ ký, vài dòng thương mến, yêu thương mà mọi người nhắn gửi, bảo đảm sẽ trở thành kỷ niệm, lưu bút đối với chúng tôi suốt những chặng đường bước đi cùng nhau về sau.</p>
-    <div class="gb" data-anim="fadeInUp"><span class="ca" style="right:-26px;top:-48px;width:95px;height:111px;rotate:24deg;z-index:2">${SPRIG}</span><div class="ph">${gbP ? img(gbP, alt) : ''}${v.real ? '' : '<small>2 chữ ký</small>'}</div>${ico('<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>')}</div>
+    <div class="gb" data-anim="fadeInUp"><span class="ca" style="right:-26px;top:-48px;width:95px;height:111px;rotate:24deg;z-index:2">${SPRIG}</span><div class="ph">${gbP ? img(gbP, alt) : ''}</div>${ico('<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>')}</div>
     <div class="rs" style="padding-top:14px"><button type="button" class="bk" data-sign>${ico('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>')}Ký tên &amp; gửi lời chúc</button></div>
-    ${v.real ? '' : `<p class="wh"><strong>Lời chúc</strong><span>${SAMPLE_WISHES.length} lời chúc</span></p>${SAMPLE_WISHES.map(([n, d, m], i) => `<article class="wi" data-anim="fadeInUp"><p class="hd"><i>${sig(i + 2)}</i><strong>${n}</strong><time>${d}</time></p><p>${m}</p></article>`).join('')}`}
   </section>
-  ${v.gifts.length ? `<section class="gf"><p>Nếu muốn gửi chút quà mừng, mã QR của hai nhà đã được chuẩn bị sẵn cho bạn.</p><button type="button" class="bk" data-gift-toggle aria-expanded="false" aria-controls="gift-list">${ico('<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v9H5v-9M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>')}Gửi quà mừng cưới</button><div class="gift-list" id="gift-list">${giftsHtml(v)}</div></section>` : ''}
+  ${v.gifts.length ? `<section class="gf"><p>Sự hiện diện của bạn là món quà quý giá nhất đối với chúng tôi</p><button type="button" class="bk" data-gift-toggle aria-expanded="false" aria-controls="gift-list">${ico('<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v9H5v-9M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/>')}Hộp mừng cưới</button><div class="gift-list" id="gift-list">${giftsHtml(v, undefined, false)}</div></section>` : ''}
   ${v.hasDate ? `<section class="sy" data-anim="fadeInUp"><span class="ca" style="left:-34px;top:-48px;width:96px;height:116px;rotate:-20deg">${SPRIG}</span><h2>See you on our big day!</h2><div class="ht">${HEART}<b data-cdd>0</b></div><p class="nd">Ngày nữa</p><div class="hm" data-countdown="${v.iso}"><span><b data-cd="h">00</b><small>Giờ</small></span><span><b data-cd="m">00</b><small>Phút</small></span><span><b data-cd="s">00</b><small>Giây</small></span><i data-cd="d" hidden></i></div><p class="dd">${v.weekday} · ${v.day}.${v.month}.${v.yearStr}</p></section>` : ''}
   <footer class="ft">${endP ? img(endP, alt) : ''}<div class="bd"><h2 data-anim="fadeIn">Lời cảm ơn!</h2><p data-anim="fadeInUp">Cảm ơn bạn đã dành tình cảm cho chúng mình! Sự hiện diện của bạn là món quà quý giá nhất, khiến ngày trọng đại của chúng mình thêm trọn vẹn.</p></div></footer>
 </div>

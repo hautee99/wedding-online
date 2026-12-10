@@ -3,6 +3,7 @@ import WeddingInvitationApp from '@/components/WeddingInvitationApp';
 import JsonLd from '@/components/JsonLd';
 import { DEFAULT_CONFIG } from '@/lib/defaultData';
 import { resolveGuestName } from '@/lib/guestMapping';
+import { SITE_URL } from '@/lib/site';
 
 interface GuestPageProps {
   params: Promise<{ guest: string }>;
@@ -13,7 +14,7 @@ export async function generateMetadata({ params }: GuestPageProps): Promise<Meta
   const { guest } = await params;
   const guestName = resolveGuestName(guest, DEFAULT_CONFIG.guestMap);
   const couple = `${DEFAULT_CONFIG.groom.name} & ${DEFAULT_CONFIG.bride.name}`;
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://dungautomation-dev.github.io/thiepcuoionline';
+  const siteUrl = SITE_URL;
   const pageUrl = `${siteUrl}/to/${encodeURIComponent(guest)}`;
 
   const title = `Kính mời ${guestName} - Thiệp Cưới ${couple} 💍✨`;

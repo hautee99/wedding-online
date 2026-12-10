@@ -91,11 +91,6 @@ export function giftBoxSvg(box: string, lid: string, ribbon: string): string {
 /** Ảnh nền giấy kem có thớ mịn, dùng làm nền trang. */
 export const PAPER = svgUrl(`<svg ${X} width='200' height='200'><filter id='p'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' seed='3'/><feColorMatrix values='0 0 0 0 .55  0 0 0 0 .5  0 0 0 0 .42  0 0 0 .07 0'/></filter><rect width='200' height='200' filter='url(#p)'/></svg>`);
 
-/** Lời chúc mẫu của sổ lưu bút; chỉ hiện trên thiệp xem thử, không bao giờ hiện trên thiệp thật. */
-export const SAMPLE_WISHES: [string, string, string][] = [
-  ['Gia đình cô Ba', '18/08/2026', 'Chúc hai con trăm năm hạnh phúc, mãi yêu thương và đồng hành cùng nhau'],
-  ['Hội bạn thân', '17/08/2026', 'Chúc mừng ngày vui của hai bạn. Hạnh phúc thật nhiều nhé!'],
-];
 
 /** Lịch tháng dạng bảng như bản gốc: tiêu đề T2…CN, ngày cưới nằm trong tim. */
 export function monthTable(v: InviteView, heart: string): string {

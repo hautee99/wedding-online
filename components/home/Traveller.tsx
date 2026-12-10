@@ -109,9 +109,9 @@ export default function Traveller({ f, travel }: { f: Featured; travel: { curren
     };
     const frame = () => {
       raf = requestAnimationFrame(frame);
-      const sec = document.getElementById('ben-trong');
+      const sec = document.getElementById('guest-view');
       const phone = sec?.querySelector<HTMLElement>('[data-phone]');
-      const hero = document.getElementById('noi-bat');
+      const hero = document.getElementById('featured');
       if (!sec || !phone || !hero) return;
       const vh = window.innerHeight;
       const top = sec.getBoundingClientRect().top;
@@ -120,7 +120,7 @@ export default function Traveller({ f, travel }: { f: Featured; travel: { curren
       if (p > 0.3) loadGl();
 
       // Chặng 3: rời điện thoại, đáp vào thẻ của mẫu trong danh sách
-      const list = document.getElementById('mau');
+      const list = document.getElementById('templates');
       const lt = list ? list.getBoundingClientRect().top : Infinity;
       const dest = list?.querySelector<HTMLElement>(`img[data-cover-of="${CSS.escape(f.t.id)}"]`);
       // Đáp xong đúng lúc thẻ hiện trọn trong màn hình

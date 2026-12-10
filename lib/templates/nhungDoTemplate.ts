@@ -270,7 +270,7 @@ export function renderNhungDoHtml(config: WeddingConfig, guestName = 'Quý Khác
   <div class="rsvp-wrap" data-anim="fadeIn">${rsvpHtml(v)}</div>
 
   ${v.gifts.length ? `<section class="gifts-sec">
-    <h2 class="head">Mừng cưới</h2>
+    <h2 class="head">Hộp mừng cưới</h2>
     <button type="button" class="heart" data-gift-toggle aria-expanded="false" aria-controls="gift-list" aria-label="Xem thông tin mừng cưới">${SCRIBBLE_HEART}</button>
     <div class="gift-list" id="gift-list">${giftsHtml(v)}</div>
   </section>` : '<div style="height:40px"></div>'}

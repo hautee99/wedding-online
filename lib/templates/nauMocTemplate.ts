@@ -288,7 +288,6 @@ const HEART = (c = 'currentColor') => svg('0 0 24 24', `<path d="${HEART_PATH}" 
 const PIN = svg('0 0 24 24', '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="9.5" r="2.4" fill="none" stroke="currentColor" stroke-width="2"/>');
 const PEN = svg('0 0 24 24', '<path d="M4 20l4-1L19 8a2.1 2.1 0 0 0-3-3L5 16z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>');
 const DL = svg('0 0 24 24', '<path d="M12 3v12M7 10l5 5 5-5M5 21h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>');
-const sig = (k: number) => svg('0 0 44 16', `<path d="M2 ${9 + (k % 3)}C6 3 9 13 13 7S19 4 23 9s6 3 9-2 5-2 7 1 3 1 4-2" fill="none" stroke="#2c211b" stroke-width="1.2" stroke-linecap="round"/>`);
 
 /** Hình vẽ các mốc lịch trình (nét nâu, tô kem). */
 const IC: Record<string, string> = {
@@ -367,11 +366,6 @@ function calLink(v: InviteView): string {
   return `https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=${text}&amp;dates=${start}/${endS}&amp;ctz=Asia/Ho_Chi_Minh${loc ? `&amp;location=${loc}` : ''}`;
 }
 
-/** Lời chúc mẫu đúng như bản gốc; chỉ hiện trên thiệp xem thử. */
-const WISHES: [string, string, string][] = [
-  ['Gia đình chú Tư', '09:00 12/9/2026', 'Chúc hai cháu bách niên giai lão, mãi yêu thương và nhường nhịn nhau.'],
-  ['Nhóm bạn đại học', '20:30 11/9/2026', 'Hạnh phúc thật nhiều nhé! Hẹn gặp hai bạn ở tiệc cưới.'],
-];
 
 export function renderNauMocHtml(config: WeddingConfig, guestName = 'Quý Khách'): string {
   const v = buildView(config, guestName);
@@ -487,16 +481,15 @@ ${heartFallHtml('#a08676', 12)}
     <p>Ký tên và gửi lời chúc đến chúng tôi — chữ ký của bạn sẽ ở lại trên tấm ảnh này.</p>
     <div class="nm-gbc" data-anim="fadeInUp">
       <i class="nm-tape" aria-hidden="true"></i>
-      <div class="ph">${gbP ? img(gbP, alt) : ''}${v.real ? '' : `<small>${WISHES.length} chữ ký</small><span class="sg" style="left:73px;top:151px">${sig(0)}</span><span class="sg" style="left:203px;top:318px">${sig(1)}</span>`}</div>
+      <div class="ph">${gbP ? img(gbP, alt) : ''}</div>
       <p>Để lại một nét chữ ký và đôi lời chúc phúc — mỗi chữ ký sẽ là một kỷ niệm trên tấm ảnh cưới.</p>
       <button type="button" class="nm-btn" data-sign>${PEN}Ký tên &amp; gửi lời chúc</button>
-      ${v.real ? '' : `<p class="nm-wc">${WISHES.length} lời chúc</p>${WISHES.map(([n, d, m], i) => `<article class="nm-wi"><p class="h"><i>${sig(i + 1)}</i><strong>${n}</strong><time>${d}</time></p><p>${m}</p></article>`).join('')}`}
     </div>
     <span class="nm-fl f sh" style="left:278px;top:113px;width:92px;height:213px;animation-duration:6s;animation-delay:.4s">${LIS}</span>
   </section>
   ${v.gifts.length ? `<section class="nm-gf">
     <span class="nm-fl" style="left:-75px;top:0;width:525px;height:518px;opacity:.04;z-index:0">${GARDEN}</span>
-    <h2 class="nm-h2" data-anim="fadeInUp">Hộp quà mừng</h2>
+    <h2 class="nm-h2" data-anim="fadeInUp">Hộp mừng cưới</h2>
     <button type="button" class="nm-box" data-dlg="nm-gift" aria-label="Mở hộp quà mừng cưới">
       <span class="so" aria-hidden="true"></span>
       <span class="bx" aria-hidden="true">${BOX}</span>

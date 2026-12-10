@@ -23,7 +23,6 @@ import Link from 'next/link';
 import './admin.css';
 import Toast from '@/components/Toast';
 import { useAuth } from '@/context/AuthContext';
-import { isEmailAdmin } from '@/lib/auth';
 
 // Modular Admin Components
 import { AdminHeader } from '@/components/admin/AdminHeader';
@@ -45,7 +44,7 @@ import { getErrorMessage } from '@/lib/errors';
 
 export default function AdminPage() {
   const { user, isAuthenticated, isLoading: isAuthLoading, openAuthModal, openProfileModal, openSocialPicker, logout } = useAuth();
-  const isAuthorizedAdmin = Boolean(isAuthenticated && user && isEmailAdmin(user.email));
+  const isAuthorizedAdmin = Boolean(isAuthenticated && user?.isAdmin);
   const [activeTab, setActiveTab] = useState<'weddings' | 'batch' | 'theme' | 'images' | 'rsvp' | 'config' | 'accounts'>('weddings');
   const [config, setConfig] = useState<WeddingConfig>(DEFAULT_CONFIG);
   const [rsvpList, setRsvpList] = useState<RsvpEntry[]>([]);

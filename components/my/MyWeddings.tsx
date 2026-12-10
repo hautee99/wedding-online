@@ -48,7 +48,7 @@ function List() {
         {items?.length ? <h2 id="lam-thiep">Cần sửa hoặc làm thêm thiệp?</h2> : <h1 id="lam-thiep">Thiệp do chúng tôi làm giúp bạn</h1>}
         <p>Bạn chọn mẫu ở trang chủ, rồi nhắn cho chúng tôi tên hai bạn, ngày cưới, địa điểm và ảnh cưới. Chúng tôi làm thiệp và gửi lại link cho từng khách.</p>
         <div className={s.acts}><ContactLinks primary={s.dark} secondary={s.text} /></div>
-        <p className={s.small}><Link href="/#mau">Xem các mẫu thiệp</Link></p>
+        <p className={s.small}><Link href="/#templates">Xem các mẫu thiệp</Link></p>
       </section>
     </main>
   );

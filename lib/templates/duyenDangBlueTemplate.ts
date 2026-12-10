@@ -1,6 +1,6 @@
 import type { WeddingConfig } from '../types';
 import { buildView, countdownHtml, documentHtml, giftsHtml, HEART_PATH, img, photoQueue, rsvpHtml, waxSeal } from './shared';
-import { FALL_CSS, giftBoxSvg, heartFallHtml, initials, MONTHS_EN, monthTable, PAPER, SAMPLE_WISHES, SEAL_RINGS } from './motdoiKit';
+import { FALL_CSS, giftBoxSvg, heartFallHtml, initials, MONTHS_EN, monthTable, PAPER, SEAL_RINGS } from './motdoiKit';
 
 /**
  * Mẫu Duyên Dáng Blue, dựng lại 1:1 theo mẫu "Duyên dáng Blue" (graceful-blue) của motdoi.com.vn (đo ở khổ 375px,
@@ -356,12 +356,11 @@ ${heartFallHtml('#6f9cc6')}
   <h2 class="big" style="margin-top:56px" data-anim="fadeIn">Sổ lưu bút</h2>
   <p class="gp" data-anim="fadeInUp">Ký tên và gửi những lời chúc tốt đẹp nhất đến cô dâu chú rể trong ngày trọng đại.</p>
   <div class="gbk" data-anim="fadeInUp"><p class="hd"><span>Những dấu yêu ở lại</span><small>${v.real ? '' : '0 chữ ký'}</small></p><div class="pad">${padP ? img(padP, alt) : ''}<span>${PEN}Chữ ký đầu tiên đang chờ bạn</span></div><button type="button" class="btn" data-sign>${PEN}Ký tên &amp; gửi lời chúc</button></div>
-  ${v.real ? '' : SAMPLE_WISHES.map(([n, d, m]) => `<article class="wish" data-anim="fadeInUp"><p class="hd"><strong>${n}</strong><time>${d}</time></p><p>${m}</p></article>`).join('')}
   ${fl('left:0;width:375px;height:150px;margin-top:-110px;opacity:.6', 375, 150)}
   <p class="lab">Xác nhận tham dự</p>
   <h2 class="big" style="margin-top:12px" data-anim="fadeIn">Trân trọng đón tiếp!</h2>
   <div class="rsvp-box" data-anim="fadeInUp">${rsvpHtml(v)}</div>
-  ${v.gifts.length ? `<h2 class="big" style="margin-top:96px" data-anim="fadeIn">Hộp mừng cưới</h2><p class="gp" data-anim="fadeInUp">Sự hiện diện của bạn là món quà quý giá nhất đối với chúng tôi</p><button type="button" class="gbx" data-gift-toggle aria-expanded="false" aria-controls="gift-list" aria-label="Mở hộp mừng cưới">${giftBoxSvg('#f8fafc', '#eef3f7', '#5f95c4')}</button><div class="gift-list" id="gift-list">${giftsHtml(v)}</div>` : ''}
+  ${v.gifts.length ? `<h2 class="big" style="margin-top:96px" data-anim="fadeIn">Hộp mừng cưới</h2><p class="gp" data-anim="fadeInUp">Sự hiện diện của bạn là món quà quý giá nhất đối với chúng tôi</p><button type="button" class="gbx" data-gift-toggle aria-expanded="false" aria-controls="gift-list" aria-label="Mở hộp mừng cưới">${giftBoxSvg('#f8fafc', '#eef3f7', '#5f95c4')}</button><div class="gift-list" id="gift-list">${giftsHtml(v, undefined, false)}</div>` : ''}
   <footer class="ft">${endP ? img(endP, alt) : ''}<div class="tx"><h2 data-anim="fadeIn">Thank you</h2><p>Cảm ơn bạn đã dành tình cảm cho chúng mình! Sự hiện diện của bạn là món quà quý giá nhất, khiến ngày trọng đại của chúng mình thêm trọn vẹn và đáng nhớ.</p><small>${g.name} &amp; ${b.name}${v.hasDate ? ` · ${v.day}.${v.month}.${v.yearStr}` : ''}</small></div></footer>
 </div>
 ${JS}`;

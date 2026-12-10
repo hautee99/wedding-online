@@ -189,7 +189,7 @@ export function renderHongMauNuocHtml(config: WeddingConfig, guestName = 'Quý K
   ${cal}
   ${alb.length ? `<p class="ttl" data-anim="fadeInLeft">Album ảnh cưới</p><div class="alb">${alb.map((x, i) => `<span data-anim="${i % 2 ? 'fadeInRight' : 'fadeInLeft'}">${img(x, alt)}</span>`).join('')}</div>` : ''}
   ${gal.length ? `<p class="more" data-anim="fadeIn">Xem Thêm Album</p><div class="galw">${galleryHtml(gal, alt)}</div>` : ''}
-  ${v.gifts.length ? `<button type="button" class="giftbox a-wobble" data-gift-toggle aria-expanded="false" aria-controls="gift-list" aria-label="Xem hộp quà mừng">${HEARTBOX}</button><p class="gt c">Hộp Quà Mừng</p><div class="gift-list" id="gift-list">${giftsHtml(v)}</div>` : ''}
+  ${v.gifts.length ? `<button type="button" class="giftbox a-wobble" data-gift-toggle aria-expanded="false" aria-controls="gift-list" aria-label="Xem hộp quà mừng">${HEARTBOX}</button><p class="gt c">Hộp Mừng Cưới</p><div class="gift-list" id="gift-list">${giftsHtml(v)}</div>` : ''}
   ${cdP ? `<div class="cdp" data-anim="fadeIn">${img(cdP, alt)}${countdownHtml(v)}<p class="msg">Tiệc cưới của chúng mình sẽ thật sự trọn vẹn khi có ${v.guest} cùng sẻ chia niềm vui và chứng kiến khoảnh khắc đặc biệt này. Sự hiện diện của ${v.guest} chính là niềm vinh hạnh và là món quà quý giá nhất dành cho chúng mình. Hẹn gặp ${v.guest} trong ngày trọng đại của chúng mình.</p></div>` : countdownHtml(v)}
   <div class="rsvp-box" data-anim="fadeInUp">${rsvpHtml(v)}</div>
   <span class="endchibi" aria-hidden="true">${WED_CHIBI}</span>

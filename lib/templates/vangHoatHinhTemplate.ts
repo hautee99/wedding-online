@@ -1,5 +1,5 @@
 import type { WeddingConfig } from '../types';
-import { buildView, countdownHtml, documentHtml, HEART_PATH, img, mapHtml, photoQueue, rsvpHtml } from './shared';
+import { buildView, giftBoxHtml, countdownHtml, documentHtml, HEART_PATH, img, mapHtml, photoQueue, rsvpHtml } from './shared';
 
 /**
  * Mẫu Vàng Hoạt Hình, dựng lại bố cục mẫu ZenLove "thiep-cuoi-30-pre" (đo ở khổ 375px, cao 6025px):
@@ -140,6 +140,7 @@ export function renderVangHoatHinhHtml(config: WeddingConfig, guestName = 'Quý 
   ${big ? `<span class="big" data-anim="zoomIn">${img(big, alt)}${countdownHtml(v)}</span>` : countdownHtml(v)}
   <p class="rs c" data-anim="fadeIn">RSVP</p>
   <div class="rsvp-box" data-anim="fadeInUp">${rsvpHtml(v)}</div>
+  ${giftBoxHtml(v)}
   ${last ? `<span class="fr" style="width:222px;height:150px;margin:40px auto 0;border-color:#704a0b;background:#704a0b" data-anim="fadeIn">${img(last, alt)}</span>` : ''}
   <p class="quote c" data-anim="fadeIn">${g.name} &amp; ${b.name}</p>
   <ol class="tips" data-anim="fadeInUp"><li>Nếu bạn đang ở một thành phố khác, hoặc vì công việc bận không thể đến dự lễ cưới – không sao cả, tụi mình đã nhận được lời chúc của bạn rồi đó.</li><li>Nếu bạn có thể đến, hãy mang theo tâm trạng thật vui và chiếc bụng đói – để cùng nhau ăn uống thật ngon và cười thật tươi nhé.</li><li>Vì ngày cưới có thể sẽ hơi bận rộn, nếu có điều gì thiếu sót trong việc tiếp đón, mong bạn thông cảm và bỏ qua cho tụi mình nha.</li></ol>

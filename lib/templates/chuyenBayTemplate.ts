@@ -1,6 +1,6 @@
 import type { WeddingConfig } from '../types';
 import { buildView, documentHtml, img, photoQueue, rsvpHtml, svgUrl } from './shared';
-import { FALL_CSS, heartFallHtml, SAMPLE_WISHES } from './motdoiKit';
+import { FALL_CSS, heartFallHtml } from './motdoiKit';
 
 /**
  * Mẫu Chuyến Bay, dựng lại 1:1 theo mẫu "Chuyến bay" của motdoi.com.vn (đo ở khổ 375px, cao 6806px):
@@ -481,7 +481,6 @@ ${heartFallHtml('#e7839f', 10)}
     <div class="ph" data-anim="fadeInUp">${gbP ? img(gbP, alt) : ''}<span class="pill">${PEN}Chữ ký đầu tiên đang chờ bạn</span></div>
     ${v.real ? '' : '<p class="ct">0 chữ ký</p>'}
     <div class="sg"><button type="button" class="cb-btn" data-sign>${PEN}Ký tên &amp; gửi lời chúc</button></div>
-    ${v.real ? '' : `<ul class="wl">${SAMPLE_WISHES.map(([n, d, m]) => `<li data-anim="fadeInUp"><p class="h"><strong>${n}</strong><time>${d.replace(/\//g, '.')}</time></p><p>${m}${/[.!?]$/.test(m) ? '' : '!'}</p></li>`).join('')}</ul>`}
   </section>
   <section class="ty"><p data-anim="fadeInRight">Cảm ơn Quý khách đã dành tình cảm và những lời chúc tốt đẹp cho chúng tôi. Mỗi sự yêu thương và sẻ chia đều là món quà quý giá, góp phần làm cho hành trình hạnh phúc của chúng tôi thêm ý nghĩa và đáng nhớ.</p>${endP ? `<img class="ph" src="${endP}" alt="${alt}" loading="lazy" decoding="async" data-anim="fadeInLeft" />` : ''}</section>
   <footer class="ft"><div class="cb-sky" aria-hidden="true"></div><h2 data-anim="fadeInUp">With Love</h2><p class="nm" data-anim="fadeInRight"><span>${g.name}</span><i aria-hidden="true">&amp;</i><span>${b.name}</span></p></footer>

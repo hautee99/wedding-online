@@ -67,6 +67,17 @@ export interface InviteDetails {
   groomRole: string;
   brideRole: string;
   schedule: ScheduleItem[];
+  /** Tiệc nhà gái riêng (Song Hỷ hiện hai thẻ Nhà Trai / Nhà Gái). Thiếu hoặc trống = hai nhà chung một tiệc. */
+  brideParty?: PartyInfo;
+}
+
+/** Một buổi tiệc: ngày YYYY-MM-DD, giờ HH:MM, nơi tổ chức. */
+export interface PartyInfo {
+  date: string;
+  time: string;
+  venue: string;
+  address: string;
+  mapUrl: string;
 }
 
 export interface WeddingConfig {

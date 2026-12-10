@@ -3,6 +3,7 @@ import WeddingInvitationApp from '@/components/WeddingInvitationApp';
 import JsonLd from '@/components/JsonLd';
 import { resolveGuestName } from '@/lib/guestMapping';
 import { getWeddingConfig, toPlainObject } from '@/lib/firebaseService';
+import { SITE_URL } from '@/lib/site';
 
 interface WeddingSlugPageProps {
   params: Promise<{ slug: string }>;
@@ -21,7 +22,7 @@ export async function generateMetadata({ params, searchParams }: WeddingSlugPage
 
   const guestName = resolveGuestName(rawGuest, config.guestMap);
   const couple = `${config.groom.name} & ${config.bride.name}`;
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+  const siteUrl = SITE_URL;
   const pageUrl = `${siteUrl}/${encodeURIComponent(slug)}`;
 
   const title = `Kính mời ${guestName} - Thiệp Cưới ${couple} 💍✨`;

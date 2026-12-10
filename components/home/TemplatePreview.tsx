@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { ContactLinks, hasContact } from '@/components/ContactLinks';
 import type { HomeTemplate } from '@/lib/homeTemplates';
 import { useAuth } from '@/context/AuthContext';
-import { isEmailAdmin } from '@/lib/auth';
 import { templateIdOf } from '@/lib/templates/ids';
 import LiveWishDemo from './LiveWishDemo';
 import { useOpenMusic } from '@/components/useOpenMusic';
@@ -171,7 +170,7 @@ export default function TemplatePreview({ template, list, onPick, onClose }: {
   }, []);
 
   const scale = full || !box.w ? 1 : box.w / FRAME_W;
-  const admin = !!user && isEmailAdmin(user.email);
+  const admin = !!user?.isAdmin;
   const at = Math.max(0, list.findIndex((t) => t.id === template.id));
   const go = (d: number) => {
     if (list.length < 2) return;
@@ -197,7 +196,7 @@ export default function TemplatePreview({ template, list, onPick, onClose }: {
     <dialog
       ref={dialog}
       className={`${s.preview} ${full ? s.full : ''}`}
-      aria-labelledby="xem-thu"
+      aria-labelledby="try-it"
       onCancel={(e) => {
         e.preventDefault();
         if (full) setFull(false);
@@ -220,7 +219,7 @@ export default function TemplatePreview({ template, list, onPick, onClose }: {
 
       <div className={s.form} inert={full}>
         <p className={s.kicker}>{template.kind} · Mẫu {at + 1}/{list.length}</p>
-        <h2 id="xem-thu">{template.name}</h2>
+        <h2 id="try-it">{template.name}</h2>
         <p className={s.lede}>{template.note}</p>
         <div className={s.fields}>
           <p className={s.fieldsHead}>Gõ tên hai bạn, thiệp đổi ngay</p>

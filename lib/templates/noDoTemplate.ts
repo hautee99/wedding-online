@@ -154,7 +154,7 @@ export function renderNoDoHtml(config: WeddingConfig, guestName = 'Quý Khách')
   ${countdownHtml(v)}
   ${ov.length ? `<section class="grey">${ov[0] ? `<span class="over" style="top:44px;left:66px;width:310px;height:206px" data-anim="fadeInRight">${img(ov[0], alt)}</span>` : ''}${ov[1] ? `<span class="over" style="top:275px;left:-11px;width:318px;height:212px" data-anim="fadeInLeft">${img(ov[1], alt)}</span>` : ''}</section>` : ''}
   <div class="rsvp-box" data-anim="fadeInUp">${rsvpHtml(v)}</div>
-  ${v.gifts.length ? `<button type="button" class="giftb a-wobble" style="animation-duration:2s" data-gift-toggle aria-expanded="false" aria-controls="gift-list" aria-label="Gửi quà tới cô dâu chú rể">${GIFT}</button><p class="gt c">Gửi quà tới<br/>cô dâu chú rể</p><div class="gift-list" id="gift-list">${giftsHtml(v)}</div>` : ''}
+  ${v.gifts.length ? `<button type="button" class="giftb a-wobble" style="animation-duration:2s" data-gift-toggle aria-expanded="false" aria-controls="gift-list" aria-label="Mở hộp mừng cưới">${GIFT}</button><p class="gt c">Hộp mừng cưới</p><div class="gift-list" id="gift-list">${giftsHtml(v)}</div>` : ''}
   ${endP ? `<div class="endp" data-anim="fadeIn">${img(endP, alt)}<p>THANKS</p></div>` : ''}
 </div>`;
 

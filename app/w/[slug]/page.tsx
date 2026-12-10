@@ -4,6 +4,7 @@ import JsonLd from '@/components/JsonLd';
 import { DEFAULT_CONFIG } from '@/lib/defaultData';
 import { resolveGuestName } from '@/lib/guestMapping';
 import { getWeddingConfig } from '@/lib/firebaseService';
+import { SITE_URL } from '@/lib/site';
 
 interface WeddingSlugPageProps {
   params: Promise<{ slug: string }>;
@@ -22,7 +23,7 @@ export async function generateMetadata({ params, searchParams }: WeddingSlugPage
 
   const guestName = resolveGuestName(rawGuest, config.guestMap);
   const couple = `${config.groom.name} & ${config.bride.name}`;
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://dungautomation-dev.github.io/thiepcuoionline';
+  const siteUrl = SITE_URL;
   const pageUrl = `${siteUrl}/w/${encodeURIComponent(slug)}`;
 
   const title = `Kính mời ${guestName} - Thiệp Cưới ${couple} 💍✨`;

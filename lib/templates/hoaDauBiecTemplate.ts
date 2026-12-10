@@ -1,6 +1,6 @@
 import type { WeddingConfig } from '../types';
 import { buildView, countdownHtml, documentHtml, HEART_PATH, img, photoQueue, rsvpHtml } from './shared';
-import { FALL_CSS, heartFallHtml, PAPER, SAMPLE_WISHES } from './motdoiKit';
+import { FALL_CSS, heartFallHtml, PAPER } from './motdoiKit';
 
 /**
  * Mẫu Hoa Đậu Biếc, dựng lại 1:1 theo mẫu "Hoa đậu biếc" của motdoi.com.vn (đo ở khổ 375px, cao 8307px):
@@ -184,6 +184,7 @@ ${FALL_CSS}
 .gq{position:relative;padding:28px 14px 34px;background:linear-gradient(rgba(255,255,255,.08),rgba(255,255,255,.3))}
 .gq .card{display:flex;align-items:center;gap:7px;padding:9px;margin-top:14px;border-radius:16px;border:1px solid rgba(62,91,131,.18);background:rgba(255,255,255,.12);box-shadow:0 6.25px 19.6px rgba(40,58,82,.16)}
 .gq .card:first-child{margin-top:0}
+.gq .gq-t{font-family:var(--gv);font-weight:400;font-size:40px;line-height:43px;text-align:center;margin:0 0 14px}
 .gq .qr{flex:none;display:grid;place-items:center;width:129px;height:129px;border-radius:11.6px;background:rgba(255,255,255,.66);overflow:hidden}
 .gq .qr img{width:100%;height:100%;object-fit:contain;display:block}
 .gq .qr b{font-family:var(--li);font-size:13px;word-break:break-all;padding:8px;text-align:center}
@@ -239,7 +240,6 @@ const sv = (d: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentC
 const PIN = sv('<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>');
 const PEN = sv('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>');
 const DL = sv('<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>');
-const sig = (k: number) => `<svg viewBox="0 0 58 24" aria-hidden="true"><path d="M3 ${14 + k}C9 6 12 18 18 10s8 6 12 2 6-6 10-1 8 1 14-3" fill="none" stroke="#111" stroke-width="1.3" stroke-linecap="round"/></svg>`;
 
 const JS = `<script>(function(){
 document.querySelectorAll('[data-side]').forEach(function(b){b.addEventListener('click',function(){var k=b.getAttribute('data-side');document.querySelectorAll('[data-side]').forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false')});document.querySelectorAll('[data-for]').forEach(function(p){p.hidden=p.getAttribute('data-for')!==k&&p.getAttribute('data-for')!=='all'})})});
@@ -368,11 +368,10 @@ ${heartFallHtml('#e7748f', 10)}
     <p class="kk">Sổ lưu giữ những dấu yêu</p>
     <h2>Sổ Lưu Bút</h2>
     <p class="s">Ký tên và gửi những lời chúc tốt đẹp nhất đến cô dâu chú rể trong ngày trọng đại.</p>
-    <div class="box" data-anim="fadeInUp"><p class="hd"><span>${PEN}Những chữ ký thân thương</span>${v.real ? '' : '<small>2 chữ ký</small>'}</p><div class="pi">${gbP ? img(gbP, alt) : ''}</div><button type="button" class="go" data-sign>${PEN}Ký tên &amp; gửi lời chúc</button></div>
-    ${v.real ? '' : `<div class="box" data-anim="fadeInUp"><p class="hd" style="height:56px"><span class="sc">Lời chúc từ những người thương</span><small>${SAMPLE_WISHES.length} lời chúc</small></p><div class="wl">${SAMPLE_WISHES.map(([n, d, m], i) => `<article class="wi"><p class="h">${sig(i)}<strong>${n}</strong><time>${d}</time></p><p>${m}</p></article>`).join('')}</div></div>`}
+    <div class="box" data-anim="fadeInUp"><p class="hd"><span>${PEN}Những chữ ký thân thương</span></p><div class="pi">${gbP ? img(gbP, alt) : ''}</div><button type="button" class="go" data-sign>${PEN}Ký tên &amp; gửi lời chúc</button></div>
   </section>
   <section class="at2 pp-bg"><span class="deco" style="left:-113px;top:-79px;width:298px;height:298px;opacity:.17;rotate:20deg">${SOFT}</span><h2>Will you attend?</h2><p>Vui lòng xác nhận để chúng mình chuẩn bị đón tiếp bạn chu đáo nhất.</p>${rsvp}</section>
-  ${v.gifts.length ? `<section class="gq pp-bg">${gifts}<p>Sự hiện diện của bạn là món quà quý giá nhất đối với chúng tôi</p></section>` : ''}
+  ${v.gifts.length ? `<section class="gq pp-bg"><h2 class="gq-t" data-anim="fadeInUp">Hộp mừng cưới</h2>${gifts}<p>Sự hiện diện của bạn là món quà quý giá nhất đối với chúng tôi</p></section>` : ''}
   <footer class="ft">${endP ? img(endP, alt) : ''}<div class="bd"><h2>Thank you</h2><p>Cảm ơn bạn đã dành tình cảm cho chúng mình! Sự hiện diện của bạn là món quà quý giá nhất, khiến ngày trọng đại của chúng mình thêm trọn vẹn và đáng nhớ.</p><small>${g.name} &amp; ${b.name}${v.hasDate ? ` · ${v.day}.${v.month}.${v.yearStr}` : ''}</small></div></footer>
 </div>
 ${JS}`;

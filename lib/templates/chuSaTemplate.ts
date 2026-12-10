@@ -165,7 +165,7 @@ export function renderChuSaHtml(config: WeddingConfig, guestName = 'Quý Khách'
   <p class="sh">Xác nhận tham dự</p>
   <p class="ask c">${v.guest} có thể gửi thông tin tham dự<br/>để cô dâu chú rể chuẩn bị chu đáo hơn.</p>
   <div class="rsvp-box" data-anim="fadeInUp">${rsvpHtml(v)}</div>
-  ${v.gifts.length ? `<p class="sh">Thông tin mừng cưới</p><p class="ask c">Nếu không thể tham dự,<br/>quý vị có thể gửi lời chúc qua thông tin bên dưới.<br/>Gia đình xin chân thành cảm ơn.</p>
+  ${v.gifts.length ? `<p class="sh">Hộp mừng cưới</p><p class="ask c">Sự hiện diện của bạn là món quà quý giá nhất đối với chúng tôi</p>
   <div class="c"><div class="tabs" role="tablist">${v.gifts.slice(0, 2).map((x, i) => `<button type="button" role="tab" data-tab="${i}" aria-selected="${i === 0}">${i === 0 ? 'Nhà trai' : 'Nhà gái'}</button>`).join('')}</div></div>
   ${v.gifts.slice(0, 2).map((x, i) => `<div class="acc c" data-pane="${i}"${i ? ' hidden' : ''}><p>${x.owner || x.label}</p><p>${x.bank} <b>${x.number}</b></p>${x.qr ? `<img src="${x.qr}" alt="Mã QR ${x.bank}" loading="lazy"/>` : ''}<button type="button" class="gift-copy" data-copy="${x.number}">Sao chép</button></div>`).join('')}` : ''}
   <p class="bof c" data-anim="fadeIn"><small>THE</small><b>Beginning</b><i>of</i> <b style="display:inline">Forever</b></p>

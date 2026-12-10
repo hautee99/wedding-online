@@ -1,4 +1,4 @@
-import { InviteDetails, PersonInfo, WeddingConfig } from '../types';
+import { InviteDetails, PartyInfo, PersonInfo, WeddingConfig } from '../types';
 import { esc, escDeep, lunarText } from './shared';
 import { KEEP_CLIP_JS, parseClip } from '../musicClip';
 import { INVITATION_SVG, RINGS_SVG } from './weddingIcons';
@@ -1140,6 +1140,7 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
       padding: 0 16px;
       z-index: 10;
     }
+    .gift-box-note { max-width: 300px; margin: -6px auto 18px; text-align: center; font-family: 'Cormorant Garamond', serif; font-size: 17px; line-height: 1.5; color: var(--cv-gold-hi, #f3dfa6); }
     .gift-box-heading {
       font-family: var(--font-family-display);
       font-size: 2.1rem;
@@ -2725,6 +2726,8 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
     <!-- CARD 2: THÔNG TIN TIỆC CƯỚI -->
     <div class="oriental-bracket-card">
       <h3 class="card-title-red">Tiệc cưới</h3>
+      <!-- PARTY_TABS -->
+      <!-- PARTY_A -->
       <div class="event-time-heading">Tiệc cưới bắt đầu lúc</div>
       
       <div class="time-day-row">
@@ -2757,6 +2760,7 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
         </div>
       </div>
 
+      <!-- /PARTY_A -->
       <!-- Countdown -->
       <div class="countdown-heading">Ngày vui còn</div>
       <div class="countdown-wrapper" id="countdown-timer">
@@ -2779,11 +2783,13 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
       </div>
 
       <!-- Venue & Directions -->
+      <!-- PARTY_B -->
       <div class="venue-title-bold">Trung Tâm Tiệc Cưới Sen Vàng Palace</div>
       <div class="venue-address-text">TP. Việt Trì, Tỉnh Phú Thọ</div>
       <a href="https://maps.google.com/?q=Sen+Vang+Palace+Phu+Tho" target="_blank" class="btn-maps-link">
         <i class="fa-solid fa-map-location-dot"></i> Xem Chỉ Đường
       </a>
+      <!-- /PARTY_B -->
     </div>
 
     <!-- PHOTO_LANTERNS -->
@@ -2937,7 +2943,8 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
 
     <!-- 4. HỘP QUÀ MỪNG (Bao lì xì mừng cưới & Popup QR) -->
     <section class="gift-box-section">
-      <h2 class="gift-box-heading">Hộp quà mừng</h2>
+      <h2 class="gift-box-heading">Hộp mừng cưới</h2>
+      <p class="gift-box-note">Sự hiện diện của bạn là món quà quý giá nhất đối với chúng tôi</p>
 
       <button type="button" aria-label="Mở hộp mừng cưới" class="ienv-btn" onclick="openGiftBox(this)">
         <div class="gift3d" id="gift3d" aria-hidden="true"></div>
@@ -4127,8 +4134,82 @@ export function renderDynamicSongHyHtml(rawConfig: WeddingConfig, rawGuestName: 
     html = html.replace('<span>Thứ Hai</span>', `<span>${['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'][weddingDate.getDay()]}</span>`);
     html = html.replace('(tức ngày 27 tháng 11 năm Bính Ngọ)', lunarText(weddingDate));
   }
-  return withMusic(invite ? applyInvite(html, config, invite, weddingDateStr) : html, config.music || '');
+  if (invite) html = applyInvite(html, config, invite, weddingDateStr);
+  // Tiệc nhà gái: thiệp thật lấy từ invite.brideParty, thiệp mẫu / cấu hình cũ lấy ceremonyBride hoặc tiệc mẫu
+  const bp = invite ? invite.brideParty : undefined;
+  const cb = config.ceremonyBride;
+  const brideParty: PartyInfo | null = invite
+    ? bp && (bp.venue || bp.address) ? bp : null
+    : cb && (cb.venue || cb.address)
+      ? { date: '', time: /\b(\d{1,2}:\d{2})\b/.exec(cb.time || '')?.[1] || '', venue: cb.venue, address: cb.address, mapUrl: cb.mapUrl }
+      : { date: '', time: '10:00', venue: 'Tư Gia Nhà Gái', address: 'Số 68 Phố Huế, Hai Bà Trưng, Hà Nội', mapUrl: 'https://maps.google.com/?q=68+Pho+Hue+Hai+Ba+Trung+Ha+Noi' };
+  html = withParties(html, brideParty, isValidDate ? weddingDate : new Date('2027-01-04T17:30:00'));
+  return withMusic(html, config.music || '');
 }
+
+const WEEKDAYS = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+
+/**
+ * Thẻ Tiệc cưới có hai nhà: thẻ chọn "Nhà Trai / Nhà Gái" đổi giờ, ngày, âm lịch và địa điểm; đếm ngược dùng chung.
+ * Không có tiệc nhà gái riêng thì chỉ bỏ dấu đánh dấu. Dữ liệu `party` đã được escape.
+ */
+function withParties(html: string, party: PartyInfo | null, main: Date): string {
+  const strip = (h: string) => h.replace(/\s*<!-- \/?PARTY_[A-Z]+ -->/g, '');
+  const A = /<!-- PARTY_A -->([\s\S]*?)<!-- \/PARTY_A -->/;
+  const B = /<!-- PARTY_B -->([\s\S]*?)<!-- \/PARTY_B -->/;
+  if (!party) return strip(html);
+  const d = /^\d{4}-\d{2}-\d{2}$/.test(party.date) ? new Date(`${party.date}T${party.time || '00:00'}:00`) : main;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const brideA = `
+      <div class="event-time-heading">Tiệc bắt đầu lúc</div>
+      <div class="time-day-row">${party.time ? `<span>${party.time}</span>` : ''}<span>${WEEKDAYS[d.getDay()]}</span></div>
+      <div class="giant-date-display party-date">
+        <div class="giant-day-num">${pad(d.getDate())}</div>
+        <div class="giant-date-sep"></div>
+        <div class="giant-month-year">
+          <div class="giant-month-text">Tháng ${pad(d.getMonth() + 1)}</div>
+          <div class="giant-year-text">${d.getFullYear()}</div>
+        </div>
+      </div>
+      <div class="lunar-date-text">${lunarText(d)}</div>
+`;
+  const brideB = `
+      ${party.venue ? `<div class="venue-title-bold">${party.venue}</div>` : ''}
+      ${party.address ? `<div class="venue-address-text">${party.address}</div>` : ''}
+      ${/^https:\/\//.test(party.mapUrl) ? `<a href="${party.mapUrl}" target="_blank" rel="noopener" class="btn-maps-link"><i class="fa-solid fa-map-location-dot"></i> Xem Chỉ Đường</a>` : ''}
+`;
+  const panel = (id: string, side: string, inner: string, on: boolean) =>
+    `<div class="party-panel" id="${id}" data-party="${side}" role="tabpanel" aria-labelledby="party-tab-${side}"${on ? '' : ' hidden'}>${inner}</div>`;
+  const tabs = `<div class="party-tabs" role="tablist" aria-label="Xem tiệc của nhà trai hoặc nhà gái">${[
+    ['trai', 'Nhà Trai'],
+    ['gai', 'Nhà Gái'],
+  ]
+    .map(([k, t], i) => `<button type="button" role="tab" class="party-tab" id="party-tab-${k}" data-party-tab="${k}" aria-controls="party-a-${k} party-b-${k}" aria-selected="${i ? 'false' : 'true'}" tabindex="${i ? -1 : 0}">${t}</button>`)
+    .join('')}<span class="party-tabs-ink" aria-hidden="true"></span></div>`;
+  html = html.replace('<!-- PARTY_TABS -->', () => tabs);
+  html = html.replace(A, (_m, a: string) => panel('party-a-trai', 'trai', a.replace('Tiệc cưới bắt đầu lúc', 'Tiệc bắt đầu lúc'), true) + panel('party-a-gai', 'gai', brideA, false));
+  html = html.replace(B, (_m, b: string) => panel('party-b-trai', 'trai', b, true) + panel('party-b-gai', 'gai', brideB, false));
+  return html.replace('</head>', () => `<style>${PARTY_CSS}</style></head>`).replace('</body>', () => `<script>${PARTY_JS}</script></body>`);
+}
+
+const PARTY_CSS = `
+.party-tabs{position:relative;display:grid;grid-template-columns:1fr 1fr;width:min(100%,260px);margin:0 auto 22px;padding:4px;border-radius:999px;background:#fffaf0;box-shadow:inset 0 0 0 1px rgba(184,145,74,.55),0 6px 16px -10px rgba(90,20,30,.35)}
+.party-tab{position:relative;z-index:1;min-height:44px;border:0;border-radius:999px;background:none;font:600 14px/1 'Cormorant Garamond',serif;letter-spacing:.2em;text-indent:.2em;text-transform:uppercase;color:#85642a;cursor:pointer;transition:color .35s ease}
+.party-tab[aria-selected=true]{color:#f7e6c2}
+.party-tab:focus-visible{outline:2px solid #7a1521;outline-offset:3px}
+.party-tabs-ink{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:linear-gradient(180deg,#8f1d2a,#6a121d);box-shadow:inset 0 0 0 1px rgba(236,208,154,.6),inset 0 0 0 3px #7a1521,inset 0 0 0 4px rgba(236,208,154,.3),0 6px 14px -6px rgba(70,6,16,.6);transition:translate .45s cubic-bezier(.3,.7,.2,1)}
+.party-tabs[data-on=gai] .party-tabs-ink{translate:100% 0}
+.party-panel.is-in{animation:partyIn .6s cubic-bezier(.2,.7,.2,1) both}
+@keyframes partyIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.party-panel[data-party=gai] .giant-date-display,.party-panel[data-party=gai] .venue-title-bold,.party-panel[data-party=gai] .venue-address-text{opacity:1!important;transform:none!important}
+@media (prefers-reduced-motion:reduce){.party-tabs-ink{transition:none}.party-panel.is-in{animation:none}}
+`;
+
+const PARTY_JS = `(function(){var tl=document.querySelector('.party-tabs');if(!tl)return;var tabs=[].slice.call(tl.querySelectorAll('[role=tab]'));
+function pick(t,focus){var k=t.getAttribute('data-party-tab');tl.setAttribute('data-on',k);tabs.forEach(function(x){var on=x===t;x.setAttribute('aria-selected',on?'true':'false');x.tabIndex=on?0:-1});
+document.querySelectorAll('.party-panel').forEach(function(p){var on=p.getAttribute('data-party')===k;if(on&&p.hidden){p.hidden=false;p.classList.remove('is-in');void p.offsetWidth;p.classList.add('is-in')}else if(!on)p.hidden=true});
+if(focus)t.focus();if(window.ScrollTrigger)window.ScrollTrigger.refresh()}
+tabs.forEach(function(t,i){t.addEventListener('click',function(){pick(t)});t.addEventListener('keydown',function(e){var n=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(e.key==='Home')n=-i;if(e.key==='End')n=tabs.length-1-i;if(!n&&e.key!=='Home')return;e.preventDefault();pick(tabs[(i+n+tabs.length)%tabs.length],true)})})})();`;
 
 /** Thiệp do cặp đôi tự làm: thay hết phần còn cố định trong mẫu, phần nào chưa có thì ẩn. */
 function applyInvite(html: string, config: WeddingConfig, v: InviteDetails, date: string): string {
@@ -4148,7 +4229,7 @@ function applyInvite(html: string, config: WeddingConfig, v: InviteDetails, date
   swap('Trung Tâm Tiệc Cưới Sen Vàng Palace', v.venue);
   swap('TP. Việt Trì, Tỉnh Phú Thọ', v.address);
   if (/^https:\/\//.test(v.mapUrl)) swap('https://maps.google.com/?q=Sen+Vang+Palace+Phu+Tho', v.mapUrl);
-  else hide.push('.btn-maps-link');
+  else swap(/<a href="https:\/\/maps\.google\.com\/\?q=Sen\+Vang\+Palace\+Phu\+Tho"[\s\S]*?<\/a>/, '');
 
   const rows = v.schedule
     .map((r) => `<div class="timeline-row-v2"><div class="timeline-time-col"><span class="timeline-time-text">${r.time}</span></div><div class="timeline-center-dot"></div><div class="timeline-desc-col">${r.title}</div></div>`)

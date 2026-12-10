@@ -1,5 +1,5 @@
 import type { WeddingConfig } from '../types';
-import { buildView, countdownHtml, documentHtml, HEART_PATH, hySeal, img, mapHtml, photoQueue, rsvpHtml } from './shared';
+import { buildView, giftBoxHtml, countdownHtml, documentHtml, HEART_PATH, hySeal, img, mapHtml, photoQueue, rsvpHtml } from './shared';
 
 /**
  * Mẫu Hỷ Ren Đỏ, dựng lại 1:1 theo mẫu ZenLove "thiep-cuoi-68-pre" (đo ở khổ 375px, cao 4364px):
@@ -152,6 +152,7 @@ export function renderHyRenDoHtml(config: WeddingConfig, guestName = 'Quý Khác
   ${pc ? `<span class="pc" data-anim="fadeInUp">${img(pc, alt)}${countdownHtml(v)}</span>` : countdownHtml(v)}
   ${SWIRL}
   <div class="rsvp-box" data-anim="fadeInUp">${rsvpHtml(v)}</div>
+  ${giftBoxHtml(v)}
   ${alb.length ? `<h2 class="at sc c" data-anim="fadeIn">Album ảnh cưới</h2><div class="alb">${alb.map((x, i) => `<span data-anim="${i % 2 ? 'fadeInRight' : 'fadeInLeft'}">${img(x, alt)}</span>`).join('')}</div>` : ''}
   ${endP ? `<span class="endp" data-anim="fadeInUp">${img(endP, alt)}</span>` : ''}
   <p class="ty c" data-anim="fadeIn">Cảm ơn!</p>

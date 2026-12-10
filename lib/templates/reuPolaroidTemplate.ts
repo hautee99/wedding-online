@@ -194,7 +194,7 @@ export function renderReuPolaroidHtml(config: WeddingConfig, guestName = 'Quý K
   ${endP ? `<div class="endp" data-anim="fadeIn">${img(endP, alt)}</div>` : ''}
   <p class="ask c" data-anim="fadeInUp">Vui lòng điền xác nhận để chúng mình đón tiếp và chuẩn bị được chu đáo hơn<br/>Trân trọng!</p>
   <div class="archc" data-anim="fadeInUp"><p class="rk c">R.S.V.P.</p>${rsvpHtml(v)}</div>
-  ${v.gifts.length ? `<button type="button" class="giftb" data-anim="fadeInUp" data-gift-toggle aria-expanded="false" aria-controls="gift-list"><span class="a-wobble" style="position:absolute;top:-40px;left:50%;width:100px;height:100px;margin-left:-50px">${GIFTBOX}</span>Gửi Quà Mừng</button><div class="gift-list" id="gift-list">${giftsHtml(v)}</div>` : ''}
+  ${v.gifts.length ? `<button type="button" class="giftb" data-anim="fadeInUp" data-gift-toggle aria-expanded="false" aria-controls="gift-list"><span class="a-wobble" style="position:absolute;top:-40px;left:50%;width:100px;height:100px;margin-left:-50px">${GIFTBOX}</span>Hộp Mừng Cưới</button><div class="gift-list" id="gift-list">${giftsHtml(v)}</div>` : ''}
   <div class="thx" data-anim="fadeInUp"><h2>Lời Cảm Ơn</h2><p>Trân trọng cảm ơn ${v.guest} đã dành thời gian đến chung vui và chúc phúc cho chúng tôi. Sự hiện diện của ${v.guest} là niềm vinh hạnh và hạnh phúc lớn lao của gia đình chúng tôi.</p></div>
 </div>`;
 

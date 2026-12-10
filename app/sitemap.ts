@@ -1,8 +1,9 @@
 import { MetadataRoute } from 'next';
 import { DEFAULT_CONFIG } from '@/lib/defaultData';
+import { SITE_URL } from '@/lib/site';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://dungautomation-dev.github.io/thiepcuoionline';
+  const baseUrl = SITE_URL;
 
   const guestRoutes: MetadataRoute.Sitemap = Object.keys(DEFAULT_CONFIG.guestMap).map((slug) => ({
     url: `${baseUrl}/to/${slug}`,

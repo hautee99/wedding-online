@@ -44,20 +44,16 @@ export interface AuthState {
   isAuthenticated: boolean;
 }
 
-export function isEmailAdmin(email?: string | null): boolean {
-  if (!email) return false;
-  // Danh sách admin chỉ lấy từ biến môi trường NEXT_PUBLIC_ADMIN_EMAILS
-  const list = (process.env.NEXT_PUBLIC_ADMIN_EMAILS || '')
-    .split(',')
-    .map((e) => e.trim().toLowerCase())
-    .filter(Boolean);
+/** Tài khoản Google duy nhất được quyền quản trị. */
+export const ADMIN_EMAIL = 'phamxuanhaudevit@gmail.com';
 
-  return list.includes(email.trim().toLowerCase());
+export function isEmailAdmin(email?: string | null): boolean {
+  return Boolean(email) && String(email).trim().toLowerCase() === ADMIN_EMAIL;
 }
 
 export function toClientUser(user: User): ClientUser {
   const linked = Array.isArray(user.linkedAccounts) ? user.linkedAccounts : [];
-  const isAdmin = isEmailAdmin(user.email) || user.role === 'admin';
+  const isAdmin = isEmailAdmin(user.email);
   return {
     id: user.id,
     name: user.name,

@@ -205,7 +205,7 @@ export function renderTrangBacHtml(config: WeddingConfig, guestName = 'Quý Khá
   <ul class="tips" data-anim="fadeInUp">${TIPS.map((t) => `<li>${t}</li>`).join('')}</ul>
   <div class="rsvp-box" data-anim="fadeInUp">${rsvpHtml(v)}</div>
   ${v.gifts.length ? `${ENVS}<div class="qrcard" data-anim="zoomIn"><b>${v.gifts[0].owner || 'Mừng cưới'}</b>${v.gifts[0].qr ? `<img src="${v.gifts[0].qr}" alt="Mã QR mừng cưới" style="width:110px;height:110px;margin:0 auto" loading="lazy"/>` : ''}<button type="button" data-gift-toggle aria-expanded="false" aria-controls="gift-list">Xem thông tin mừng cưới</button></div>
-  <p class="c" style="font-size:9px;margin-top:8px">Quét mã QR để gửi quà mừng tới<br/>chúng mình nhé</p>
+  <p class="c" style="font-size:9px;margin-top:8px">Hộp mừng cưới</p>
   <div class="gift-list" id="gift-list">${giftsHtml(v)}</div>` : ''}
   <p class="verse c" data-anim="fadeInUp">Non sông một chặng đường dài<br/>Ba sinh hữu hạnh, duyên này thành đôi.<br/>Tiệc vui ngắn ngủi mà thôi<br/>Nếu điều sơ suất, mong người lượng thương.</p>
   <div class="thx" data-anim="fadeIn">${COUPLE_LINE}<p class="tt">THANK YOU</p></div>

@@ -1,12 +1,12 @@
 import type { WeddingConfig } from '../types';
 import { buildView, countdownHtml, documentHtml, giftsHtml, HEART_PATH, img, photoQueue, rsvpHtml, waxSeal } from './shared';
-import { FALL_CSS, GATE_CSS, gateHtml, giftBoxSvg, heartFallHtml, initials, MONTHS_EN, monthTable, PAPER, SAMPLE_WISHES, SEAL_RINGS } from './motdoiKit';
+import { FALL_CSS, GATE_CSS, gateHtml, giftBoxSvg, heartFallHtml, initials, MONTHS_EN, monthTable, PAPER, SEAL_RINGS } from './motdoiKit';
 
 /**
  * Mẫu Duyên Dáng 04, dựng lại 1:1 theo mẫu "Duyên dáng 04" của motdoi.com.vn (đo ở khổ 375px, cao 8787px):
  * bìa gấp đôi giấy ngà có "Save THE DATE" và dấu sáp vàng hai nhẫn, chạm để hai cánh trượt ra; tim hồng rơi;
- * ảnh bìa "We're getting married" chữ viết tay trắng, tên đôi và ngày; vòng chữ lồng; "We will become husband and
- * wife in" đếm ngược dạng 93 : 17 : 7 : 28; phong bì có hai ảnh polaroid nghiêng, nhành hoa và dấu sáp; ảnh
+ * ảnh bìa "We're getting married" chữ viết tay trắng, tên đôi và ngày; vòng chữ lồng; "Đếm ngược ngày về chung một
+ * nhà" đếm ngược dạng 93 : 17 : 7 : 28; phong bì có hai ảnh polaroid nghiêng, nhành hoa và dấu sáp; ảnh
  * "SAVE the DATE"; hai họ; nút Nhà gái / Nhà trai đổi lễ; thân mời, tên đôi "and"; Lễ vu quy / Tiệc cưới có nút chỉ
  * đường nhịp đập; dress code ba chấm màu; mép giấy xé; The story of love với ảnh polaroid chú rể / cô dâu; dải phim
  * chạy ngang; The Album Of Love; lưới ảnh hai cột; lịch "2027" chồng chữ tháng viết tay, tim ngày cưới nhịp đập;
@@ -22,18 +22,26 @@ export const DUYEN_DANG_PASTEL_ID = 'duyen-dang-pastel';
 const rgb = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(',');
 
 const FONTS = 'family=Lora:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Inter:wght@400;500;600&family=Ms+Madi&family=Cormorant+Garamond:wght@400;500';
+const FF = "--lo:'Lora',serif;--in:'Inter',sans-serif;--hs:'Ms Madi',cursive;--er:'Cormorant Garamond',serif";
+/** Pastel: chữ ký Pinyon Script, tiêu đề Playfair Display, thân EB Garamond, nhãn Montserrat (đều có dấu tiếng Việt). */
+const FONTS_PASTEL = 'family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Montserrat:wght@400;500;600&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,400;0,500;1,400';
+const FF_PASTEL = "--lo:'EB Garamond',serif;--in:'Montserrat',sans-serif;--hs:'Pinyon Script',cursive;--er:'Playfair Display',serif";
 
 
 interface Theme {
   id: string; g: string; gd: string; page: string; body: string; soft: string; text2: string; film: string; footer: string; ftTitle: string;
   flower: [string, string, string, string]; env: [string, string, string, string, string]; seal: [string, string, string];
   gift: [string, string, string]; fall: string; gate: string; dress: [string, string, string];
+  fonts: string; ff: string;
+  /** Bìa có ảnh vòm và dấu sáp, cắt đôi theo hai cánh cửa. */
+  cover?: boolean;
 }
 
 const GOLD: Theme = {
   id: 'duyen-dang-04', g: '#928362', gd: '#665a40', page: '#f3f0eb', body: '#e9e4dc', soft: '#71695d', text2: '#655d50', film: 'rgba(116,76,44,.16)', footer: '#302b20', ftTitle: '#f4e1b8',
   flower: ['#f2e4c4', '#c8a96a', '#d9c08a', '#a98d55'], env: ['#ece4d6', '#e3d8c6', '#f1eadf', '#f6f0e7', '#d8ccb7'], seal: ['#c9a85c', '#8d6f2e', '#f0dc9c'],
   gift: ['#f6efe4', '#ece2d2', '#8a6a46'], fall: '#e58a9a', gate: '#f4f0e8', dress: ['#ffffff', '#d9c7b8', '#8f1d2c'],
+  fonts: FONTS, ff: FF,
 };
 
 /** Bản hồng phấn "Duyên dáng Pastel": cùng bố cục, đổi sang hồng tím #9c4565, phong bì và hoa hồng phấn. */
@@ -41,10 +49,11 @@ const PASTEL: Theme = {
   id: 'duyen-dang-pastel', g: '#9c4565', gd: '#713149', page: '#fcf4f3', body: '#f1e2e4', soft: '#7b626a', text2: '#7b626a', film: 'rgba(156,88,88,.14)', footer: '#321b27', ftTitle: '#fbcad9',
   flower: ['#f7c6d4', '#d77f9c', '#eaa9bd', '#b25a78'], env: ['#f3cbd5', '#eebac8', '#f6d4dd', '#f9e0e7', '#e3a9b8'], seal: ['#eeb0b4', '#c27a80', '#fbdcdc'],
   gift: ['#fdf2f5', '#f8e2e9', '#c9677f'], fall: '#ee9cb2', gate: '#fbf1f1', dress: ['#ffffff', '#f3d6dc', '#9c4565'],
+  fonts: FONTS_PASTEL, ff: FF_PASTEL, cover: true,
 };
 
 const css = (T: Theme) => `
-:root{--gr:${rgb(T.g)};--g:${T.g};--gd:${T.gd};--lo:'Lora',serif;--in:'Inter',sans-serif;--hs:'Ms Madi',cursive;--er:'Cormorant Garamond',serif}
+:root{--gr:${rgb(T.g)};--g:${T.g};--gd:${T.gd};${T.ff}}
 body{background:${T.body};font-family:var(--lo);color:var(--g)}
 .page{position:relative;background:${T.page} ${PAPER};overflow:hidden}
 .c{text-align:center}
@@ -78,7 +87,7 @@ ${GATE_CSS}${FALL_CSS}
 .env{position:relative;height:479px;margin:46px 16px 0}
 .env .bk{position:absolute;left:0;right:0;bottom:0;height:250px}
 .env .bk svg,.env .fl svg{width:100%;height:100%;display:block}
-.env .pol{position:absolute;background:#fff;border:4px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.16)}
+.env .pol{position:absolute;z-index:1;background:#fff;border:4px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.16)}
 .env .pol img{width:100%;height:100%;object-fit:cover;display:block}
 .env .fr{position:absolute;left:0;right:0;bottom:0;height:150px;z-index:2}
 .env .fr svg{width:100%;height:100%;display:block}
@@ -169,11 +178,6 @@ ${GATE_CSS}${FALL_CSS}
 .gbk .hd small{font-size:12px;letter-spacing:.96px;color:#8b8376}
 .gbk .pad{display:grid;place-items:center;height:460px;margin-top:12px;background:#f8f2e9;border:1px solid rgba(var(--gr),.28);box-shadow:inset 0 0 26px rgba(91,72,43,.08);font-style:italic;font-size:14px;color:rgba(112,104,93,.68)}
 .btn{display:block;width:100%;margin-top:12px;height:45px;border:1px solid var(--g);background:var(--g);color:#fff;font-family:var(--lo);font-size:16px;letter-spacing:1.76px;text-transform:uppercase;cursor:pointer}
-.wish{margin:12px 20px 0;padding:14px 15px;background:rgba(255,255,255,.76);border:1px solid rgba(var(--gr),.2);box-shadow:0 5px 15px rgba(82,68,43,.05)}
-.wish .hd{display:flex;justify-content:space-between}
-.wish strong{font-size:14px;line-height:21px}
-.wish time{font-size:12px;color:#9a9184}
-.wish p{font-size:14px;line-height:23.1px;color:${T.text2};margin-top:6px}
 .lab{font-size:13px;line-height:19.5px;letter-spacing:2.21px;text-transform:uppercase;color:${T.soft};text-align:center;margin-top:110px}
 .rsvp-box{margin:28px 20px 0;padding:20px 17px;background:rgba(255,255,255,.76);border:1px solid rgba(var(--gr),.42);box-shadow:0 10px 24px rgba(75,61,38,.1)}
 .rsvp{gap:10px;color:${T.text2}}
@@ -198,6 +202,103 @@ ${GATE_CSS}${FALL_CSS}
 .ft h2{font-family:var(--hs);font-weight:400;font-size:54px;line-height:54px;color:${T.ftTitle}}
 .ft p{font-style:italic;font-size:16px;line-height:24.8px;margin-top:8px}
 .ft small{display:block;font-weight:500;font-size:11px;line-height:16.5px;letter-spacing:1.1px;text-transform:uppercase;color:#fff;margin-top:16px}
+/* Chuyển động thêm: chữ viết tay hiện dần, ảnh polaroid rơi xuống, ảnh trượt ra khỏi phong bì, gợi ý thao tác */
+@keyframes g4Write{from{opacity:0;clip-path:inset(-20% 100% -20% 0)}20%{opacity:1}to{opacity:1;clip-path:inset(-20% -4% -20% 0)}}
+@keyframes g4Ken{from{transform:scale(1.14)}to{transform:none}}
+@keyframes g4Seal{0%,100%{scale:1}50%{scale:1.06}}
+@keyframes g4Ring{from{opacity:.75;transform:scale(.9)}to{opacity:0;transform:scale(1.55)}}
+@keyframes g4Hint{0%,100%{opacity:1;transform:none}50%{opacity:.72;transform:translateY(-4px)}}
+@keyframes g4Cue{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+@keyframes g4Out{from{opacity:0;transform:translateY(150px)}to{opacity:1;transform:none}}
+@keyframes g4Stamp{from{opacity:0;transform:scale(1.7)}60%{opacity:1;transform:scale(.94)}to{opacity:1;transform:none}}
+@keyframes g4Sway{0%,100%{transform:rotate(0)}50%{transform:rotate(-3deg)}}
+@keyframes g4DropL{from{opacity:0;transform:translate(-60px,-40px) rotate(-14deg) scale(1.08)}to{opacity:1;transform:none}}
+@keyframes g4DropR{from{opacity:0;transform:translate(60px,-40px) rotate(14deg) scale(1.08)}to{opacity:1;transform:none}}
+@keyframes g4Pop{from{opacity:0;transform:scale(.3)}70%{transform:scale(1.12)}to{opacity:1;transform:none}}
+@keyframes g4Line{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes g4Dot{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.55)}50%{box-shadow:0 0 0 6px rgba(255,255,255,0)}}
+@keyframes g4Tick{from{opacity:.2;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes g4Nudge{0%,100%{transform:none}50%{transform:translateX(6px)}}
+[data-anim="g4Write"].in{animation-name:g4Write;animation-duration:2s;animation-timing-function:cubic-bezier(.6,.1,.3,1)}
+[data-anim="g4DropL"].in{animation-name:g4DropL;animation-duration:1.3s;animation-timing-function:cubic-bezier(.2,.8,.25,1)}
+[data-anim="g4DropR"].in{animation-name:g4DropR;animation-duration:1.3s;animation-timing-function:cubic-bezier(.2,.8,.25,1)}
+.g4-hint{position:absolute;left:0;right:0;bottom:max(44px,calc(env(safe-area-inset-bottom) + 28px));z-index:3;margin:0;text-align:center;font-family:var(--er);font-weight:500;font-size:14px;line-height:20px;letter-spacing:.28em;text-transform:uppercase;color:var(--gd);pointer-events:none;animation:g4Hint 2.4s ease-in-out infinite;transition:opacity .4s ease}
+.is-open .g4-hint{opacity:0;animation:none}
+html:not(.is-open) .md-gate .md-seal{animation:g4Seal 2.4s ease-in-out infinite}
+.md-gate .md-seal::before{content:"";position:absolute;inset:6px;border-radius:50%;border:1.5px solid ${T.seal[0]};animation:g4Ring 2.4s ease-out infinite;pointer-events:none}
+.is-open .md-gate .md-seal::before{animation:none;opacity:0}
+.hero{overflow:hidden}
+.is-open .hero>img{animation:g4Ken 14s cubic-bezier(.2,.6,.3,1) both}
+.is-open .hero h1{animation:g4Write 2.2s cubic-bezier(.6,.1,.3,1) .5s both}
+.is-open .hero .tx{animation:none}
+.hero .tx>*{opacity:0}
+.is-open .hero .tx>*{animation:gRise 1.2s ease both}
+.is-open .hero .tx em{animation-delay:1.4s}.is-open .hero .tx b{animation-delay:1.7s}.is-open .hero .tx span{animation-delay:2s}
+.g4-cue{position:absolute;left:0;right:0;bottom:10px;z-index:1;display:flex;flex-direction:column;align-items:center;gap:2px;font-family:var(--in);font-size:12px;line-height:16px;letter-spacing:.2em;text-transform:uppercase;color:#fff;opacity:0;transition:opacity .8s ease 2.8s}
+.g4-cue svg{width:18px;height:18px;animation:g4Cue 1.8s ease-in-out infinite}
+.is-open .g4-cue{opacity:.92}
+.mono.in i{animation:gRise 1s ease .35s both}
+.mono.in i+i{animation-delay:.6s}
+.cd b{display:inline-block}
+.cd b.tick{animation:g4Tick .45s ease-out}
+.env .pol{opacity:0}
+.env.in .pol{animation:g4Out 1.5s cubic-bezier(.2,.8,.25,1) .45s both}
+.env.in .pol+.pol{animation-delay:.8s}
+.env .sl{opacity:0}
+.env.in .sl{animation:g4Stamp .8s ease-out 1.7s both}
+.env .fl svg{transform-origin:25% 100%;animation:g4Sway 7s ease-in-out infinite}
+.std{overflow:hidden}
+.std.in>img{animation:g4Ken 9s cubic-bezier(.2,.6,.3,1) both}
+.std h2{opacity:0}
+.std.in h2{animation:gRise 1.3s ease .5s both}
+.dc span{opacity:0}
+.dc.in span{animation:g4Pop .7s ease-out both}
+.dc.in span:nth-child(2){animation-delay:.15s}.dc.in span:nth-child(3){animation-delay:.3s}
+.grid span{overflow:hidden}
+.grid span.in img{animation:g4Ken 2.2s cubic-bezier(.2,.6,.3,1) both}
+.grid span:nth-child(even).in{animation-delay:.15s}
+.calw .m{opacity:0}
+.calw.in .m{animation:g4Write 1.8s cubic-bezier(.6,.1,.3,1) .5s both}
+.tline .trk::before{transform-origin:left;transform:scaleX(0)}
+.tline.in .trk::before{animation:g4Line 1.8s ease .4s both}
+.tline .it i{animation:g4Dot 2.4s ease-in-out infinite;animation-delay:var(--d,0s)}
+.g4-swipe{position:relative;z-index:1;display:flex;justify-content:center;align-items:center;gap:6px;margin-top:14px;font-family:var(--in);font-size:12px;line-height:16px;letter-spacing:.14em;text-transform:uppercase;color:#fff}
+.g4-swipe svg{width:16px;height:16px;animation:g4Nudge 1.6s ease-in-out infinite}
+.g4-tap{margin-top:12px;font-family:var(--er);font-weight:500;font-size:14px;line-height:20px;letter-spacing:.24em;text-transform:uppercase;text-align:center;color:var(--gd);animation:g4Hint 2.4s ease-in-out infinite}
+.gbx[aria-expanded=true]{animation:none}
+.gbx[aria-expanded=true]+.g4-tap{display:none}
+.gbx:focus-visible,.trk:focus-visible{outline:2px solid var(--gd);outline-offset:3px}
+.ft .tx p,.ft .tx small{opacity:0}
+.ft.in .tx p{animation:gRise 1.2s ease 1s both}.ft.in .tx small{animation:gRise 1.2s ease 1.4s both}
+${T.cover ? COVER_CSS : ''}`;
+
+/** Bìa ảnh của bản Pastel: cùng một cảnh đặt vào cả hai cánh, mỗi cánh cắt một nửa nên khi mở ảnh và dấu sáp tách đôi. */
+const COVER_CSS = `
+.md-gate .md-l{width:50%;overflow:hidden;box-shadow:none}
+.md-gate .md-r{overflow:hidden;box-shadow:none}
+.md-gate .md-l::after{content:"";position:absolute;top:0;bottom:0;right:0;width:1px;background:rgba(var(--gr),.18);z-index:2}
+.md-gate .md-std,.md-gate .md-std2,.md-gate .md-line,.md-gate .md-seal{display:none}
+.g4c{position:absolute;top:0;bottom:0;left:0;width:100vw;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 24px 92px;text-align:center;color:var(--gd)}
+.md-r .g4c{left:-50vw}
+.g4c .k{font-family:var(--in);font-weight:500;font-size:12px;line-height:16px;letter-spacing:.34em;text-transform:uppercase}
+.g4c .n{font-family:var(--hs);font-weight:400;font-size:clamp(34px,11vw,44px);line-height:1.2;color:var(--g);margin-top:8px;max-width:100%;text-wrap:balance}
+.g4c .n span{white-space:nowrap}
+.g4c .pw{position:relative;margin-top:16px}
+.g4c .ph{display:block;width:min(62vw,250px,33vh);aspect-ratio:3/4;border-radius:999px 999px 8px 8px;overflow:hidden;background:rgba(var(--gr),.12);box-shadow:0 0 0 6px #fff,0 0 0 7px rgba(var(--gr),.42),0 20px 38px rgba(113,49,73,.2)}
+.g4c .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.g4c .sl{position:absolute;left:calc(50% - 36px);bottom:-34px;width:72px;height:72px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.22))}
+.g4c .sl svg{width:100%;height:100%}
+html:not(.is-open) .g4c .sl{animation:g4Seal 2.4s ease-in-out infinite}
+.g4c .d{font-family:var(--er);font-size:19px;line-height:26px;letter-spacing:.24em;margin-top:52px}
+html:not(.is-open) .g4c .ph img{animation:g4Ken 12s cubic-bezier(.2,.6,.3,1) both}
+/* Cỡ chữ theo bộ font Pastel: Pinyon Script rộng hơn Ms Madi, EB Garamond nhỏ mắt hơn Lora */
+.hero h1{font-size:36px;line-height:52px}
+.calw .y{color:rgba(var(--gr),.22);font-family:var(--er);font-size:96px;line-height:96px}
+.calw .m{top:22px;font-size:54px;rotate:-3deg}
+.fam p{font-size:15px;line-height:24px}
+.inv{font-size:16px;line-height:24px}
+.ev .lu,.ev .lb,.ev .ad,.rsvp label,.rsvp fieldset,.rsvp legend{font-size:16px}
+.gp,.ft p{font-size:17px;line-height:26px}
 `;
 
 const HEART = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART_PATH}" fill="currentColor"/></svg>`;
@@ -226,12 +327,24 @@ const JS = `<script>(function(){
 document.querySelectorAll('[data-side]').forEach(function(b){b.addEventListener('click',function(){var k=b.getAttribute('data-side');document.querySelectorAll('[data-side]').forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false')});document.querySelectorAll('[data-for]').forEach(function(p){p.hidden=p.getAttribute('data-for')!==k&&p.getAttribute('data-for')!=='all'})})});
 var s=document.querySelector('[data-sign]');if(s)s.addEventListener('click',function(){var f=document.querySelector('.rsvp textarea');if(f){f.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(function(){f.focus()},500)}});
 var t=document.querySelector('.trk');if(t)t.style.setProperty('--w',t.scrollWidth+'px');
+if(window.MutationObserver&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))document.querySelectorAll('.cd [data-cd]').forEach(function(b){var last=b.textContent;new MutationObserver(function(){if(b.textContent===last)return;last=b.textContent;b.classList.remove('tick');void b.offsetWidth;b.classList.add('tick')}).observe(b,{childList:true,characterData:true,subtree:true})});
 })();</script>`;
+
+/** Bìa gấp đôi; bản có ảnh đặt cùng một cảnh vào hai cánh, cánh phải ẩn với trình đọc màn hình. */
+function coverGate(v: ReturnType<typeof buildView>, T: Theme, photo: string, alt: string): string {
+  let html = gateHtml(v, { paper: T.gate, ink: T.g, seal: T.seal, script: 'var(--hs)', serif: 'var(--er)' })
+    .replace('<button type="button" class="md-open"', '<p class="g4-hint" aria-hidden="true">Chạm để mở thiệp</p><button type="button" class="md-open"');
+  if (!T.cover) return html;
+  const scene = (hidden: boolean, id: string) => `<div class="g4c"${hidden ? ' aria-hidden="true"' : ''}><p class="k">Save the date</p><p class="n"><span>${v.groom.name}</span> <span>&amp; ${v.bride.name}</span></p><div class="pw"><span class="ph">${photo ? img(photo, hidden ? '' : alt, '', true) : ''}</span><span class="sl">${waxSeal(T.seal[0], T.seal[1], T.seal[2], SEAL_RINGS, id)}</span></div>${v.hasDate ? `<p class="d">${v.day} · ${v.month} · ${v.yearStr}</p>` : ''}</div>`;
+  html = html.replace(/(<div class="md-l"[^>]*>)/, `$1${scene(false, 'g4c-l')}`).replace(/(<div class="md-r"[^>]*>)/, `$1${scene(true, 'g4c-r')}`);
+  return html;
+}
 
 function renderGraceful(config: WeddingConfig, guestName: string, T: Theme): string {
   const v = buildView(config, guestName);
   const q = photoQueue(v, [v.photos.hero, v.photos.groom, v.photos.bride]);
   const hero = v.photos.hero || q.next();
+  const coverP = T.cover ? q.next() || hero : '';
   const env = q.take(2);
   const std = q.next();
   const groomP = v.photos.groom || q.next();
@@ -255,16 +368,17 @@ function renderGraceful(config: WeddingConfig, guestName: string, T: Theme): str
   const filmItems = film.length ? [...film, ...film].map((x) => `<span>${img(x, alt)}</span>`).join('') : '';
 
   const body = `
-${gateHtml(v, { paper: T.gate, ink: T.g, seal: T.seal, script: "'Ms Madi',cursive", serif: "'Cormorant Garamond',serif" })}
+${coverGate(v, T, coverP, alt)}
 ${heartFallHtml(T.fall)}
 <div class="page">
   <section class="hero" data-after-open>
     ${hero ? img(hero, alt, '', true) : ''}
     <h1>We're getting married</h1>
     <div class="tx"><em>Một tình yêu được khắc trên tim</em><b>${g.name} &amp; ${b.name}</b>${v.hasDate ? `<span>${v.day}.${v.month}.${v.yearStr}</span>` : ''}</div>
+    <span class="g4-cue" aria-hidden="true">Cuộn xuống<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
   </section>
   <span class="mono" role="img" aria-label="Logo tên viết tắt ${i1}${i2}" data-anim="zoomIn"><i>${i1}</i><i>${i2}</i></span>
-  <h3 class="wb c" style="font-weight:400" data-anim="fadeInUp">We will become<br/>Husband and wife in</h3>
+  <h3 class="wb c" style="font-weight:400" data-anim="fadeInUp">Đếm ngược<br/>ngày về chung một nhà</h3>
   ${countdownHtml(v)}
   <div class="env" data-anim="fadeInUp">
     <span class="fl">${magnolia(T.flower)}</span>
@@ -286,41 +400,40 @@ ${heartFallHtml(T.fall)}
   ${ceremony ? `${ev('Lễ Vu Quy', ceremony.time, 'Tư gia nhà gái', 'gai')}${ev('Lễ Thành Hôn', ceremony.time, 'Tư gia nhà trai', 'trai')}<div class="sep" aria-hidden="true"></div>` : ''}
   ${ev('Tiệc Cưới', v.time, v.venue, 'all').replace(' hidden', '')}
   <p class="inv c" style="margin-top:34px">Dress code</p>
-  <div class="dc" aria-label="Gợi ý màu trang phục"><span style="background:${T.dress[0]};border:1px solid rgba(24,24,27,.28)"></span><span style="background:${T.dress[1]}"></span><span style="background:${T.dress[2]}"></span></div>
+  <div class="dc" data-anim="fadeIn" aria-label="Gợi ý màu trang phục"><span style="background:${T.dress[0]};border:1px solid rgba(24,24,27,.28)"></span><span style="background:${T.dress[1]}"></span><span style="background:${T.dress[2]}"></span></div>
   <span class="torn" aria-hidden="true"></span>
   <div class="sec">
     <h2 class="sh" data-anim="fadeInUp">The story of love</h2>
     <section class="sto">
-      ${groomP ? `<span class="pp" style="left:2px;top:37px;width:209px;height:246px;rotate:-15deg" data-anim="fadeInLeft">${img(groomP, `Chú rể ${g.name}`)}</span>` : ''}
+      ${groomP ? `<span class="pp" style="left:2px;top:37px;width:209px;height:246px;rotate:-15deg" data-anim="g4DropL">${img(groomP, `Chú rể ${g.name}`)}</span>` : ''}
       <p class="lb" style="left:179px;top:54px" data-anim="fadeInRight"><em>Chú rể</em><b>${g.name}</b></p>
-      ${brideP ? `<span class="pp" style="left:171px;top:216px;width:194px;height:237px;rotate:10deg" data-anim="fadeInRight">${img(brideP, `Cô dâu ${b.name}`)}</span>` : ''}
+      ${brideP ? `<span class="pp" style="left:171px;top:216px;width:194px;height:237px;rotate:10deg" data-anim="g4DropR">${img(brideP, `Cô dâu ${b.name}`)}</span>` : ''}
       <p class="lb" style="left:10px;top:312px" data-anim="fadeInLeft"><em>Cô dâu</em><b>${b.name}</b></p>
     </section>
   </div>
   ${filmItems ? `<div class="film" aria-hidden="true"><div class="tr">${filmItems}</div></div>` : ''}
   ${grid.length ? `<section class="alb">
-    ${albP[0] ? `<span class="pp" style="left:99px;top:12px;width:251px;height:303px;rotate:-5deg" data-anim="fadeInRight">${img(albP[0], alt)}</span>` : ''}
+    ${albP[0] ? `<span class="pp" style="left:99px;top:12px;width:251px;height:303px;rotate:-5deg" data-anim="g4DropR">${img(albP[0], alt)}</span>` : ''}
     <p class="t1" data-anim="fadeInLeft"><em>The</em><b>Album</b></p>
-    ${albP[1] ? `<span class="pp" style="left:5px;top:214px;width:215px;height:254px;rotate:-8deg;z-index:1" data-anim="fadeInLeft">${img(albP[1], alt)}</span>` : ''}
+    ${albP[1] ? `<span class="pp" style="left:5px;top:214px;width:215px;height:254px;rotate:-8deg;z-index:1" data-anim="g4DropL">${img(albP[1], alt)}</span>` : ''}
     <span class="fo">${floral(T.flower[1])}</span>
     <p class="t2" data-anim="fadeInRight">Of Love</p>
   </section>
   <div class="grid">${grid.map((x, i) => `<span data-anim="${i % 2 ? 'fadeInRight' : 'fadeInLeft'}">${img(x, alt)}</span>`).join('')}</div>` : ''}
   ${v.hasDate ? `<div class="calw" data-anim="fadeInUp"><p class="y" aria-hidden="true">${v.yearStr}</p><p class="m" aria-hidden="true">${MONTHS_EN[v.monthIndex]}</p>${monthTable(v, HEART)}</div>` : ''}
-  ${v.schedule.length ? `<section class="tline">${tl ? img(tl, alt) : ''}<h2 data-anim="fadeIn">Timeline</h2><div class="trk" tabindex="0" aria-label="Lịch trình ngày cưới, vuốt ngang để xem thêm">${v.schedule.map((s, i) => `<div class="it">${T_ICONS[i % T_ICONS.length]}<i></i><b>${s.time}</b><p>${s.title}</p></div>`).join('')}</div></section>` : ''}
-  <h2 class="big" style="margin-top:34px" data-anim="fadeIn">Sổ lưu bút</h2>
+  ${v.schedule.length ? `<section class="tline" data-anim="fadeIn">${tl ? img(tl, alt) : ''}<h2>Timeline</h2><div class="trk" tabindex="0" aria-label="Lịch trình ngày cưới, vuốt ngang để xem thêm">${v.schedule.map((s, i) => `<div class="it" data-anim="fadeInUp" style="animation-delay:${(i % 3) * 0.18}s;--d:${(i * 0.4).toFixed(1)}s">${T_ICONS[i % T_ICONS.length]}<i></i><b>${s.time}</b><p>${s.title}</p></div>`).join('')}</div>${v.schedule.length > 3 ? `<p class="g4-swipe" aria-hidden="true">Vuốt ngang để xem thêm<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></p>` : ''}</section>` : ''}
+  <h2 class="big" style="margin-top:34px" data-anim="g4Write">Sổ lưu bút</h2>
   <p class="gp" style="margin-top:4px" data-anim="fadeInUp">Ký tên và gửi những lời chúc tốt đẹp nhất<br/>đến cô dâu chú rể trong ngày</p>
   <div class="gbk" data-anim="fadeInUp"><p class="hd"><span>Những dấu yêu ở lại</span><small>${v.real ? '' : '0 chữ ký'}</small></p><div class="pad">Chữ ký đầu tiên đang chờ bạn</div><button type="button" class="btn" data-sign>Ký tên &amp; gửi lời chúc</button></div>
-  ${v.real ? '' : SAMPLE_WISHES.map(([n, d, m]) => `<article class="wish" data-anim="fadeInUp"><p class="hd"><strong>${n}</strong><time>${d}</time></p><p>${m}</p></article>`).join('')}
   <p class="lab">Xác nhận tham dự</p>
-  <h2 class="big" style="margin-top:12px" data-anim="fadeIn">Trân trọng đón tiếp!</h2>
+  <h2 class="big" style="margin-top:12px" data-anim="g4Write">Trân trọng đón tiếp!</h2>
   <div class="rsvp-box" data-anim="fadeInUp">${rsvpHtml(v)}</div>
-  ${v.gifts.length ? `<h2 class="big" style="margin-top:96px" data-anim="fadeIn">Hộp mừng cưới</h2><p class="gp" data-anim="fadeInUp">Sự hiện diện của bạn là món quà quý giá nhất đối với chúng tôi</p><button type="button" class="gbx" data-gift-toggle aria-expanded="false" aria-controls="gift-list" aria-label="Mở hộp mừng cưới">${giftBoxSvg(T.gift[0], T.gift[1], T.gift[2])}</button><div class="gift-list" id="gift-list">${giftsHtml(v)}</div>` : ''}
-  <footer class="ft">${endP ? img(endP, alt) : ''}<div class="tx"><h2 data-anim="fadeIn">Thank you</h2><p>Cảm ơn bạn đã dành tình cảm cho chúng mình! Sự hiện diện của bạn là món quà quý giá nhất, khiến ngày trọng đại của chúng mình thêm trọn vẹn và đáng nhớ.</p><small>${g.name} &amp; ${b.name}${v.hasDate ? ` · ${v.day}.${v.month}.${v.yearStr}` : ''}</small></div></footer>
+  ${v.gifts.length ? `<h2 class="big" style="margin-top:96px" data-anim="g4Write">Hộp mừng cưới</h2><p class="gp" data-anim="fadeInUp">Sự hiện diện của bạn là món quà quý giá nhất đối với chúng tôi</p><button type="button" class="gbx" data-gift-toggle aria-expanded="false" aria-controls="gift-list" aria-label="Mở hộp mừng cưới">${giftBoxSvg(T.gift[0], T.gift[1], T.gift[2])}</button><p class="g4-tap" aria-hidden="true">Chạm để mở hộp quà</p><div class="gift-list" id="gift-list">${giftsHtml(v, undefined, false)}</div>` : ''}
+  <footer class="ft" data-anim="fadeIn">${endP ? img(endP, alt) : ''}<div class="tx"><h2 data-anim="g4Write">Thank you</h2><p>Cảm ơn bạn đã dành tình cảm cho chúng mình! Sự hiện diện của bạn là món quà quý giá nhất, khiến ngày trọng đại của chúng mình thêm trọn vẹn và đáng nhớ.</p><small>${g.name} &amp; ${b.name}${v.hasDate ? ` · ${v.day}.${v.month}.${v.yearStr}` : ''}</small></div></footer>
 </div>
 ${JS}`;
 
-  return documentHtml({ title: `${g.name} &amp; ${b.name} - Thiệp cưới`, fonts: FONTS, css: css(T), body, theme: T.id });
+  return documentHtml({ title: `${g.name} &amp; ${b.name} - Thiệp cưới`, fonts: T.fonts, css: css(T), body, theme: T.id });
 }
 
 export const renderDuyenDang04Html = (config: WeddingConfig, guestName = 'Quý Khách') => renderGraceful(config, guestName, GOLD);

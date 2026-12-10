@@ -101,7 +101,7 @@ export function renderPhucHyHtml(config: WeddingConfig, guestName = 'Quý Khách
   ${mem.length ? `<section class="mem"><h2 data-anim="fadeIn">${g.name} &amp; ${b.name}</h2><div class="g">${mem.map((x, i) => `<span data-anim="${i % 2 ? 'fadeInRight' : 'fadeInLeft'}">${img(x, alt)}</span>`).join('')}</div></section>` : ''}
   <p class="ask c" data-anim="fadeInUp">Hãy xác nhận sự có mặt của ${v.guest} để gia đình chúng tôi chuẩn bị đón tiếp một cách chu đáo nhất.<br/>Trân trọng!</p>
   <div class="rsvp-box" data-anim="fadeInUp">${rsvpHtml(v)}</div>
-  ${v.gifts.length ? `<button type="button" class="giftb" data-gift-toggle aria-expanded="false" aria-controls="gift-list">Gửi quà mừng cưới</button><div class="gift-list" id="gift-list">${giftsHtml(v)}</div>` : ''}
+  ${v.gifts.length ? `<button type="button" class="giftb" data-gift-toggle aria-expanded="false" aria-controls="gift-list">Hộp mừng cưới</button><div class="gift-list" id="gift-list">${giftsHtml(v)}</div>` : ''}
   ${endP ? `<div class="endp" data-anim="fadeIn">${img(endP, alt)}<div class="tx"><h2>Thank you</h2><p>Cảm ơn ${v.guest} đã dành tình cảm cho gia đình chúng tôi! Sự hiện diện của ${v.guest} chính là món quà ý nghĩa nhất.</p></div></div>` : '<div style="height:40px"></div>'}
 </div>`;
 

@@ -1,6 +1,6 @@
 import type { WeddingConfig } from '../types';
 import { buildView, documentHtml, HEART_PATH, img, photoQueue, rsvpHtml } from './shared';
-import { FALL_CSS, heartFallHtml, initials, PAPER, SAMPLE_WISHES } from './motdoiKit';
+import { FALL_CSS, heartFallHtml, initials, PAPER } from './motdoiKit';
 
 /**
  * Mẫu Ô Liu, dựng lại 1:1 theo mẫu "Ô liu" của motdoi.com.vn (đo ở khổ 375px, cao 6608px):
@@ -226,7 +226,6 @@ const HEART = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART_PATH
 const HEART_O = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART_PATH}" fill="none" stroke="#fff" stroke-width="2"/></svg>`;
 const PIN = `<svg class="pin" viewBox="0 0 16 20" aria-hidden="true"><path d="M8 0a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.6A2.6 2.6 0 1 1 8 4.4a2.6 2.6 0 0 1 0 5.2z" fill="#fff"/></svg>`;
 const ico = (d: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const sig = (k: number) => `<svg viewBox="0 0 45 17" aria-hidden="true"><path d="M2 ${10 + k}C6 4 9 14 13 8S19 5 23 10s6 3 9-2 5-2 7 1 3 1 5-2" fill="none" stroke="#222" stroke-width="1.2" stroke-linecap="round"/></svg>`;
 
 const JS = `<script>(function(){
 document.querySelectorAll('[data-side]').forEach(function(b){b.addEventListener('click',function(){var k=b.getAttribute('data-side');document.querySelectorAll('[data-side]').forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false')});document.querySelectorAll('[data-for]').forEach(function(p){p.hidden=p.getAttribute('data-for')!==k&&p.getAttribute('data-for')!=='all'})})});
@@ -346,11 +345,10 @@ ${heartFallHtml('#c98aa0', 10)}
   ${alb.length ? `<section class="sec" style="padding-top:34px"><h2 class="sh">Album Hình Cưới</h2><div class="alb">${alb.map((x, i) => `<span data-anim="${i % 2 ? 'fadeInRight' : 'fadeInLeft'}">${img(x, alt)}</span>`).join('')}</div></section>` : ''}
   <section class="sec" style="padding-top:22px"><h2 class="sh">Xác Nhận Tham Dự</h2><p class="dsc">Mong quý khách báo trước giúp chúng tôi để việc đón tiếp được chu đáo nhất. Trân trọng!</p><div class="rs">${rsvp}</div></section>
   <section class="sec" style="padding-top:30px"><h2 class="sh">Sổ Lưu Bút</h2><p class="dsc">Ký tên và gửi lời chúc đến chúng mình.</p>
-    <div class="gb" data-anim="fadeInUp">${gbP ? img(gbP, alt) : ''}${v.real ? '' : '<small>2 chữ ký</small>'}</div>
+    <div class="gb" data-anim="fadeInUp">${gbP ? img(gbP, alt) : ''}</div>
     <div style="padding:15px 14px 0"><button type="button" class="bt" data-sign>${ico('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>')}Ký tên &amp; gửi lời chúc</button></div>
-    ${v.real ? '' : `<p class="wh"><strong>Lời chúc</strong><span>${SAMPLE_WISHES.length} lời chúc</span></p>${SAMPLE_WISHES.map(([n, d, m], i) => `<article class="wi" data-anim="fadeInUp"><p class="h"><i>${sig(i)}</i><strong>${n}</strong><time>${d}</time></p><p>${m}</p></article>`).join('')}`}
   </section>
-  ${v.gifts.length ? `<section class="sec" style="padding-top:24px"><h2 class="sh">Gửi Quà Mừng Cưới</h2><div class="gq">${gifts}</div></section>` : ''}
+  ${v.gifts.length ? `<section class="sec" style="padding-top:24px"><h2 class="sh">Hộp Mừng Cưới</h2><p class="gift-note">Sự hiện diện của bạn là món quà quý giá nhất đối với chúng tôi</p><div class="gq">${gifts}</div></section>` : ''}
   ${v.iso ? `<section class="cdw"><span class="fl" style="left:-21px;top:114px;width:72px;height:140px;rotate:-12deg">${SIDE_L}</span><span class="fl" style="left:324px;top:119px;width:67px;height:140px;rotate:10deg">${SIDE_R}</span><h2>Cùng Đếm Ngược</h2>${v.hasDate ? `<p>${v.weekday} · ${v.day}.${v.month}.${v.yearStr}</p>` : ''}<div class="cd" data-countdown="${v.iso}" role="timer" aria-label="Thời gian đến ngày cưới">${cdCell('d', 'Ngày')}${cdCell('h', 'Giờ')}${cdCell('m', 'Phút')}${cdCell('s', 'Giây')}</div></section>` : ''}
   <footer class="ft">${endP ? img(endP, alt) : ''}<div class="bd"><h2 data-anim="fadeIn">Lời cảm ơn!</h2><p data-anim="fadeInUp">Cảm ơn bạn đã dành tình cảm cho chúng mình! Sự hiện diện của bạn là món quà quý giá nhất, khiến ngày trọng đại của chúng mình thêm trọn vẹn và đáng nhớ.</p></div></footer>
 </div>

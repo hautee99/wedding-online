@@ -157,7 +157,7 @@ export function renderChuKyHongHtml(config: WeddingConfig, guestName = 'Quý Kh�
   ${calP ? `<section class="calp" data-anim="fadeIn">${img(calP, alt)}<p class="w">Wedding</p>${cal}<p class="cc">Chỉ còn....</p>${countdownHtml(v)}</section>` : countdownHtml(v)}
   <p class="ask c" data-anim="fadeInUp">Chúng mình rất mong sự hiện diện của ${v.guest} để cùng nhau chung vui, sẻ chia niềm hạnh phúc và lưu lại những khoảnh khắc đáng nhớ trong ngày cưới. Đừng quên để lại xác nhận tham dự để chúng mình chuẩn bị chu đáo hơn!</p>
   <div class="rsvp-box" data-anim="fadeInUp">${rsvpHtml(v)}</div>
-  ${v.gifts.length ? `<button type="button" class="giftb" data-gift-toggle aria-expanded="false" aria-controls="gift-list"><span class="a-wobble" style="display:block">${ENV}</span>gửi quà mừng</button><div class="gift-list" id="gift-list">${giftsHtml(v)}</div>` : ''}
+  ${v.gifts.length ? `<button type="button" class="giftb" data-gift-toggle aria-expanded="false" aria-controls="gift-list"><span class="a-wobble" style="display:block">${ENV}</span>hộp mừng cưới</button><div class="gift-list" id="gift-list">${giftsHtml(v)}</div>` : ''}
   ${alb.length ? `<p class="albh" data-anim="fadeInLeft">ALBUM ẢNH CƯỚI</p><div class="alb">${alb.map((x, i) => `<span class="${['w', 't', 't', 't', 'h', 'h', 'w'][i]}" data-anim="fadeInUp">${img(x, alt)}</span>`).join('')}</div>` : ''}
   ${endP ? `<div class="endp" data-anim="fadeIn">${img(endP, alt)}<p>TRÂN TRỌNG<br/>&amp;<br/>BIẾT ƠN !</p></div>` : '<div style="height:40px"></div>'}
 </div>`;

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getUserByEmail, updateUser } from '@/lib/usersStorage';
 import { hashPassword, verifyPassword } from '@/lib/password';
-import { toClientUser } from '@/lib/auth';
+import { toClientUser, isEmailAdmin } from '@/lib/auth';
 import { setSessionCookie } from '@/lib/oauth';
 
 export async function POST(request: Request) {
@@ -13,6 +13,13 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { success: false, message: 'Vui lòng nhập đầy đủ email và mật khẩu.' },
         { status: 400 }
+      );
+    }
+
+    if (isEmailAdmin(email)) {
+      return NextResponse.json(
+        { success: false, message: 'Tài khoản quản trị chỉ đăng nhập bằng Google.' },
+        { status: 403 }
       );
     }
 

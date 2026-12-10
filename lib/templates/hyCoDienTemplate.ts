@@ -147,7 +147,7 @@ export function renderHyCoDienHtml(config: WeddingConfig, guestName = 'Quý Khá
   <p class="txt c" data-anim="fadeInUp">Khi anh nói ‘anh sẽ yêu em mãi mãi’, không phải là mười năm, hai mươi năm hay năm mươi năm sau anh vẫn còn yêu em. Mà là ở chính khoảnh khắc này, tình yêu dành cho em đã đủ lớn để khiến anh có can đảm nói ra hai chữ ‘mãi mãi’.</p>
   ${tall ? `<span class="ph" style="height:330px;margin:20px 46px 0;border:5px solid #fff" data-anim="zoomIn">${img(tall, alt)}</span><p class="c" style="font-size:15px;margin-top:8px">You are my dearest love.</p>` : ''}
   <p class="txt c" style="margin-top:14px">Trăm năm hẹn một chữ tình,<br/>Bên nhau giữ trọn nghĩa mình - thương nhau.</p>
-  ${v.gifts.length ? `<p class="gm c" data-anim="fadeIn">GỬI QUÀ MỪNG TỚI DÂU RỂ</p><button type="button" class="giftb a-wobble" style="animation-duration:2s" data-gift-toggle aria-expanded="false" aria-controls="gift-list" aria-label="Xem thông tin mừng cưới">${ENVLOVE}</button><div class="gift-list" id="gift-list">${giftsHtml(v)}</div>` : ''}
+  ${v.gifts.length ? `<p class="gm c" data-anim="fadeIn">HỘP MỪNG CƯỚI</p><button type="button" class="giftb a-wobble" style="animation-duration:2s" data-gift-toggle aria-expanded="false" aria-controls="gift-list" aria-label="Xem thông tin mừng cưới">${ENVLOVE}</button><div class="gift-list" id="gift-list">${giftsHtml(v)}</div>` : ''}
   ${a ? `<section class="lyf"><span class="a" data-anim="fadeInLeft">${img(a, alt)}</span>${b2 ? `<span class="b" data-anim="fadeInRight">${img(b2, alt)}</span>` : ''}<p>LOVE YOU<br/>FOREVER</p></section>` : ''}
 </div>`;
 

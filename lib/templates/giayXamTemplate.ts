@@ -1,5 +1,5 @@
 import type { WeddingConfig } from '../types';
-import { buildView, countdownHtml, documentHtml, HEART_PATH, img, mapHtml, photoQueue, rsvpHtml } from './shared';
+import { buildView, giftBoxHtml, countdownHtml, documentHtml, HEART_PATH, img, mapHtml, photoQueue, rsvpHtml } from './shared';
 
 /**
  * Mẫu Giấy Xám, dựng lại 1:1 theo mẫu ZenLove "thiep-cuoi-85-pre" (đo ở khổ 375px, cao 5584px):
@@ -135,6 +135,7 @@ export function renderGiayXamHtml(config: WeddingConfig, guestName = 'Quý Khác
   ${p4 ? `<span class="ph" style="width:247px;height:370px;margin-top:30px" data-anim="fadeIn">${img(p4, alt)}</span>` : ''}
   <p class="sc c" style="font-size:40px;margin-top:10px" data-anim="fadeIn">Thank You</p>
   <div class="rsvp-box" data-anim="fadeInUp">${rsvpHtml(v)}</div>
+  ${giftBoxHtml(v)}
   ${COUPLE}
 </div>`;
 

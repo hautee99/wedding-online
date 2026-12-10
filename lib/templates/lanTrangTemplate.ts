@@ -331,7 +331,7 @@ export function renderLanTrangHtml(config: WeddingConfig, guestName = 'Quý Khá
   <p class="c d5" style="margin-top:28px;padding:0 10px" data-anim="fadeInUp">Hãy xác nhận sự có mặt của ${v.guest} để gia đình chúng tôi chuẩn bị đón tiếp một cách chu đáo nhất.<br/>Trân trọng!</p>
   <div class="rsvp-wrap" data-anim="fadeIn">${rsvpHtml(v)}</div>
 
-  ${v.gifts.length ? `<button type="button" class="giftbtn d5" data-anim="fadeIn" data-gift-toggle aria-expanded="false" aria-controls="gift-list">Gửi quà mừng cưới</button>
+  ${v.gifts.length ? `<button type="button" class="giftbtn d5" data-anim="fadeIn" data-gift-toggle aria-expanded="false" aria-controls="gift-list">Hộp mừng cưới</button>
   <div class="gift-list" id="gift-list">${giftsHtml(v)}</div>` : ''}
   <div style="position:relative;height:90px">
     <span class="flower spray d5" style="top:20px;left:0;width:161px;height:87px;scale:-1 1" data-anim="fadeIn" aria-hidden="true"></span>

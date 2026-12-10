@@ -8,12 +8,12 @@ import s from './home.module.css';
 /** Lời chúc ví dụ cho bản xem thử; thiệp thật chỉ hiện lời chúc khách gửi. */
 const SAMPLE: [string, string][] = [
   ['Lan Anh', 'Chúc hai bạn trăm năm hạnh phúc, sớm có tin vui nhé! 💕'],
-  ['Đức Huy', 'Mừng cưới hai bạn! Hôm đó nhất định có mặt 🎉'],
-  ['Cô Hạnh', 'Chúc các con bách niên giai lão, gia đình luôn ấm êm.'],
-  ['Hội bạn cấp 3', 'Cuối cùng cũng chịu cưới rồi! Hạnh phúc nhé 🥂'],
-  ['Thảo Vy', 'Cô dâu xinh quá trời, chúc hai bạn mãi ngọt ngào như hôm nay ✨'],
-  ['Anh Tuấn', 'Chúc mừng hạnh phúc! Đầu bạc răng long nhé hai em.'],
-  ['Phòng Marketing', 'Happy wedding! Chúc hai bạn tổ ấm luôn đầy tiếng cười 💐'],
+  ['Đức Huy', 'Mừng hai bạn nên duyên! Hôm đó mình nhất định có mặt 🎉'],
+  ['Cô Hạnh', 'Chúc hai con bách niên giai lão, gia đình luôn đầm ấm.'],
+  ['Hội bạn cấp 3', 'Cuối cùng cũng chịu về chung một nhà! Hạnh phúc nhé 🥂'],
+  ['Thảo Vy', 'Cô dâu xinh quá! Chúc hai bạn mãi ngọt ngào như hôm nay ✨'],
+  ['Anh Tuấn', 'Chúc mừng hạnh phúc hai em! Sống với nhau đến đầu bạc răng long nhé.'],
+  ['Cả phòng Marketing', 'Chúc mừng đám cưới! Mong tổ ấm của hai bạn luôn rộn tiếng cười 💐'],
   ['Bác Hùng', 'Chúc hai cháu thuận vợ thuận chồng, tát biển Đông cũng cạn.'],
 ];
 
@@ -21,7 +21,7 @@ const sample = (): ChatWish[] =>
   SAMPLE.map(([name, message], i) => ({ id: `demo-${i}`, name, message, createdAt: 0, pending: false }));
 
 /**
- * Bản demo live lời chúc trong khung điện thoại ở trang chủ: bong bóng lời chúc, ô gửi và nút bắn tim.
+ * Bản demo live lời chúc trong khung điện thoại ở trang chủ: bong bóng lời chúc, ô gửi và nút thả tim.
  * Chỉ hiện sau khi người xem mở bìa thiệp; lời chúc gõ thử chỉ nằm trên máy, không gửi đi đâu.
  */
 export default function LiveWishDemo({ html, scale, width, height }: { html: string; scale: number; width: number; height: number }) {
@@ -87,8 +87,8 @@ export default function LiveWishDemo({ html, scale, width, height }: { html: str
             autoFocus
             value={text}
             maxLength={200}
-            placeholder="Viết lời chúc thử…"
-            aria-label="Viết lời chúc thử"
+            placeholder="Viết thử một lời chúc…"
+            aria-label="Viết thử một lời chúc"
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => e.key === 'Escape' && setWriting(false)}
           />
@@ -96,9 +96,9 @@ export default function LiveWishDemo({ html, scale, width, height }: { html: str
         </form>
       ) : (
         <div className={s.liveBar}>
-          <button type="button" className={s.liveWrite} onClick={() => setWriting(true)}>Gửi lời chúc…</button>
-          <button type="button" className={s.liveHeart} onClick={shoot} aria-label="Bắn tim">
-            <span aria-hidden="true">♥</span>{hearts > 0 ? hearts : 'Bắn tim'}
+          <button type="button" className={s.liveWrite} onClick={() => setWriting(true)}>Viết lời chúc…</button>
+          <button type="button" className={s.liveHeart} onClick={shoot} aria-label="Thả tim chúc mừng">
+            <span aria-hidden="true">♥</span>{hearts > 0 ? hearts : 'Thả tim'}
           </button>
         </div>
       )}

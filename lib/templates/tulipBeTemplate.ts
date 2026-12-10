@@ -151,7 +151,7 @@ export function renderTulipBeHtml(config: WeddingConfig, guestName = 'Quý Khác
   ${alb.length ? `<section class="alb"><div class="g">${alb.map((x, i) => `<span class="${i === 0 ? 'w' : ''}" data-anim="fadeInUp">${img(x, alt)}${i === 0 ? '<b>Album</b>' : ''}</span>`).join('')}</div><p class="ol" data-anim="fadeIn">of love</p></section>` : ''}
   <p class="ask c" data-anim="fadeInUp">Hãy xác nhận sự có mặt của ${v.guest} để gia đình chúng tôi chuẩn bị đón tiếp một cách chu đáo nhất.<br/>Trân trọng!</p>
   <div class="rsvp-box" data-anim="fadeInUp">${rsvpHtml(v)}</div>
-  ${v.gifts.length ? `<button type="button" class="giftb a-pulse" data-gift-toggle aria-expanded="false" aria-controls="gift-list">Gửi quà mừng cưới</button><div class="gift-list" id="gift-list">${giftsHtml(v)}</div>` : ''}
+  ${v.gifts.length ? `<button type="button" class="giftb a-pulse" data-gift-toggle aria-expanded="false" aria-controls="gift-list">Hộp mừng cưới</button><div class="gift-list" id="gift-list">${giftsHtml(v)}</div>` : ''}
   ${endP ? `<div class="endp" data-anim="fadeIn">${img(endP, alt)}<div class="tx"><p>Thank you</p><p>Cảm ơn ${v.guest} đã dành tình cảm cho gia đình chúng tôi! Sự hiện diện của ${v.guest} chính là món quà ý nghĩa nhất.</p></div></div>` : ''}
 </div>`;
 

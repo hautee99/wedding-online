@@ -97,7 +97,7 @@ export function renderRongPhuongHtml(config: WeddingConfig, guestName = 'Quý Kh
   ${v.mapEmbed ? `<div class="mapw" data-anim="fadeIn">${mapHtml(v)}</div>` : ''}
   <p class="pres c">Sự hiện diện của ${v.guest} là niềm vinh hạnh của gia đình chúng tôi!</p>
   <div class="rsvp-box" data-anim="fadeInUp">${rsvpHtml(v)}</div>
-  ${v.gifts.length ? `<section class="gift c"><h3 data-anim="fadeIn">HỘP MỪNG CƯỚI</h3>${v.gifts.map((x) => `<p class="o">${x.label}${x.owner ? ` - ${x.owner}` : ''}</p>${x.qr ? `<span class="q" data-anim="zoomIn"><img src="${x.qr}" alt="Mã QR ${x.bank}" loading="lazy"/></span>` : ''}<p class="k">${x.bank} - ${x.number}</p><button type="button" class="gift-copy" style="color:#e9ce9e" data-copy="${x.number}">Sao chép số tài khoản</button>`).join('')}</section>` : ''}
+  ${v.gifts.length ? `<section class="gift c"><h3 data-anim="fadeIn">HỘP MỪNG CƯỚI</h3><p class="gift-note" data-anim="fadeIn">Sự hiện diện của bạn là món quà quý giá nhất đối với chúng tôi</p>${v.gifts.map((x) => `<p class="o">${x.label}${x.owner ? ` - ${x.owner}` : ''}</p>${x.qr ? `<span class="q" data-anim="zoomIn"><img src="${x.qr}" alt="Mã QR ${x.bank}" loading="lazy"/></span>` : ''}<p class="k">${x.bank} - ${x.number}</p><button type="button" class="gift-copy" style="color:#e9ce9e" data-copy="${x.number}">Sao chép số tài khoản</button>`).join('')}</section>` : ''}
   ${SEAL}
   <p class="end c" data-anim="fadeInUp">Cảm ơn tất cả tình cảm của cô dì chú bác, bạn bè và anh chị em đã dành cho ${g.name} &amp; ${b.name}!</p>
 </div>`;

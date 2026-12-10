@@ -341,7 +341,7 @@ ${heartFallHtml('#f2a3b3', 10)}
     <div class="em">${HEART_O}Chưa có lời chúc nào. Hãy là người đầu tiên!</div>
   </div>
   <section class="rs"><h2 class="h2" data-anim="fadeInUp">Xác Nhận Tham Dự</h2>${rsvpHtml(v).replace('/> Có, tôi sẽ tham dự', '/><span>Có, tôi sẽ</span>tham dự').replace('/> Tôi bận, rất tiếc không thể tham dự', '/><span>Rất tiếc,</span>chưa sắp xếp được')}</section>
-  ${v.gifts.length ? `<section class="gfx">${LANTERNS('ln')}<h2 class="h2" data-anim="fadeInUp">Hộp Mừng Cưới</h2><button type="button" class="lx" data-gift-toggle aria-expanded="false" aria-controls="gift-list" aria-label="Mở hộp mừng cưới">${LIXI}</button><p class="lb">Mừng cưới</p><p class="tx">Sự hiện diện của quý khách là món quà quý giá nhất đối với chúng tôi</p><div class="gift-list" id="gift-list">${giftsHtml(v)}</div></section>` : ''}
+  ${v.gifts.length ? `<section class="gfx">${LANTERNS('ln')}<h2 class="h2" data-anim="fadeInUp">Hộp Mừng Cưới</h2><button type="button" class="lx" data-gift-toggle aria-expanded="false" aria-controls="gift-list" aria-label="Mở hộp mừng cưới">${LIXI}</button><p class="lb">Mừng cưới</p><p class="tx">Sự hiện diện của bạn là món quà quý giá nhất đối với chúng tôi</p><div class="gift-list" id="gift-list">${giftsHtml(v, undefined, false)}</div></section>` : ''}
 </div>
   <footer class="ft">${endP ? img(endP, alt) : ''}<p class="a" data-anim="fadeInUp">Thankyou</p><p class="b">Rất hân hạnh được đón tiếp!</p></footer>
 </div>

@@ -1,7 +1,8 @@
 import { cookies } from 'next/headers';
 import { createHmac, randomBytes, timingSafeEqual } from 'crypto';
-import { User, ClientUser, toClientUser } from './auth';
+import { User, ClientUser, toClientUser, isEmailAdmin } from './auth';
 import { getUserById } from './usersStorage';
+import { SITE_URL } from './site';
 
 const SESSION_COOKIE_NAME = 'thiepcuoi_session';
 const SESSION_MAX_AGE = 60 * 60 * 24 * 30; // 30 days
@@ -18,13 +19,7 @@ export function getBaseUrl(request?: Request): string {
       // ignore
     }
   }
-  if (
-    process.env.NEXT_PUBLIC_SITE_URL &&
-    !process.env.NEXT_PUBLIC_SITE_URL.includes('github.io')
-  ) {
-    return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/+$/, '');
-  }
-  return 'http://localhost:3000';
+  return SITE_URL;
 }
 
 /**
@@ -77,17 +72,23 @@ export function decodeSignedValue<T>(value: string | undefined | null): T | null
 interface SessionPayload {
   uid: string;
   exp: number;
+  /** true khi phiên được mở bằng chính tài khoản Google quản trị. */
+  g?: boolean;
 }
 
 /**
  * Cookie phiên chỉ chứa user id + hạn dùng, được ký HMAC và httpOnly.
  * Client lấy thông tin user qua GET /api/auth/session.
  */
-export async function setSessionCookie(user: User | ClientUser): Promise<void> {
+export async function setSessionCookie(user: User | ClientUser, opts: { adminGoogle?: boolean } = {}): Promise<void> {
   const cookieStore = await cookies();
+  // Giữ cờ quản trị khi làm mới phiên của cùng người dùng (sửa hồ sơ, liên kết tài khoản…)
+  const prev = decodeSignedValue<SessionPayload>(cookieStore.get(SESSION_COOKIE_NAME)?.value);
+  const keepAdmin = Boolean(prev?.g && prev.uid === user.id && prev.exp > Date.now());
   const payload: SessionPayload = {
     uid: user.id,
     exp: Date.now() + SESSION_MAX_AGE * 1000,
+    g: Boolean(opts.adminGoogle || keepAdmin) && isEmailAdmin(user.email),
   };
 
   cookieStore.set(SESSION_COOKIE_NAME, encodeSignedValue(payload), {
@@ -107,7 +108,11 @@ export async function getSessionUser(): Promise<ClientUser | null> {
     return null;
   }
   const fresh = getUserById(session.uid);
-  return fresh ? toClientUser(fresh) : null;
+  if (!fresh) return null;
+  const client = toClientUser(fresh);
+  // Quyền quản trị chỉ có khi phiên được mở bằng Google của ADMIN_EMAIL
+  if (client.isAdmin && !session.g) return { ...client, isAdmin: false, role: 'user' };
+  return client;
 }
 
 export async function clearSessionCookie(): Promise<void> {

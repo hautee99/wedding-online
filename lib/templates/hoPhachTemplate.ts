@@ -1,5 +1,5 @@
 import type { WeddingConfig } from '../types';
-import { buildView, countdownHtml, documentHtml, HEART_PATH, img, mapHtml, photoQueue, rsvpHtml } from './shared';
+import { buildView, giftBoxHtml, countdownHtml, documentHtml, HEART_PATH, img, mapHtml, photoQueue, rsvpHtml } from './shared';
 
 /**
  * Mẫu Hổ Phách, dựng lại 1:1 theo mẫu ZenLove "thiep-cuoi-99-premium" (đo ở khổ 375px, cao 5212px):
@@ -114,6 +114,7 @@ export function renderHoPhachHtml(config: WeddingConfig, guestName = 'Quý Khác
   <p class="txt c" style="line-height:26px" data-anim="fadeInUp">Một người sẽ gặp 29,2 triệu người trong đời,<br/>nhưng xác suất hai người yêu nhau chỉ là 0,000049.<br/>Và rồi tôi gặp bạn.</p>
   ${big ? `<span class="wide" style="height:220px;margin-top:30px" data-anim="zoomIn">${img(big, alt)}</span>` : ''}
   <div class="rsvp-box" data-anim="fadeInUp">${rsvpHtml(v)}</div>
+  ${giftBoxHtml(v)}
   <p class="end c" data-anim="fadeIn">Lâu rồi không gặp, hẹn gặp lại ở đám cưới!</p>
 </div>`;
 

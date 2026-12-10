@@ -27,8 +27,8 @@ const ICONS = [
   <svg key="1" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5" /></svg>,
   // Địa điểm
   <svg key="2" viewBox="0 0 24 24"><path d="M12 21s-6.5-6.1-6.5-11a6.5 6.5 0 0 1 13 0c0 4.9-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></svg>,
-  // Xác nhận
-  <svg key="3" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><path d="m8.2 12.2 2.6 2.6 5-5.2" /></svg>,
+  // Mừng cưới: hộp quà
+  <svg key="3" viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="1.5" /><path d="M3 9h18M12 9v11M12 9c-1.6-3.6-5.6-3.6-5.6-1.2S10 9 12 9zm0 0c1.6-3.6 5.6-3.6 5.6-1.2S14 9 12 9z" /></svg>,
   // Lời chúc live
   <svg key="4" viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-11 6.6L4.5 19.5l1.4-4A7.5 7.5 0 1 1 20 11.5z" /><path d="M12 14.2s-2.8-1.7-2.8-3.5a1.5 1.5 0 0 1 2.8-.8 1.5 1.5 0 0 1 2.8.8c0 1.8-2.8 3.5-2.8 3.5z" /></svg>,
 ];
@@ -36,9 +36,9 @@ const ICONS = [
 /** Lời chúc ví dụ chạy trên màn hình điện thoại ở bước "Lời chúc hiện live". */
 const LIVE = [
   ['Lan Anh', 'Chúc hai bạn trăm năm hạnh phúc 💕'],
-  ['Đức Huy', 'Mừng cưới! Hôm đó nhất định có mặt 🎉'],
-  ['Cô Hạnh', 'Chúc các con bách niên giai lão'],
-  ['Hội bạn cấp 3', 'Cuối cùng cũng chịu cưới rồi 🥂'],
+  ['Đức Huy', 'Mừng hai bạn nên duyên! Nhất định có mặt 🎉'],
+  ['Cô Hạnh', 'Chúc hai con bách niên giai lão'],
+  ['Hội bạn cấp 3', 'Cuối cùng cũng về chung một nhà 🥂'],
 ];
 
 /** Phần cuộn dành cho 5 bước; phần còn lại của đoạn ghim là "cơn mưa hoa": thiệp xoay chậm, cánh hoa toả ra. */
@@ -53,11 +53,9 @@ export default function InsideScroll({ f }: { f: Featured }) {
     { title: 'Tên riêng\ntừng khách', cap: 'Mỗi khách một link. Mở ra là thấy lời mời ghi đúng tên mình.', img: f.named },
     { title: 'Ảnh cưới\ncủa hai bạn', cap: 'Ảnh cưới của hai bạn nằm ngay trong thiệp, chạm vào là xem lớn.', img: f.steps[0] },
     { title: 'Giờ lễ và\nđường đi', cap: 'Lịch trong ngày, địa chỉ, bấm một cái là mở bản đồ.', img: f.steps[1] },
-    f.qr
-      ? { title: 'Mừng cưới\nqua mã QR', cap: 'Khách ở xa quét mã là gửi được quà mừng, không cần hỏi số tài khoản.', img: f.steps[2] }
-      : { title: 'Khách báo\nđi hay không', cap: 'Khách xác nhận ngay trên thiệp, hai bạn biết trước ai sẽ đến.', img: f.steps[2] },
+    { title: 'Mừng cưới\ncô dâu chú rể', cap: 'Số tài khoản và mã QR của cô dâu, chú rể ngay trên thiệp. Khách quét mã là gửi được quà mừng.', img: f.steps[2] },
     // Dùng lại ảnh cưới làm nền, lời chúc chạy đè lên như livestream (#live chỉ để khoá ảnh khác bước 2)
-    { title: 'Lời chúc\nhiện live', cap: 'Lời chúc của khách chạy ngay trên thiệp như livestream, ai mở thiệp cũng thấy, có cả nút bắn tim.', img: `${f.steps[0]}#live`, live: true },
+    { title: 'Lời chúc\nhiện live', cap: 'Lời chúc của khách chạy ngay trên thiệp như livestream, ai mở thiệp cũng thấy, có cả nút thả tim.', img: `${f.steps[0]}#live`, live: true },
   ];
   const n = steps.length;
   const sec = useRef<HTMLElement>(null);
@@ -156,12 +154,12 @@ export default function InsideScroll({ f }: { f: Featured }) {
 
   const cur = steps[step];
   return (
-    <section id="ben-trong" ref={sec} className={s.scrolly} style={{ '--flav': f.color } as React.CSSProperties} aria-labelledby="ben-trong-tieu-de">
+    <section id="guest-view" ref={sec} className={s.scrolly} style={{ '--flav': f.color } as React.CSSProperties} aria-labelledby="guest-view-title">
       <div className={s.pin}>
         {/* Nền cơn mưa hoa: một lớp màu phẳng theo mẫu, không quầng sáng hay tia sáng */}
         <div className={s.inStorm} aria-hidden="true" />
         <div className={s.inHead}>
-          <h2 id="ben-trong-tieu-de" className={s.eyebrow}>Khách mở thiệp sẽ thấy</h2>
+          <h2 id="guest-view-title" className={s.eyebrow}>Khách mở thiệp sẽ thấy</h2>
           <p key={`t${step}`} className={`${s.inTitle} ${s.rise}`} aria-hidden="true">{cur.title}</p>
         </div>
 
@@ -199,7 +197,7 @@ export default function InsideScroll({ f }: { f: Featured }) {
                       ))}
                     </div>
                     <div className={s.inLiveHearts}>{[0, 1, 2, 3, 4].map((i) => <span key={i} style={{ '--i': i } as React.CSSProperties}>♥</span>)}</div>
-                    <div className={s.inLiveBar}><span>Gửi lời chúc…</span><b>♥ Bắn tim</b></div>
+                    <div className={s.inLiveBar}><span>Viết lời chúc…</span><b>♥ Thả tim</b></div>
                   </div>
                 )}
                 <div className={s.status}>

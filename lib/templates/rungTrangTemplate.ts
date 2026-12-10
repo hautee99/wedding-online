@@ -1,5 +1,5 @@
 import type { WeddingConfig } from '../types';
-import { buildView, documentHtml, HEART_PATH, img, mapHtml, photoQueue, rsvpHtml } from './shared';
+import { buildView, giftBoxHtml, documentHtml, HEART_PATH, img, mapHtml, photoQueue, rsvpHtml } from './shared';
 
 /**
  * Mẫu Rừng Trăng, dựng lại 1:1 theo mẫu CineLove "thiep-cuoi-23" (đo ở khổ 375px, cao 5497px):
@@ -140,6 +140,7 @@ export function renderRungTrangHtml(config: WeddingConfig, guestName = 'Quý Kh�
   <p class="wgm" data-anim="fadeInRight">we got married</p>
   ${v.venue || v.mapEmbed ? `<p class="lbl c" style="margin-top:40px">Address | Địa điểm</p>${v.mapEmbed ? `<div class="mapw">${mapHtml(v)}</div>` : ''}<p class="lbl c" style="margin-top:14px">${[v.venue, v.address].filter(Boolean).join(', ')}</p>` : ''}
   <div class="rsvp-box" data-anim="fadeInUp">${rsvpHtml(v)}</div>
+  ${giftBoxHtml(v)}
   ${poem(['Biển trời rộng lớn mênh mông,', 'Chúng mình hẹn ước trọn vòng yêu thương.', 'Thời gian dẫu có vô thường,', 'Bên nhau mãi mãi tình vương chẳng rời.'])}
   <span class="chibi a-float" aria-hidden="true">${CHIBI}</span>
   <p class="thx c" data-anim="fadeInUp">Thanks</p>

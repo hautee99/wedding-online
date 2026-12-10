@@ -17,12 +17,14 @@ import type { InviteView } from './shared';
  */
 export const MAU_DON_DO_ID = 'mau-don-do';
 
-const FONTS =
-  'family=Viaoda+Libre&family=The+Nautigal&family=Lora:wght@400;600&family=Crimson+Text:ital,wght@0,400;0,600;0,700;1,400&family=Tinos:wght@400;700&family=Cormorant+Garamond:wght@600;700&family=Ms+Madi';
+/** Ba font sang trọng có dấu tiếng Việt: Prata (tên, tiêu đề, số), Imperial Script (chữ viết tay), Cormorant Garamond (chữ thân). */
+const FONTS = 'family=Prata&family=Imperial+Script&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500';
 
 const M = '#511419';
 const C = '#ece4d8';
 const X = "xmlns='http://www.w3.org/2000/svg'";
+/** Mặt nạ trái tim cho khung ảnh bìa, co giãn theo khung. */
+const HEART_MASK = svgUrl(`<svg ${X} viewBox='0 0 100 90' preserveAspectRatio='none'><path d='M50 89C21 67 1 50 1 27C1 12 12 1 26 1C37 1 45 7 50 15C55 7 63 1 74 1C88 1 99 12 99 27C99 50 79 67 50 89Z'/></svg>`);
 
 /** Vân xoắn chìm trên giấy kem. */
 const SWIRL = svgUrl(`<svg ${X} width='240' height='240' fill='none' stroke='#b0906a' stroke-opacity='.07' stroke-width='1.1' stroke-linecap='round'><path d='M-10 60C30 20 80 30 90 70S60 130 30 110 20 60 60 55M120 -10C150 30 200 30 220 0M130 240C140 190 190 170 230 190S250 250 210 250M240 110C200 120 170 150 175 185S215 215 220 180'/><path d='M60 170C90 150 120 170 115 200S80 235 60 215 70 180 90 185M150 90C170 70 200 80 200 105S175 135 160 120' stroke-opacity='.05'/></svg>`);
@@ -126,7 +128,13 @@ const ico = (d: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="current
 const NAV = ico('<path d="M3 11 22 2l-9 19-2-8z"/>');
 const PEN = ico('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>');
 const DL = ico('<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>');
-const sig = (k: number) => svg('0 0 44 16', `<path d="M2 ${9 + k}C6 3 9 13 13 7S19 4 23 9s6 3 9-2 5-2 7 1 3 1 4-1" fill="none" stroke="#2a1a14" stroke-width="1.1" stroke-linecap="round"/>`);
+
+/** Kim tuyến bốn cánh lấp lánh, vị trí cố định để bản dựng máy chủ và máy khách giống nhau. */
+const glints = (pts: [number, number, number][]) =>
+  `<span class="mdd-glints" aria-hidden="true">${pts.map(([x, y, s], i) => `<i style="left:${x}%;top:${y}%;--s:${s}px;--d:${(2.6 + (i % 4) * 0.7).toFixed(1)}s;--t:${((i * 0.83) % 3).toFixed(2)}s"></i>`).join('')}</span>`;
+/** Bụi vàng bay lên khắp trang. */
+const dust = (n: number) =>
+  `<div class="mdd-dust" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i style="left:${(i * 29 + 7) % 97}%;--s:${3 + (i % 3) * 1.5}px;--d:${(12 + ((i * 3.7) % 9)).toFixed(1)}s;--t:${(-((i * 2.9) % 14)).toFixed(1)}s;--dx:${((i % 5) - 2) * 18}px"></i>`).join('')}</div>`;
 
 /** Tim rơi đỏ, vàng, kem. */
 function hearts(n: number, cls: string): string {
@@ -169,7 +177,7 @@ function monthGrid(v: InviteView): string {
 }
 
 const CSS = `
-:root{--m:${M};--c:${C};--c2:rgba(236,228,216,.82);--vi:'Viaoda Libre',serif;--na:'The Nautigal',cursive;--lo:'Lora',serif;--cr:'Crimson Text',serif;--ti:'Tinos',serif;--co:'Cormorant Garamond',serif}
+:root{--m:${M};--c:${C};--c2:rgba(236,228,216,.82);--gold:#c99a42;--gold2:#f2d38a;--vi:'Prata',serif;--na:'Imperial Script',cursive;--lo:'Cormorant Garamond',serif;--cr:'Cormorant Garamond',serif;--ti:'Cormorant Garamond',serif;--co:'Cormorant Garamond',serif}
 body{background:#fcfcfc;font-family:var(--ti);color:var(--m)}
 .page{max-width:375px;background:#fff7eb ${SWIRL} 0 0/240px 240px;box-shadow:0 0 40px rgba(81,20,25,.12)}
 .mdd-fl{position:absolute;pointer-events:none;display:block}
@@ -239,7 +247,7 @@ body{background:#fcfcfc;font-family:var(--ti);color:var(--m)}
 .mdd-info .n{font:400 40px/52px var(--vi);margin-top:28px}
 .mdd-info .n+.r{margin-top:12px}
 .mdd-info .r{font:400 12px/18px var(--cr);letter-spacing:1.68px;text-transform:uppercase;color:var(--c2)}
-.mdd-info .a{display:block;font:400 35px/35px 'Ms Madi',cursive;margin-top:10px}
+.mdd-info .a{display:block;font:400 40px/40px var(--na);margin-top:10px}
 .mdd-info .a+.n{margin-top:14px}
 .mdd-sw{display:inline-flex;gap:3px;margin-top:24px;padding:4px;border-radius:999px;border:1px solid rgba(236,228,216,.4);background:rgba(0,0,0,.12)}
 .mdd-sw button{height:33px;padding:0 18px;border:0;border-radius:999px;background:none;font:400 14px/21px var(--cr);letter-spacing:.84px;text-transform:uppercase;color:var(--c2);cursor:pointer}
@@ -322,29 +330,16 @@ body{background:#fcfcfc;font-family:var(--ti);color:var(--m)}
 .mdd-tl span{font:400 16px/22px var(--ti);color:rgba(236,228,216,.86)}
 .mdd-sc h2+.mdd-tl{margin-top:30px}
 /* Sổ lưu bút */
-.mdd-gb{position:relative;margin:87px 22px 0 23px;padding:31px 21px 100px;border-radius:12px;background:linear-gradient(160deg,rgba(255,252,248,.92),rgba(246,236,230,.92));box-shadow:4px 6px 12px rgba(81,20,25,.16);text-align:center}
+.mdd-gb{position:relative;margin:87px 22px 0 23px;padding:31px 21px 44px;border-radius:12px;background:linear-gradient(160deg,rgba(255,252,248,.92),rgba(246,236,230,.92));box-shadow:4px 6px 12px rgba(81,20,25,.16);text-align:center}
 .mdd-gb .s{font:400 15px/24px var(--ti);color:#7a4a4b;margin-top:8px}
 .mdd-fr{position:relative;height:425px;margin-top:22px;padding:6px;background:#fff;box-shadow:2px 2px 6px rgba(0,0,0,.22)}
 .mdd-fr>span{position:relative;display:block;height:100%;background:#efe5d9;overflow:hidden}
 .mdd-fr>span img{width:100%;height:100%;object-fit:cover}
 .mdd-fr>span::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.15)}
-.mdd-fr small{position:absolute;right:20px;top:14px;z-index:2;padding:3px 10px;border-radius:999px;background:rgba(255,247,235,.9);font:400 12px/18px var(--ti)}
-.mdd-fr .ink{position:absolute;z-index:2;width:24px;height:9px}
-.mdd-fr .ink svg{width:100%;height:100%;display:block}
 .mdd-fr a{position:absolute;left:14px;bottom:20px;z-index:2;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:rgba(255,247,235,.92);box-shadow:0 2px 6px rgba(40,10,12,.2);color:var(--m)}
 .mdd-fr a svg{width:15px;height:15px}
 .mdd-gb .bb{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:237px;height:38px;margin-top:16px;border:0;border-radius:999px;background:var(--m);color:#f3e8de;font:400 14px/19.6px var(--cr);letter-spacing:.28px;text-transform:uppercase;cursor:pointer}
 .mdd-gb .bb svg{width:16px;height:16px}
-.mdd-gb .cnt{display:flex;align-items:center;gap:12px;margin-top:19px;font:600 13px/20px var(--co);letter-spacing:2.6px;text-transform:uppercase;color:#7a4a4b}
-.mdd-gb .cnt::before,.mdd-gb .cnt::after{content:"";flex:1;height:1px;background:rgba(122,74,75,.35)}
-.mdd-wi{margin-top:14px;padding:14px 16px 16px;border-radius:8px;border:1px solid rgba(81,20,25,.33);background:rgba(255,255,255,.55);text-align:left}
-.mdd-wi+.mdd-wi{margin-top:11px}
-.mdd-wi .h{display:flex;align-items:flex-start;gap:10px}
-.mdd-wi .h i{flex:none;display:grid;place-items:center;width:52px;height:30px;margin-top:7px;border-radius:6px;background:rgba(236,228,216,.8)}
-.mdd-wi .h i svg{width:44px;height:16px}
-.mdd-wi strong{flex:1;font:700 15px/22.5px var(--ti)}
-.mdd-wi time{font:400 12px/18px var(--ti);opacity:.72}
-.mdd-wi p{font:400 15px/24.75px var(--ti);margin-top:6px}
 /* Hộp quà */
 .mdd-gf{position:relative;padding-top:97px;text-align:center}
 .mdd-gf .stg{position:relative;display:block;width:100%;height:306px;margin-top:37px;border:0;background:none;cursor:pointer}
@@ -370,6 +365,135 @@ body{background:#fcfcfc;font-family:var(--ti);color:var(--m)}
 .mdd-ty{position:relative;padding:56px 28px;text-align:center}
 .mdd-ty h2{font:400 64px/64px var(--na)}
 .mdd-ty p{font:400 15px/25.5px var(--ti);color:rgba(81,20,25,.82);margin-top:12px}
+/* Chữ theo bộ font mới: Prata cho tiêu đề và số, Cormorant cỡ lớn hơn vì mắt chữ nhỏ */
+.mdd-h,.mdd-bx h2{font:400 18px/26px var(--vi);letter-spacing:.12em}
+.mdd-bx h2{font-size:17px;letter-spacing:.08em;white-space:nowrap}
+.mdd-card h1{font-size:30px;line-height:40px}
+.mdd-card h1 .and{font:400 30px/30px var(--na);color:var(--gold)}
+.mdd-card .dt,.mdd-card .km{font-weight:500;font-size:19px}
+.mdd-card .gu{font-size:22px;line-height:32px}
+.mdd-card .bt{font:600 16px/27px var(--cr);letter-spacing:.14em;text-transform:uppercase;border:1px solid rgba(242,211,138,.6)}
+.mdd-hero .nm{font-size:36px;line-height:44px}
+.mdd-hero .amp{font-size:100px;line-height:92px;color:rgba(201,154,66,.2)}
+.mdd-info .n{font-size:34px;line-height:48px}
+.mdd-info .g{font-size:28px;line-height:40px}
+.mdd-info .t{font-size:21px}
+.mdd-fam h3{font-size:16px}
+.mdd-fam p{font-size:14px;line-height:20px;font-weight:600}
+.mdd-ev h3{font:400 16px/26px var(--vi);letter-spacing:.14em}
+.mdd-ev .tm,.mdd-ev .tm small{font-size:16px;font-weight:500}
+.mdd-ev .dd b{font-family:var(--vi);font-size:42px}
+.mdd-ev .dd span{font:500 16px/16px var(--cr);letter-spacing:.08em}
+.mdd-ev .dd em{font-family:var(--vi);font-size:16px}
+.mdd-ev .pl{font:400 15px/23px var(--vi);letter-spacing:.06em}
+.mdd-ev .ad{font-size:17px}
+.mdd-ev a{font:600 15px/22px var(--cr);letter-spacing:.08em}
+.mdd-rb,.mdd-gb .bb{font-weight:600;font-size:15px;letter-spacing:.12em}
+.mdd-gb .bb{width:auto;min-height:44px;padding:0 22px;letter-spacing:.08em}
+.mdd-dc p,.mdd-gb .s,.mdd-ty p{font-size:17px;line-height:26px}
+.mdd-mc h3{font-size:30px}
+.mdd-mc th{font:600 12px/16.5px var(--cr);letter-spacing:.08em}
+.mdd-mc td{font-size:16px;font-weight:500}
+.mdd-tl time{font:400 18px/25px var(--vi)}
+.mdd-tl span{font-size:18px;font-weight:500}
+.mdd-cal{font-size:17px;font-weight:500}
+.mdd-gf .hint{font:600 14px/20px var(--cr);letter-spacing:.2em;text-transform:uppercase}
+.mdd-ty h2{font-size:68px;line-height:80px}
+.mdd-rs .rsvp label,.mdd-rs .rsvp legend,.mdd-rs [data-guests]{font-size:16px;font-weight:500}
+.mdd-rs .rsvp input[type=text],.mdd-rs .rsvp textarea{font:500 16px var(--cr)}
+/* Lung linh: ánh vàng kim quét qua chữ, viền chỉ vàng, kim tuyến lấp lánh, bụi vàng bay lên */
+@keyframes mddFoil{0%{background-position:120% 0}55%,100%{background-position:-20% 0}}
+@keyframes mddGlint{0%,100%{opacity:0;transform:scale(.2) rotate(0)}45%{opacity:1;transform:scale(1) rotate(45deg)}60%{opacity:.9;transform:scale(.85) rotate(60deg)}}
+@keyframes mddRiseDust{0%{opacity:0;transform:translate(0,0)}15%{opacity:.9}85%{opacity:.7}100%{opacity:0;transform:translate(var(--dx),-70vh)}}
+@keyframes mddSheen{0%{transform:translateX(-120%) skewX(-18deg)}60%,100%{transform:translateX(260%) skewX(-18deg)}}
+@keyframes mddHalo{from{opacity:.7;transform:scale(.85)}to{opacity:0;transform:scale(1.7)}}
+@keyframes mddLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes mddGlow{0%,100%{opacity:.55}50%{opacity:.9}}
+.mdd-foil{background:linear-gradient(100deg,currentColor 0 38%,var(--gold2) 47%,#fff6dc 50%,var(--gold2) 53%,currentColor 62% 100%) 0 0/260% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:mddFoil 6s ease-in-out infinite}
+.mdd-bx .mdd-foil,.mdd-bx h2{color:var(--gold2)}
+.mdd-bx h2{text-shadow:0 0 14px rgba(242,211,138,.25)}
+.mdd-cv::before{content:"";position:absolute;inset:-20%;background:radial-gradient(circle at 50% 42%,rgba(242,211,138,.28),transparent 46%),radial-gradient(circle at 18% 85%,rgba(201,154,66,.16),transparent 30%),radial-gradient(circle at 85% 12%,rgba(201,154,66,.14),transparent 28%);animation:mddGlow 5s ease-in-out infinite;pointer-events:none}
+.mdd-card::before{content:"";position:absolute;inset:9px;z-index:1;border:1px solid rgba(201,154,66,.7);border-radius:5px;box-shadow:inset 0 0 0 3px rgba(255,250,243,.96),inset 0 0 0 4px rgba(201,154,66,.45);pointer-events:none}
+.mdd-card::after{content:"";position:absolute;top:0;bottom:0;left:0;width:38%;z-index:3;background:linear-gradient(90deg,transparent,rgba(255,240,200,.55),transparent);transform:translateX(-120%) skewX(-18deg);animation:mddSheen 7s ease-in-out 1.2s infinite;pointer-events:none;mix-blend-mode:soft-light}
+.mdd-seal::before{content:"";position:absolute;inset:-4px;border-radius:50%;border:1.5px solid var(--gold);animation:mddHalo 2s ease-out infinite}
+.mdd-glints{position:absolute;inset:0;pointer-events:none;z-index:3}
+.mdd-glints i{position:absolute;display:block;width:var(--s,14px);height:var(--s,14px);opacity:0;animation:mddGlint var(--d,3s) ease-in-out var(--t,0s) infinite}
+.mdd-glints i{background:radial-gradient(circle,#fff 0 12%,var(--gold2) 30%,var(--gold) 70%);clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);filter:drop-shadow(0 0 4px rgba(242,211,138,.9))}
+.mdd-cv .mdd-glints{z-index:1}
+.mdd-dust{position:fixed;inset:0;z-index:39;pointer-events:none;overflow:hidden}
+.mdd-dust i{position:absolute;bottom:-10px;display:block;width:var(--s,4px);height:var(--s,4px);border-radius:50%;background:radial-gradient(circle,#fff6dc,var(--gold2) 45%,rgba(201,154,66,0) 72%);box-shadow:0 0 6px rgba(242,211,138,.8);opacity:0;animation:mddRiseDust var(--d,14s) linear var(--t,0s) infinite}
+.mdd-bx{overflow:visible}
+.mdd-bx::before{content:"";position:absolute;inset:8px;border:1px solid rgba(242,211,138,.5);border-radius:8px;box-shadow:inset 0 0 0 3px var(--m),inset 0 0 0 4px rgba(242,211,138,.25);pointer-events:none}
+.mdd-bx .shn{position:absolute;inset:0;border-radius:13px;overflow:hidden;pointer-events:none}
+.mdd-bx .shn::after{content:"";position:absolute;top:0;bottom:0;left:0;width:34%;background:linear-gradient(90deg,transparent,rgba(242,211,138,.16),transparent);transform:translateX(-120%) skewX(-18deg);animation:mddSheen 9s ease-in-out 2s infinite}
+.mdd-h::before,.mdd-h::after{content:"";display:inline-block;vertical-align:middle;width:34px;height:1px;margin:0 12px;background:linear-gradient(90deg,transparent,var(--gold));transform:scaleX(0)}
+.mdd-h::after{background:linear-gradient(90deg,var(--gold),transparent)}
+.mdd-h.in::before{transform-origin:right;animation:mddLine 1.2s ease .3s both}
+.mdd-h.in::after{transform-origin:left;animation:mddLine 1.2s ease .3s both}
+.mdd-hero .ph .fr{box-shadow:2px 2px 4px rgba(0,0,0,.25),0 0 0 1px rgba(201,154,66,.35)}
+.mdd-ty h2{color:var(--m)}
+.is-open .mdd-card .mdd-glints{opacity:0;transition:opacity .4s}
+/* Bìa có ảnh: thẻ xếp dọc ảnh vòm, dấu tim đè mép dưới ảnh, rồi chữ */
+.mdd-card{display:flex;flex-direction:column;align-items:center;height:auto;max-height:none;padding:22px 16px 24px}
+.mdd-card .pw{position:relative;z-index:2;flex:none;margin:12px 0 50px}
+.mdd-card .pw{filter:drop-shadow(0 12px 18px rgba(81,20,25,.24))}
+.mdd-card .pw::before,.mdd-card .pw::after{content:"";position:absolute;pointer-events:none;-webkit-mask:${HEART_MASK} center/100% 100% no-repeat;mask:${HEART_MASK} center/100% 100% no-repeat}
+.mdd-card .pw::before{inset:-10px -11px -12px;z-index:0;background:linear-gradient(135deg,#e9c983,#b8862f 45%,#f2d38a 70%,#a87a28)}
+.mdd-card .pw::after{inset:-7px -8px -8px;z-index:1;background:#fffaf3}
+.mdd-card .cph{position:relative;z-index:2;display:block;width:min(200px,28vh);aspect-ratio:10/9;overflow:hidden;background:#efe5d9;-webkit-mask:${HEART_MASK} center/100% 100% no-repeat;mask:${HEART_MASK} center/100% 100% no-repeat}
+.mdd-card .cph img{width:100%;height:100%;object-fit:cover;display:block;animation:mddCph 14s cubic-bezier(.2,.6,.3,1) both}
+@keyframes mddCph{from{transform:scale(1.12)}to{transform:none}}
+.mdd-card .pw .mdd-seal{z-index:3;left:calc(50% - 29px);top:auto;bottom:-44px}
+.mdd-card .pw:not(:has(.cph)) .mdd-seal{position:relative;left:auto;bottom:auto;display:grid}
+.mdd-card .tx{position:relative;top:auto;padding:0 8px}
+.mdd-card h1{font-size:28px;line-height:34px}
+.mdd-card h1 .and{font-size:26px;line-height:24px}
+.mdd-card .dv{margin-top:6px}
+.mdd-card .dt{margin-top:4px}
+.mdd-card .km{margin-top:10px}
+.mdd-card .bt{margin-top:16px}
+.mdd-card .cn.b{top:auto;bottom:-29px}
+@media (max-height:640px){.mdd-card .cph{width:min(160px,25vh)}.mdd-card{padding-top:18px;padding-bottom:18px}.mdd-card .km{margin-top:6px}.mdd-card .bt{margin-top:10px}}
+/* Chuyển động theo đoạn: chớp sáng vàng khi mở bìa, dấu sáp đóng xuống, chữ hiện từ mờ nhoè, thẻ đỏ mở ra */
+@keyframes mddFlash{0%{opacity:0;transform:scale(.6)}35%{opacity:.85}100%{opacity:0;transform:scale(1.4)}}
+@keyframes mddStamp{from{opacity:0;transform:scale(1.8) rotate(-12deg)}60%{opacity:1;transform:scale(.92)}to{opacity:1;transform:none}}
+@keyframes mddAmp{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@keyframes mddBlurIn{from{opacity:0;filter:blur(8px);transform:translateY(10px)}to{opacity:1;filter:none;transform:none}}
+@keyframes mddUnfold{from{opacity:0;transform:perspective(900px) rotateX(-16deg) translateY(36px)}to{opacity:1;transform:none}}
+@keyframes mddWrite{from{opacity:0;clip-path:inset(-20% 100% -20% 0)}20%{opacity:1}to{opacity:1;clip-path:inset(-20% -6% -20% 0)}}
+@keyframes mddPop{from{opacity:0;transform:scale(.3)}70%{transform:scale(1.12)}to{opacity:1;transform:none}}
+@keyframes mddSlide{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+@keyframes mddBob{0%{transform:scale(.4) rotate(-10deg)}60%{transform:scale(1.12) rotate(4deg)}100%{transform:none}}
+@keyframes mddTilt{from{opacity:0;transform:translateY(34px) rotate(-5deg)}to{opacity:1;transform:none}}
+[data-anim="mddBlur"].in{animation-name:mddBlurIn;animation-duration:1.6s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+[data-anim="mddUnfold"].in{animation-name:mddUnfold;animation-duration:1.3s;animation-timing-function:cubic-bezier(.2,.7,.2,1);transform-origin:50% 0}
+[data-anim="mddWrite"].in{animation-name:mddWrite;animation-duration:2s;animation-timing-function:cubic-bezier(.6,.1,.3,1)}
+[data-anim="mddSlide"].in{animation-name:mddSlide;animation-duration:1s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+[data-anim="mddTilt"].in{animation-name:mddTilt;animation-duration:1.4s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+.mdd-cv::after{content:"";position:absolute;inset:0;z-index:3;background:radial-gradient(circle at 50% 45%,rgba(255,244,214,.95),rgba(242,211,138,.4) 28%,transparent 62%);opacity:0;pointer-events:none}
+.is-open .mdd-cv::after{animation:mddFlash 1.1s ease-out .15s both}
+.mdd-hero .seal{opacity:0}
+.is-open .mdd-hero .seal{animation:mddStamp .8s ease-out 2.1s both}
+.mdd-hero .amp{opacity:0}
+.is-open .mdd-hero .amp{animation:mddAmp 2s ease 1.4s both}
+.mdd-hero .nm[data-anim].in{animation-delay:.35s}
+.mdd-ev .dd b{display:inline-block}
+.mdd-ev.in .dd b{animation:mddPop .8s ease-out .35s both}
+.mdd-ev.in .dd span{animation:mddBlurIn 1.2s ease .55s both}
+.mdd-dc .sw i{opacity:0}
+.mdd-dc .sw.in i{animation:mddPop .7s ease-out both}
+.mdd-dc .sw.in i:nth-child(2){animation-delay:.15s}.mdd-dc .sw.in i:nth-child(3){animation-delay:.3s}
+.mdd-tl li.in i{animation:mddBob .9s ease-out .25s both}
+.mdd-mc td.on i{animation-delay:.8s}
+.mdd-gf .lx{transition:translate .7s cubic-bezier(.2,.8,.2,1)}
+.mdd-gf .stg[aria-expanded=true] .lx.a{translate:-26px -8px}
+.mdd-gf .stg[aria-expanded=true] .lx.b{translate:22px 4px}
+.mdd-gf .stg:focus-visible{outline:2px solid var(--m);outline-offset:4px;border-radius:12px}
+.mdd-gl.open>*{animation:mddBlurIn .9s ease both}
+.mdd-gl.open>*+*{animation-delay:.15s}
+@media (prefers-reduced-motion:reduce){.mdd-hero .seal,.mdd-hero .amp,.mdd-dc .sw i{opacity:1}.mdd-cv::after{display:none}}
+@media (prefers-reduced-motion:reduce){.mdd-dust,.mdd-glints{display:none}.mdd-foil{animation:none;background:none;-webkit-text-fill-color:currentColor}.mdd-card::after,.mdd-bx .shn::after{display:none}}
+@media (forced-colors:active){.mdd-foil{background:none;-webkit-text-fill-color:currentColor}}
 @media (prefers-reduced-motion:reduce){.mdd-fall,.mdd-cfall{display:none}}
 `;
 
@@ -385,18 +509,13 @@ cf.addEventListener('pointerdown',function(e){x0=e.clientX});cf.addEventListener
 go(0);if(n>1&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(function(){if(document.hidden||Date.now()-hold<6000)return;go(a+1)},3800)});
 })();</script>`;
 
-/** Lời chúc mẫu của bản gốc; chỉ hiện trên thiệp xem thử. */
-const SAMPLE: [string, string, string][] = [
-  ['Gia đình chú Tư', '09:00 12/9/2026', 'Chúc hai cháu bách niên giai lão, mãi yêu thương và nhường nhịn nhau.'],
-  ['Nhóm bạn đại học', '20:30 11/9/2026', 'Hạnh phúc thật nhiều nhé! Hẹn gặp hai bạn ở tiệc cưới.'],
-];
-
 export function renderMauDonDoHtml(config: WeddingConfig, guestName = 'Quý Khách'): string {
   const v = buildView(config, guestName);
   const g = v.groom;
   const b = v.bride;
   const q = photoQueue(v, [v.photos.hero]);
   const hero = v.photos.hero || q.next();
+  const coverP = q.next() || hero;
   const alb = q.take(10);
   const gbP = q.next() || hero;
   const alt = `Ảnh cưới ${g.name} và ${b.name}`;
@@ -406,7 +525,7 @@ export function renderMauDonDoHtml(config: WeddingConfig, guestName = 'Quý Khá
   const par = (x: typeof g) => `${x.father ? `<p>Ông ${x.father}</p>` : ''}${x.mother ? `<p>Bà ${x.mother}</p>` : ''}`;
   const hasFam = !!(g.father || g.mother || b.father || b.mother);
   const ev = (title: string, t: string, side: string, place: string, addr: string) =>
-    `<div class="mdd-ev" data-for="${side}"${side === 'trai' ? ' hidden' : ''}><h3>${title}</h3>${
+    `<div class="mdd-ev" data-anim="fadeInUp" data-for="${side}"${side === 'trai' ? ' hidden' : ''}><h3>${title}</h3>${
       v.hasDate
         ? `${t ? `<p class="tm"><span><small>Vào lúc</small> ${t}</span><span>${v.weekday}</span></p>` : ''}<p class="dd"><b>${v.day}</b><span>Tháng ${v.month}<em>${v.yearStr}</em></span></p>${lun ? `<p class="lu">${lun}</p>` : ''}`
         : ''
@@ -431,11 +550,13 @@ export function renderMauDonDoHtml(config: WeddingConfig, guestName = 'Quý Khá
 
   const cover = `<div class="intro mdd-cv" data-cover aria-label="Bìa thiệp">
   ${hearts(14, 'mdd-cfall')}
+  ${glints([[8, 12, 16], [86, 9, 12], [92, 46, 18], [5, 58, 12], [14, 88, 14], [80, 84, 16], [50, 4, 10], [66, 94, 10]])}
   <div class="mdd-card">
+    ${glints([[18, 22, 12], [82, 30, 10], [12, 62, 9], [88, 70, 12]])}
     <span class="mdd-fl cn a">${CORNER}</span><span class="mdd-fl cn b">${CORNER}</span>
-    <span class="mdd-seal" aria-hidden="true">${HEART}</span>
+    <div class="pw">${coverP ? `<span class="cph">${img(coverP, alt, '', true)}</span>` : ''}<span class="mdd-seal" aria-hidden="true">${HEART}</span></div>
     <div class="tx">
-      <h1><span>${g.name}</span><span class="and">&amp;</span><span>${b.name}</span></h1>
+      <h1><span class="mdd-foil">${g.name}</span><span class="and">&amp;</span><span class="mdd-foil">${b.name}</span></h1>
       <p class="dv" aria-hidden="true"><i></i>❦<i></i></p>
       ${v.hasDate ? `<p class="dt">${v.dayNum} tháng ${v.monthIndex + 1}, ${v.yearStr}</p>` : ''}
       <p class="km">Thân mời</p>
@@ -447,6 +568,7 @@ export function renderMauDonDoHtml(config: WeddingConfig, guestName = 'Quý Khá
 
   const body = `${cover}
 ${hearts(12, 'mdd-fall')}
+${dust(18)}
 <div class="page">
   <section class="mdd-hero">
     ${castle('left:-131px;top:179px;width:638px;height:491px')}
@@ -455,17 +577,19 @@ ${hearts(12, 'mdd-fall')}
     <span class="mdd-fl mdd-sh sp mdd-flt">${SPRIG}</span>
     <span class="ef">${ENV_FRONT}</span>
     <span class="seal">${GOLD_SEAL}</span>
+    ${glints([[40, 24, 14], [86, 22, 12], [80, 52, 16], [14, 46, 10], [56, 66, 10]])}
     <span class="amp" aria-hidden="true">&amp;</span>
-    <p class="nm" style="top:541px" data-anim="fadeInLeft">${g.name}</p>
-    <p class="nm" style="top:604px" data-anim="fadeInRight">${b.name}</p>
+    <p class="nm" style="top:541px" data-anim="mddBlur"><span class="mdd-foil">${g.name}</span></p>
+    <p class="nm" style="top:604px;animation-delay:.7s" data-anim="mddBlur"><span class="mdd-foil">${b.name}</span></p>
   </section>
-  <section class="mdd-bx mdd-info">
+  <section class="mdd-bx mdd-info" data-anim="mddUnfold">
+    <span class="shn" aria-hidden="true"></span>
     <span class="mdd-fl mdd-sh mdd-flt" style="left:306px;top:777px;width:125px;height:300px;animation-duration:5.5s">${SPRIG}</span>
     <h2 data-anim="fadeInUp">Thông tin lễ cưới</h2>
     ${hasFam ? `<div class="mdd-fam" data-anim="fadeIn"><div><h3>Nhà trai</h3>${par(g)}</div><div><h3>Nhà gái</h3>${par(b)}</div></div>` : ''}
-    <p class="n" data-anim="fadeInLeft">${g.name}</p><p class="r">${g.role}</p>
+    <p class="n" data-anim="mddBlur"><span class="mdd-foil">${g.name}</span></p><p class="r">${g.role}</p>
     <span class="a" aria-hidden="true">&amp;</span>
-    <p class="n" data-anim="fadeInRight">${b.name}</p><p class="r">${b.role}</p>
+    <p class="n" data-anim="mddBlur"><span class="mdd-foil">${b.name}</span></p><p class="r">${b.role}</p>
     ${ceremony ? `<div><div class="mdd-sw" role="tablist" aria-label="Xem lễ của nhà gái hoặc nhà trai"><button type="button" role="tab" data-side="gai" aria-selected="true">Nhà gái</button><button type="button" role="tab" data-side="trai" aria-selected="false">Nhà trai</button></div></div>` : ''}
     <p class="k">Thân mời</p>
     <p class="g" data-anim="zoomIn">${guest}</p>
@@ -475,27 +599,27 @@ ${hearts(12, 'mdd-fall')}
     <button type="button" class="mdd-rb" data-gift-toggle aria-controls="mdd-rsvp" aria-expanded="false">Xác nhận tham dự</button>
     <div class="mdd-rs gift-list" id="mdd-rsvp">${rsvp}</div>
   </section>
-  <section class="mdd-dc"><h2 class="mdd-h" data-anim="fadeInUp">Dress code</h2><p>Trang phục dự tiệc</p><div aria-label="Gợi ý màu trang phục: trắng, be, đỏ đô"><i style="background:#fff;border:1px solid rgba(81,20,25,.16)"></i><i style="background:#d9c7b8"></i><i style="background:#8f1d2c"></i></div></section>
+  <section class="mdd-dc"><h2 class="mdd-h" data-anim="fadeInUp">Dress code</h2><p>Trang phục dự tiệc</p><div class="sw" data-anim="fadeIn" aria-label="Gợi ý màu trang phục: trắng, be, đỏ đô"><i style="background:#fff;border:1px solid rgba(81,20,25,.16)"></i><i style="background:#d9c7b8"></i><i style="background:#8f1d2c"></i></div></section>
   ${alb.length ? `<section class="mdd-al">${castle('left:-94px;top:11px;width:563px;height:433px')}<h2 class="mdd-h" data-anim="fadeInUp">Album ảnh</h2>
     <div class="mdd-cf" role="region" aria-label="Album ảnh cưới">${alb.map((x, i) => `<button type="button" class="mdd-ci" aria-label="Xem ảnh ${i + 1}">${img(x, `${alt} ${i + 1}`)}</button>`).join('')}</div>
     ${alb.length > 1 ? `<div class="mdd-dots">${alb.map((_, i) => `<button type="button" aria-label="Ảnh ${i + 1}"></button>`).join('')}</div>` : ''}</section>` : ''}
-  ${v.hasDate || v.schedule.length ? `<section class="mdd-bx mdd-sc">
+  ${v.hasDate || v.schedule.length ? `<section class="mdd-bx mdd-sc" data-anim="mddUnfold">
+    <span class="shn" aria-hidden="true"></span>
     <span class="mdd-fl mdd-sh mdd-flt" style="left:283px;top:-13px;width:99px;height:237px;z-index:2;animation-duration:5.2s">${SPRIG}</span>
     <span class="mdd-fl mdd-sh" style="left:-60px;top:437px;width:79px;height:189px;transform:scaleX(-1)">${SPRIG}</span>
     <h2 data-anim="fadeInUp">Lịch trình ngày cưới</h2>
-    ${v.hasDate ? `<div class="mdd-mc" data-anim="fadeInUp"><h3>Tháng ${v.monthIndex + 1} / ${v.yearStr}</h3>${monthGrid(v)}</div>${calLink ? `<a class="mdd-cal" href="${calLink}" target="_blank" rel="noopener">Thêm vào lịch</a>` : ''}` : ''}
-    ${v.schedule.length ? `<ol class="mdd-tl">${v.schedule.map((s, i) => `<li data-anim="fadeInUp"><i>${illFor(s.title, i)}</i><time>${s.time}</time><span>${s.title}</span></li>`).join('')}</ol>` : ''}
+    ${v.hasDate ? `<div class="mdd-mc" data-anim="fadeInUp"><h3 data-anim="mddWrite">Tháng ${v.monthIndex + 1} / ${v.yearStr}</h3>${monthGrid(v)}</div>${calLink ? `<a class="mdd-cal" href="${calLink}" target="_blank" rel="noopener">Thêm vào lịch</a>` : ''}` : ''}
+    ${v.schedule.length ? `<ol class="mdd-tl">${v.schedule.map((s, i) => `<li data-anim="mddSlide" style="animation-delay:${(i % 4) * 0.12}s"><i>${illFor(s.title, i)}</i><time>${s.time}</time><span>${s.title}</span></li>`).join('')}</ol>` : ''}
   </section>` : ''}
   <section class="mdd-gb">
     <span class="mdd-fl mdd-sh" style="left:-30px;bottom:-34px;width:100px;height:136px;z-index:2;rotate:-30deg">${CORNER}</span>
     <h2 class="mdd-h" data-anim="fadeInUp">Sổ lưu bút</h2>
     <p class="s">Ký tên và gửi lời chúc đến chúng tôi — chữ ký của bạn sẽ ở lại trên tấm ảnh này.</p>
-    ${gbP ? `<div class="mdd-fr" data-anim="fadeInUp"><span>${img(gbP, alt)}</span>${v.real ? '' : `<small>${SAMPLE.length} chữ ký</small><span class="ink" style="left:71px;top:142px">${sig(0)}</span><span class="ink" style="left:188px;top:291px">${sig(2)}</span>`}<a href="${gbP}" download target="_blank" rel="noopener" aria-label="Tải ảnh">${DL}</a></div>` : ''}
+    ${gbP ? `<div class="mdd-fr" data-anim="mddTilt"><span>${img(gbP, alt)}</span><a href="${gbP}" download target="_blank" rel="noopener" aria-label="Tải ảnh">${DL}</a></div>` : ''}
     <p class="s" style="margin-top:22px">Để lại một nét chữ ký và đôi lời chúc phúc — mỗi chữ ký sẽ là một kỷ niệm trên tấm ảnh cưới.</p>
     <button type="button" class="bb" data-sign>${PEN}Ký tên &amp; gửi lời chúc</button>
-    ${v.real ? '' : `<p class="cnt">${SAMPLE.length} lời chúc</p>${SAMPLE.map(([n, d, m], i) => `<article class="mdd-wi" data-anim="fadeInUp"><p class="h"><i>${sig(i)}</i><strong>${n}</strong><time>${d}</time></p><p>${m}</p></article>`).join('')}`}
   </section>
-  ${v.gifts.length ? `<section class="mdd-gf">${castle('left:-103px;top:93px;width:581px;height:448px')}<h2 class="mdd-h" data-anim="fadeInUp">Hộp quà mừng</h2>
+  ${v.gifts.length ? `<section class="mdd-gf">${castle('left:-103px;top:93px;width:581px;height:448px')}<h2 class="mdd-h" data-anim="fadeInUp">Hộp mừng cưới</h2><p class="gift-note" data-anim="fadeInUp" style="position:relative">Sự hiện diện của bạn là món quà quý giá nhất đối với chúng tôi</p>
     <button type="button" class="stg" data-gift-toggle aria-controls="mdd-gifts" aria-expanded="false" aria-label="Mở hộp quà mừng">
       <span class="sha" aria-hidden="true"></span>
       <span class="lx b" aria-hidden="true">${ENVELOPE}</span><span class="lx a" aria-hidden="true">${ENVELOPE}</span>
@@ -503,7 +627,7 @@ ${hearts(12, 'mdd-fall')}
     </button>
     <span class="hint">Nhấn để mở</span>
     <div class="mdd-gl gift-list" id="mdd-gifts">${gifts}</div></section>` : ''}
-  <footer class="mdd-ty"><h2 data-anim="fadeIn">Thank you</h2><p data-anim="fadeInUp">Cảm ơn bạn đã dành tình cảm cho chúng mình! Sự hiện diện của bạn là món quà quý giá nhất, khiến ngày trọng đại của chúng mình thêm trọn vẹn và đáng nhớ.</p></footer>
+  <footer class="mdd-ty">${glints([[18, 14, 14], [80, 10, 12], [88, 40, 10], [10, 46, 10]])}<h2 data-anim="mddWrite"><span class="mdd-foil">Thank you</span></h2><p data-anim="fadeInUp">Cảm ơn bạn đã dành tình cảm cho chúng mình! Sự hiện diện của bạn là món quà quý giá nhất, khiến ngày trọng đại của chúng mình thêm trọn vẹn và đáng nhớ.</p></footer>
 </div>
 ${JS}`;
 

@@ -367,7 +367,7 @@ ${heartFallHtml('#ef8fa3')}
     .map(([x, y, w, h], i) => `<span style="left:${x}px;top:${y}px;width:${w}px;height:${h}px" data-anim="${i % 2 ? 'fadeInRight' : 'fadeInLeft'}">${img(alb[i], alt)}</span>`)
     .join('')}<span class="t" style="left:131px;top:250px;width:112px;height:150px" data-anim="zoomIn"><em>Album</em><i></i><b>Ảnh cưới</b></span></section>` : ''}
   <section class="frm rs">${corners()}<h2 data-anim="fadeInUp">Xác Nhận Tham Dự</h2>${rsvpHtml(v).replace('/> Có, tôi sẽ tham dự', '/><span>Có, tôi sẽ</span>tham dự').replace('/> Tôi bận, rất tiếc không thể tham dự', '/><span>Rất tiếc,</span>chưa sắp xếp được')}</section>
-  ${v.gifts.length ? `<section class="frm gfx">${corners()}<h2 data-anim="fadeInUp">Hộp Mừng Cưới</h2><button type="button" class="lx" data-gift-toggle aria-expanded="false" aria-controls="gift-list" aria-label="Mở hộp mừng cưới">${coins}${LIXI}</button><p>Sự hiện diện của bạn là món quà quý giá nhất đối với chúng tôi</p><div class="gift-list" id="gift-list">${giftsHtml(v)}</div></section>` : ''}
+  ${v.gifts.length ? `<section class="frm gfx">${corners()}<h2 data-anim="fadeInUp">Hộp Mừng Cưới</h2><button type="button" class="lx" data-gift-toggle aria-expanded="false" aria-controls="gift-list" aria-label="Mở hộp mừng cưới">${coins}${LIXI}</button><p>Sự hiện diện của bạn là món quà quý giá nhất đối với chúng tôi</p><div class="gift-list" id="gift-list">${giftsHtml(v, undefined, false)}</div></section>` : ''}
   <footer class="ft">${endP ? img(endP, alt) : ''}<p>Rất hân hạnh được đón tiếp</p></footer>
 </div>
 ${JS}`;

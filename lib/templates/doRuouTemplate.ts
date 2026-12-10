@@ -138,7 +138,7 @@ export function renderDoRuouHtml(config: WeddingConfig, guestName = 'Quý Khách
 
     ${lovePhoto ? `<section class="sec lovebox"><span class="lv-l" aria-hidden="true">LOVE</span><span class="lv-r" aria-hidden="true">LOVE</span><div class="frame" data-anim="zoomIn">${img(lovePhoto, `Ảnh cưới ${g.name} và ${b.name}`)}</div><p class="sub" data-anim="slideInUp">Em khiến anh muốn trở thành phiên bản tốt nhất của chính mình</p></section>` : ''}
     <section class="sec">${rsvpHtml(v)}</section>
-    ${v.gifts.length ? `<section class="sec" style="padding-top:0"><p class="gift-h" data-anim="slideInUp">Hộp quà yêu thương</p>${giftsHtml(v)}</section>` : ''}
+    ${v.gifts.length ? `<section class="sec" style="padding-top:0"><p class="gift-h" data-anim="slideInUp">Hộp mừng cưới</p>${giftsHtml(v)}</section>` : ''}
     <p class="sec thanks" data-anim="zoomIn">Thank you</p>
   </main>
 </div>`;

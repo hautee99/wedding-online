@@ -1,5 +1,5 @@
 import type { WeddingConfig } from '../types';
-import { buildView, documentHtml, HEART_PATH, img, photoQueue, rsvpHtml } from './shared';
+import { buildView, giftBoxHtml, documentHtml, HEART_PATH, img, photoQueue, rsvpHtml } from './shared';
 
 /**
  * Mẫu Hồng Nâng Ly, dựng lại 1:1 theo mẫu CineLove "thiep-cuoi-139" (đo ở khổ 375px, cao 5027px):
@@ -159,6 +159,7 @@ export function renderHongNangLyHtml(config: WeddingConfig, guestName = 'Quý Kh
     <div class="g">${mem.map((x, i) => `<span class="${i % 3 === 0 ? 'w' : ''}" data-anim="${i % 3 === 0 ? 'fadeInUp' : i % 3 === 1 ? 'fadeInLeft' : 'fadeInRight'}">${img(x, alt)}</span>`).join('')}</div></section>` : ''}
   <p class="ask c" data-anim="fadeInUp">Hãy xác nhận sự có mặt của ${v.guest} để gia đình<br/>chúng tôi chuẩn bị đón tiếp một cách chu đáo nhất.<br/>Trân trọng!</p>
   <div class="rsvp-box" data-anim="fadeInUp"><p class="rk c">R.S.V.P.</p>${rsvpHtml(v)}</div>
+  ${giftBoxHtml(v)}
   ${endP ? `<div class="endp" data-anim="fadeIn">${img(endP, alt)}<div class="tx"><h2>Lời cảm ơn!</h2><p>Cảm ơn ${v.guest} đã dành tình cảm cho gia đình chúng tôi! Sự hiện diện của ${v.guest} chính là món quà ý nghĩa nhất, gia đình chúng tôi vô cùng trân quý khi được cùng ${v.guest} chia sẻ niềm hạnh phúc trong ngày trọng đại này.</p></div></div>` : ''}
 </div>`;
 
