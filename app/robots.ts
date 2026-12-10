@@ -8,7 +8,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: '*',
-        allow: '/',
+        // /api/og là ảnh xem trước khi gửi link: Facebook, Zalo phải đọc được
+        allow: ['/', '/api/og'],
         disallow: ['/admin', '/api/'],
       },
     ],
