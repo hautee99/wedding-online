@@ -75,7 +75,13 @@ export default function HomeNav({ admin }: { admin: boolean }) {
 
   return (
     <header className={`${s.nav} ${scrolled ? s.navSolid : ''}`}>
-      <Link href="/" className={s.brand}>Thiệp cưới online</Link>
+      <Link href="/" className={s.brand}>
+        <img src="/logo.svg" alt="" width={36} height={36} className={s.brandLogo} />
+        <span className={s.brandText}>
+          <b>Foreverlove</b>
+          <small>Thiệp cưới online</small>
+        </span>
+      </Link>
       <nav aria-label="Chính">
         <div ref={pill} className={s.pill}>
           <span ref={hl} className={s.hl} aria-hidden="true" />

@@ -1,6 +1,6 @@
 import { FieldValue, type Firestore } from 'firebase-admin/firestore';
 import { AdminServiceError, normalizeSlug, requireAdminDb } from './adminWeddingService';
-import { fromConfig, parseMyWedding, toConfig, type MyWedding } from './myWedding';
+import { albumForTheme, fromConfig, parseMyWedding, toConfig, type MyWedding } from './myWedding';
 import type { WeddingConfig } from './types';
 
 /**
@@ -43,7 +43,7 @@ export async function adminSaveWedding(rawSlug: unknown, raw: unknown, db: Fires
     bride: person(old.bride, n.bride),
     ceremonyGroom: { ...(old.ceremonyGroom || {}), ...n.ceremonyGroom, title: old.ceremonyGroom?.title || n.ceremonyGroom.title },
     images: { ...(old.images || {}), hero: w.hero, walk: w.walk, groom: w.groomPhoto, bride: w.bridePhoto },
-    albumPhotos: w.album.map((src) => ({ title: '', caption: '', ...(captions.get(src) || {}), src })),
+    albumPhotos: albumForTheme(w.album, w.theme).map((src) => ({ title: '', caption: '', ...((src && captions.get(src)) || {}), src })),
     // Form quản lý cả tài khoản chú rể lẫn cô dâu, nên lưu đúng những gì form gửi
     bankAccounts: n.bankAccounts || [],
     invite: { ...(old.invite || {}), ...n.invite },

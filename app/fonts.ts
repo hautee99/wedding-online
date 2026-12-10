@@ -1,4 +1,4 @@
-import { Cormorant_Garamond, Be_Vietnam_Pro, Dancing_Script, Patrick_Hand, Sedgwick_Ave_Display } from 'next/font/google';
+import { Cormorant_Garamond, Be_Vietnam_Pro, Dancing_Script, Great_Vibes, Patrick_Hand, Sedgwick_Ave_Display } from 'next/font/google';
 
 /**
  * DESIGN.md:
@@ -25,3 +25,6 @@ export const beVietnamPro = Be_Vietnam_Pro({
 export const dancing = Dancing_Script({ subsets: ['latin', 'vietnamese'], weight: ['600', '700'], variable: '--font-dancing', display: 'swap', preload: false });
 export const patrick = Patrick_Hand({ subsets: ['latin', 'vietnamese'], weight: '400', variable: '--font-patrick', display: 'swap', preload: false });
 export const sedgwick = Sedgwick_Ave_Display({ subsets: ['latin', 'vietnamese'], weight: '400', variable: '--font-sedgwick', display: 'swap', preload: false });
+
+/** Chữ ký thương hiệu Foreverlove cạnh logo (cùng kiểu chữ tên cô dâu chú rể trong thiệp Song Hỷ). */
+export const greatVibes = Great_Vibes({ subsets: ['latin'], weight: '400', variable: '--font-brand', display: 'swap' });

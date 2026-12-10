@@ -73,6 +73,24 @@ export function emptyWedding(groom = '', bride = '', date = '', theme = DEFAULT_
 /** Ảnh mẫu có sẵn trong dự án. Thiệp thật bỏ qua chúng (xem isSample trong lib/templates/shared.ts). */
 export const isSamplePhoto = (src: string) => src.startsWith('/assets/images/') || src.startsWith('/assets/stock/');
 
+/**
+ * Album giữ đúng vị trí từng ô: ô trống ('') là ô dùng ảnh mẫu của thiệp. Ảnh trùng thành ô trống, bỏ ô trống ở cuối.
+ */
+function albumOf(raw: unknown, photo: (v: unknown) => string): string[] {
+  const seen = new Set<string>();
+  const list = (Array.isArray(raw) ? raw : []).slice(0, MAX_ALBUM).map((v) => {
+    const src = photo(v);
+    if (!src || seen.has(src)) return '';
+    seen.add(src);
+    return src;
+  });
+  while (list.length && !list[list.length - 1]) list.pop();
+  return list;
+}
+
+/** Mẫu Song Hỷ có ảnh mẫu cho từng ô: ô trống hiện ảnh mẫu. Mẫu khác không có nên bỏ ô trống. */
+export const albumForTheme = (album: string[], theme: string) => (templateIdOf(theme) === 'song-hy-v2-do' ? album : album.filter(Boolean));
+
 /** Chuẩn hoá dữ liệu gửi lên. `allowPhoto` quyết định ảnh nào được giữ. */
 export function parseMyWedding(raw: unknown, allowPhoto: (src: string) => boolean): { value: MyWedding; errors: Record<string, string> } {
   const r = obj(raw);
@@ -111,7 +129,7 @@ export function parseMyWedding(raw: unknown, allowPhoto: (src: string) => boolea
     walk: photo(r.walk),
     groomPhoto: photo(r.groomPhoto),
     bridePhoto: photo(r.bridePhoto),
-    album: [...new Set((Array.isArray(r.album) ? r.album : []).map(photo).filter(Boolean))].slice(0, MAX_ALBUM),
+    album: albumOf(r.album, photo),
     bank: bankOf(r.bank),
     bankBride: bankOf(r.bankBride),
     theme: templateIdOf(r.theme),
@@ -172,7 +190,7 @@ export function toConfig(w: MyWedding): WeddingConfig {
       ? { ...ceremony, title: 'Tiệc nhà gái', time: `${w.brideParty.time} ${(w.brideParty.date || w.date).split('-').reverse().join('/')}`.trim(), venue: w.brideParty.venue, address: w.brideParty.address, mapUrl: w.brideParty.mapUrl }
       : { ...ceremony },
     images: { hero: w.hero, groom: w.groomPhoto, bride: w.bridePhoto, rings: '', walk: w.walk },
-    albumPhotos: w.album.map((src) => ({ src, title: '', caption: '' })),
+    albumPhotos: albumForTheme(w.album, w.theme).map((src) => ({ src, title: '', caption: '' })),
     guestMap: {},
     bankAccounts: ([[w.bank, 'groom'], [w.bankBride, 'bride']] as const)
       .filter(([b]) => b.number)
@@ -227,10 +245,11 @@ export function fromConfig(c: WeddingConfig): MyWedding {
 /** Những thứ khách sẽ thấy thiếu, theo thứ tự nên làm. */
 export function missing(w: MyWedding): string[] {
   return [
-    !w.hero && (w.theme === 'song-hy-v2-do' ? 'ảnh khung vòm' : 'ảnh chính'),
+    // Song Hỷ chưa có ảnh riêng thì dùng ảnh mẫu, nên không tính là thiếu
+    !w.hero && w.theme !== 'song-hy-v2-do' && 'ảnh chính',
     !w.venue && 'nơi tổ chức',
     !w.address && 'địa chỉ',
     !w.mapUrl && 'link chỉ đường',
-    w.album.length < 2 && 'ảnh album (từ 2 ảnh)',
+    w.theme !== 'song-hy-v2-do' && w.album.filter(Boolean).length < 2 && 'ảnh album (từ 2 ảnh)',
   ].filter((x): x is string => !!x);
 }

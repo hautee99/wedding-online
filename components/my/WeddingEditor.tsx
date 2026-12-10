@@ -86,15 +86,26 @@ function Editor({ slug, base, home, draft, admin = false }: EditorProps) {
 
   const swapInput = useRef<HTMLInputElement>(null);
   const swapSlot = useRef<{ id: SlotId; label: string } | null>(null);
-  /** Thay ảnh ở một ô; ô album chưa có ảnh thì thêm vào cuối. */
+  /** Thay ảnh ở một ô, giữ đúng vị trí ô album. `src` rỗng: ô đó quay về dùng ảnh mẫu của thiệp. */
   const putSlot = (id: SlotId, src: string) =>
     setW((v) => {
       if (!v) return v;
       if (!id.startsWith('album-')) return { ...v, [id]: src };
       const i = Number(id.slice(6));
-      if (i < v.album.length) return { ...v, album: v.album.map((x, k) => (k === i ? src : x)) };
-      return v.album.length < MAX_ALBUM ? { ...v, album: [...v.album, src] } : v;
+      if (i >= MAX_ALBUM) return v;
+      const album = Array.from({ length: Math.max(v.album.length, i + 1) }, (_, k) => (k === i ? src : v.album[k] || ''));
+      while (album.length && !album[album.length - 1]) album.pop();
+      return { ...v, album };
     });
+  const useSample = (id: SlotId, label: string) => {
+    putSlot(id, '');
+    setNote({ text: `${label} đã về ảnh mẫu. Nhớ bấm Lưu nhé.` });
+  };
+  const useAllSamples = () => {
+    if (!window.confirm('Bỏ hết ảnh của hai bạn và dùng toàn bộ ảnh mẫu? Ảnh đã tải lên sẽ không còn trên thiệp sau khi Lưu.')) return;
+    setW((v) => (v ? { ...v, hero: '', walk: '', groomPhoto: '', bridePhoto: '', album: [] } : v));
+    setNote({ text: 'Thiệp đã về bộ ảnh mẫu. Nhớ bấm Lưu nhé.' });
+  };
   const formRef = useRef<HTMLFormElement>(null);
   const dirty = !!w && JSON.stringify(w) !== saved;
 
@@ -349,7 +360,7 @@ function Editor({ slug, base, home, draft, admin = false }: EditorProps) {
         </div>
       </form>
       <input ref={swapInput} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => { const t = swapSlot.current; if (t) upload(e.target.files, (src) => putSlot(t.id, src), t.label); e.target.value = ''; }} />
-      <Preview w={w} spot={null} onUsed={noop} onPick={(id, label) => { if (uploading) return; swapSlot.current = { id, label }; swapInput.current?.click(); }} onClose={() => setPeek(false)} />
+      <Preview w={w} spot={null} onUsed={noop} onPick={(id, label) => { if (uploading) return; swapSlot.current = { id, label }; swapInput.current?.click(); }} onSample={useSample} onAllSamples={useAllSamples} onClose={() => setPeek(false)} />
     </main>
   );
 }
@@ -492,7 +503,18 @@ function usePreviewMusic(music: string) {
   return { show: opened && music !== MUSIC_NONE, playing, toggle };
 }
 
-function Preview({ w, spot, onUsed, onPick, onClose }: { w: MyWedding; spot: { src: string; n: number } | null; onUsed(s: Set<string>): void; onPick(id: SlotId, label: string): void; onClose(): void }) {
+interface PreviewProps {
+  w: MyWedding;
+  spot: { src: string; n: number } | null;
+  onUsed(s: Set<string>): void;
+  onPick(id: SlotId, label: string): void;
+  /** Ô đang có ảnh riêng quay về ảnh mẫu. */
+  onSample(id: SlotId, label: string): void;
+  onAllSamples(): void;
+  onClose(): void;
+}
+
+function Preview({ w, spot, onUsed, onPick, onSample, onAllSamples, onClose }: PreviewProps) {
   const ref = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const [html, setHtml] = useState('');
@@ -505,6 +527,9 @@ function Preview({ w, spot, onUsed, onPick, onClose }: { w: MyWedding; spot: { s
   const keep = useRef({ top: 0, open: false });
   const pick = useRef(onPick);
   pick.current = onPick;
+  const sample = useRef(onSample);
+  sample.current = onSample;
+  const ownPhotos = [w.hero, w.walk, w.groomPhoto, w.bridePhoto, ...w.album].some((src) => src && !isSamplePhoto(src));
   const json = useMemo(() => JSON.stringify(w), [w]);
   const tune = usePreviewMusic(w.music);
   const model = useMemo(() => previewModel(JSON.parse(json), labels), [json, labels]);
@@ -559,7 +584,9 @@ function Preview({ w, spot, onUsed, onPick, onClose }: { w: MyWedding; spot: { s
     const onClick = (e: Event) => {
       const b = (e.target as Element).closest<HTMLElement>('button[data-slot]');
       const s = b && model.slots.get(b.dataset.slot || '');
-      if (s) pick.current(s.id, s.label);
+      if (!s) return;
+      if (b.dataset.act === 'sample') sample.current(s.id, s.label);
+      else pick.current(s.id, s.label);
     };
     lay.addEventListener('click', onClick);
     let found = findPhotos(doc, names);
@@ -569,7 +596,7 @@ function Preview({ w, spot, onUsed, onPick, onClose }: { w: MyWedding; spot: { s
       const vw = doc.documentElement.clientWidth;
       const vh = doc.documentElement.clientHeight;
       const now = Date.now();
-      const want: { kind: 'i' | 'button'; on: boolean; css: string; src?: string; text?: string }[] = [];
+      const want: { kind: 'i' | 'button'; on: boolean; css: string; src?: string; text?: string; act?: string; label?: string }[] = [];
       const taken: { x: number; y: number }[] = [];
       for (const f of found) {
         const r = f.el.getBoundingClientRect();
@@ -579,12 +606,14 @@ function Preview({ w, spot, onUsed, onPick, onClose }: { w: MyWedding; spot: { s
         const on = hot.current.src === f.src && now < hot.current.until;
         want.push({ kind: 'i', on, css: `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px` });
         const x = Math.max(4, Math.min(vw - 120, r.left + 6));
-        const y = Math.max(4, Math.min(vh - 30, r.top + 6));
+        const y = Math.max(4, Math.min(vh - 64, r.top + 6));
         // Dải ảnh tự trượt có nhiều ảnh chồng chỗ: chỉ một nút
         if (taken.some((t) => Math.abs(t.x - x) < 60 && Math.abs(t.y - y) < 26)) continue;
         taken.push({ x, y });
         const empty = model.slots.get(f.src)?.empty;
         want.push({ kind: 'button', on, css: `left:${x}px;top:${y}px`, src: f.src, text: `${f.label} · ${empty ? 'Thêm ảnh' : 'Đổi ảnh'}` });
+        // Ảnh riêng của hai bạn: thêm nút quay về ảnh mẫu ngay dưới
+        if (empty === false) want.push({ kind: 'button', on, css: `left:${x}px;top:${y + 32}px`, src: f.src, text: 'Dùng ảnh mẫu', act: 'sample', label: `${f.label}: dùng ảnh mẫu` });
       }
       // Giữ nguyên phần tử cũ khi có thể để cú bấm không rơi vào nút vừa bị thay
       const kids = Array.from(lay.children) as HTMLElement[];
@@ -601,9 +630,13 @@ function Preview({ w, spot, onUsed, onPick, onClose }: { w: MyWedding; spot: { s
         if (el.style.cssText !== p.css) el.style.cssText = p.css;
         if (p.kind === 'button') {
           if (el.dataset.slot !== p.src) el.dataset.slot = p.src;
+          if ((el.dataset.act || '') !== (p.act || '')) {
+            if (p.act) el.dataset.act = p.act;
+            else delete el.dataset.act;
+          }
           if (el.textContent !== p.text) {
             el.textContent = p.text!;
-            el.setAttribute('aria-label', p.text!);
+            el.setAttribute('aria-label', p.label || p.text!);
           }
         }
       });
@@ -658,8 +691,9 @@ function Preview({ w, spot, onUsed, onPick, onClose }: { w: MyWedding; spot: { s
         <input type="checkbox" checked={labels} onChange={(e) => setLabels(e.target.checked)} />
         Sửa ảnh trên thiệp
       </label>
+      {ownPhotos && <button type="button" className={s.text} onClick={onAllSamples}>Dùng ảnh mẫu cho tất cả</button>}
       {tune.show && <button type="button" className={s.text} onClick={tune.toggle}>{tune.playing ? 'Tắt nhạc xem trước' : 'Bật nhạc xem trước'}</button>}
-      <p className={s.sideHint}>{labels ? 'Bấm nút trên ảnh để đổi ảnh đó. Ảnh có nút Thêm ảnh là ảnh gốc của mẫu, chưa phải ảnh của hai bạn.' : 'Đang xem đúng như khách thấy.'}</p>
+      <p className={s.sideHint}>{labels ? 'Bấm nút trên ảnh để đổi ảnh đó. Ảnh có nút Thêm ảnh là ảnh mẫu: chưa thay thì khách sẽ thấy ảnh mẫu này.' : 'Đang xem đúng như khách thấy.'}</p>
       <div className={s.phone}><div ref={ref} className={s.screen}>
         {html && box.w > 0 && (
           <iframe

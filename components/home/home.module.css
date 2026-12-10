@@ -22,7 +22,12 @@
 .page .skip { color: var(--paper); }
 .skip:focus { top: 8px; }
 
-.brand { font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; }
+.brand { font-weight: 600; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; }
+.brandLogo { width: 36px; height: 36px; flex-shrink: 0; border-radius: 9px; }
+.brandText { display: flex; flex-direction: column; gap: 1px; }
+.brandText b { font: 400 30px/1 var(--font-brand), 'Great Vibes', cursive; color: #6b1e2b; padding-right: 4px; }
+.brandText small { font: 700 12px/1.2 var(--font-family-display); letter-spacing: .16em; text-transform: uppercase; color: #7a5c2e; padding-left: 2px; white-space: nowrap; }
+@media (max-width: 420px) { .brandText small { letter-spacing: .08em; } }
 
 .show { padding: clamp(72px, 9vw, 128px) var(--side) 0; scroll-margin-top: 64px; }
 .lead { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 320px); gap: 24px; align-items: end; }

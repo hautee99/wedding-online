@@ -2,6 +2,7 @@ import { InviteDetails, PartyInfo, PersonInfo, WeddingConfig } from '../types';
 import { esc, escDeep, lunarText } from './shared';
 import { KEEP_CLIP_JS, parseClip } from '../musicClip';
 import { INVITATION_SVG, RINGS_SVG } from './weddingIcons';
+import { originalPhotos } from './samples';
 
 /**
  * Mẫu Template HTML độc lập: Song Hỷ V2 Đỏ (Imperial Red & Gold)
@@ -4035,14 +4036,15 @@ export function renderDynamicSongHyHtml(rawConfig: WeddingConfig, rawGuestName: 
     );
   }
 
-  // 2. Ánh xạ Album 3D Swiper Coverflow (Tối đa 9 ảnh từ album đã upload của cặp đôi):
-  const customAlbum = (config.albumPhotos || []).filter(
-    (p) => p && p.src && !p.src.startsWith('/assets/images/gallery-') && p.src.trim() !== ''
-  );
+  // 2. Album 9 ảnh + 1 ảnh cửa + 5 đèn lồng: ô nào cặp đôi chưa có ảnh (chưa thay hoặc đã xoá) thì dùng ảnh mẫu của ô đó
+  const ownPhoto = (src?: string) => !!src && src.trim() !== '' && !src.startsWith('/assets/');
+  const rawAlbum = config.albumPhotos || [];
+  const samples = originalPhotos('song-hy-v2-do').album;
+  const slot = (i: number): FramePhoto => (ownPhoto(rawAlbum[i]?.src) ? rawAlbum[i] : { src: samples[i] });
+  const hasOwnAlbum = rawAlbum.some((p) => ownPhoto(p?.src));
 
-  if (customAlbum.length >= 2) {
-    const activePhotos = customAlbum.slice(0, 9);
-    const newSlidesHtml = activePhotos
+  if (hasOwnAlbum) {
+    const newSlidesHtml = Array.from({ length: 9 }, (_, idx) => slot(idx))
       .map(
         (p, idx) =>
           `          <div class="swiper-slide">\n            <img src="${p.src}" alt="${p.title || `Ảnh ${idx + 1}`}" />\n          </div>`
@@ -4053,11 +4055,10 @@ export function renderDynamicSongHyHtml(rawConfig: WeddingConfig, rawGuestName: 
       /<div class="swiper-wrapper">[\s\S]*?<\/div>\s*<\/div>\s*<!-- Slide Indicator -->/m,
       `<div class="swiper-wrapper">\n${newSlidesHtml}\n        </div>\n      </div>\n\n      <!-- Slide Indicator -->`
     );
-
   }
 
-  // Khung ảnh thêm: ảnh thứ 10 vào cửa, 11-15 vào đèn lồng. Thiếu ảnh thì khung tự ẩn.
-  const framePhotos: FramePhoto[] = invite || customAlbum.length >= 2 ? customAlbum.slice(9) : SAMPLE_FRAME_PHOTOS;
+  // Ảnh thứ 10 vào cửa, 11-15 vào đèn lồng
+  const framePhotos: FramePhoto[] = hasOwnAlbum ? Array.from({ length: 6 }, (_, k) => slot(9 + k)) : SAMPLE_FRAME_PHOTOS;
   html = html.replace('<!-- PHOTO_DOORS -->', () => doorsHtml(framePhotos[0]));
   html = html.replace('<!-- PHOTO_LANTERNS -->', () => lanternsHtml(framePhotos.slice(1, 6)));
 
@@ -4245,20 +4246,7 @@ function applyInvite(html: string, config: WeddingConfig, v: InviteDetails, date
   swap(/(<div class="timeline-vertical-line"><\/div>)[\s\S]*?(?=\s*<\/div>\s*<\/div>\s*<!-- CINEMATIC BREAK)/, `<div class="timeline-vertical-line"></div>${rows}`);
   if (!v.schedule.length) hide.push('.oriental-bracket-card:has(.timeline-container-v2)');
 
-  // Không bao giờ để ảnh người mẫu trong thiệp thật
-  const custom = (src?: string) => !!src && !src.startsWith('/assets/images/');
-  const sample = /https:\/\/assets\.chungdoi\.com\/photo-library\/design\//;
-  const hero = custom(config.images.hero) ? config.images.hero : '';
-  const blank = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
-  if (!hero) html = html.replace(/(<image\s+href=")https:\/\/assets\.chungdoi[^"]*/g, (_m, a: string) => a + blank);
-  if (!custom(config.images.walk)) {
-    html = html.replace(/(<section class="cinematic-break-section">\s*<img\s+src=")[^"]*/, (_m, a: string) => a + (hero || blank));
-    if (!hero) hide.push('.cinematic-break-section');
-  }
-  if (config.albumPhotos.filter((p) => custom(p.src)).length < 2) {
-    hide.push('.album-section-wrap');
-    html = html.replace(new RegExp(`(<div class="swiper-slide">\\s*<img src=")${sample.source}[^"]*`, 'g'), (_m, a: string) => a + blank);
-  }
+  // Ảnh chưa thay hoặc đã xoá giữ ảnh mẫu của thiệp (xử lý ở renderDynamicSongHyHtml), không ẩn khối nào
   swap("this.src='/assets/images/wedding-walk.jpg'", 'this.hidden=true');
   if (!config.coupleQuote) swap('“Hành trình đẹp nhất là hành trình có anh và em cùng bước chung một đường.”', '');
   if (!(config.bankAccounts || []).some((x) => x.accountNumber)) hide.push('.gift-box-section');

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { cormorant, beVietnamPro, dancing, patrick, sedgwick } from './fonts';
+import { cormorant, beVietnamPro, dancing, greatVibes, patrick, sedgwick } from './fonts';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import './globals.css';
 import { SITE_URL } from '@/lib/site';
@@ -33,11 +33,7 @@ export const metadata: Metadata = {
     address: true,
     telephone: true,
   },
-  icons: {
-    icon: '/assets/images/wedding-rings.jpg',
-    shortcut: '/assets/images/wedding-rings.jpg',
-    apple: '/assets/images/wedding-rings.jpg',
-  },
+  // Favicon và icon iPhone lấy từ app/icon.svg và app/apple-icon.png (logo hai nhẫn)
   openGraph: {
     title: 'Thiệp Cưới Online - Mạnh Dũng & Mai Chi 💍✨',
     description:
@@ -93,7 +89,7 @@ export default function RootLayout({
   return (
     <html
       lang="vi"
-      className={`${cormorant.variable} ${beVietnamPro.variable} ${dancing.variable} ${patrick.variable} ${sedgwick.variable}`}
+      className={`${cormorant.variable} ${beVietnamPro.variable} ${dancing.variable} ${patrick.variable} ${sedgwick.variable} ${greatVibes.variable}`}
     >
       <body data-theme="song-hy-v2-do">
         <Providers>{children}</Providers>
