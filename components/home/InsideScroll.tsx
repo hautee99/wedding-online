@@ -55,7 +55,7 @@ export default function InsideScroll({ f }: { f: Featured }) {
     { title: 'Giờ lễ và\nđường đi', cap: 'Lịch trong ngày, địa chỉ, bấm một cái là mở bản đồ.', img: f.steps[1] },
     { title: 'Mừng cưới\ncô dâu chú rể', cap: 'Số tài khoản và mã QR của cô dâu, chú rể ngay trên thiệp. Khách quét mã là gửi được quà mừng.', img: f.steps[2] },
     // Dùng lại ảnh cưới làm nền, lời chúc chạy đè lên như livestream (#live chỉ để khoá ảnh khác bước 2)
-    { title: 'Lời chúc\nhiện live', cap: 'Lời chúc của khách chạy ngay trên thiệp như livestream, ai mở thiệp cũng thấy, có cả nút thả tim.', img: `${f.steps[0]}#live`, live: true },
+    { title: 'Lời chúc\nhiện live', cap: 'Lời chúc của khách chạy ngay trên thiệp như livestream, ai mở thiệp cũng thấy.', img: `${f.steps[0]}#live`, live: true },
   ];
   const n = steps.length;
   const sec = useRef<HTMLElement>(null);
@@ -196,8 +196,7 @@ export default function InsideScroll({ f }: { f: Featured }) {
                         <p key={who} style={{ '--i': i } as React.CSSProperties}><b>{who}</b>: {msg}</p>
                       ))}
                     </div>
-                    <div className={s.inLiveHearts}>{[0, 1, 2, 3, 4].map((i) => <span key={i} style={{ '--i': i } as React.CSSProperties}>♥</span>)}</div>
-                    <div className={s.inLiveBar}><span>Viết lời chúc…</span><b>♥ Thả tim</b></div>
+                    <div className={s.inLiveBar}><span>Viết lời chúc…</span></div>
                   </div>
                 )}
                 <div className={s.status}>

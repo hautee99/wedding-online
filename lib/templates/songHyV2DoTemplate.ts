@@ -3255,18 +3255,26 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
     if (window.WeddingScene) initScene3d();
     else window.addEventListener('scene3d:ready', initScene3d, { once: true });
 
+    // Pháo giấy phun từ hai góc dưới lên giữa thiệp, đi kèm cánh hoa khi mở bìa
+    function playConfetti() {
+      if (typeof confetti !== 'function') return;
+      var colors = ['#d4af37', '#f0dc9c', '#fffdf8', '#f5f0e8', '#6b1e2b', '#b8323f'];
+      var shot = { particleCount: 70, spread: 60, startVelocity: 55, ticks: 260, gravity: 0.9, scalar: 0.95, zIndex: 10001, colors: colors };
+      confetti(Object.assign({}, shot, { angle: 60, origin: { x: 0, y: 0.9 } }));
+      confetti(Object.assign({}, shot, { angle: 120, origin: { x: 1, y: 0.9 } }));
+      setTimeout(function () {
+        confetti(Object.assign({}, shot, { particleCount: 90, spread: 100, startVelocity: 40, angle: 90, origin: { x: 0.5, y: 0.7 } }));
+      }, 250);
+    }
+
     function playPetals() {
       if (reduceMotion) return;
+      playConfetti();
       if (petals3d) {
         petals3d.burst();
         return;
       }
-      if (!window.DotLottie) {
-        if (typeof confetti === 'function') {
-          confetti({ particleCount: 90, spread: 80, origin: { y: 0.6 }, colors: ['#f5f0e8', '#f5f0e8', '#6b1e2b', '#fffdf8'] });
-        }
-        return;
-      }
+      if (!window.DotLottie) return;
       var canvas = document.createElement('canvas');
       canvas.className = 'petals-lottie';
       canvas.setAttribute('aria-hidden', 'true');
