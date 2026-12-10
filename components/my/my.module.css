@@ -80,11 +80,12 @@
 .page .labelsToggle input { flex: none; width: 18px; height: 18px; min-height: 0; margin: 0; padding: 0; border: 0; box-shadow: none; accent-color: var(--ink); }
 .page .album .text { min-width: 44px; }
 .guests { list-style: none; max-height: 480px; overflow: auto; margin-top: 10px; border-bottom: 1px solid var(--line); }
-.guests li { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; column-gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+.guests li { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto auto; column-gap: 20px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
 .guestNo { grid-row: 1 / span 2; font-size: 14px; color: var(--soft); font-variant-numeric: tabular-nums; }
 .guests b { grid-column: 2; font-weight: 500; overflow-wrap: anywhere; }
 .guests a { grid-column: 2; grid-row: 2; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .guests button { grid-row: 1 / span 2; grid-column: 3; }
+.guests .danger { grid-column: 4; color: var(--color-text-tertiary); }
 .guestHead { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 20px; margin-top: 24px; }
 .guestHead p { margin: 0; }
 .guestHead .acts { margin: 0; }

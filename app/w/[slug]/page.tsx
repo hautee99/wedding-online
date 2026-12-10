@@ -27,7 +27,6 @@ export async function generateMetadata({ params, searchParams }: WeddingSlugPage
     config,
     guestName: resolveGuestName(rawGuest, config.guestMap),
     pageUrl: `${SITE_URL}/w/${encodeURIComponent(slug)}`,
-    slug,
     guestParam: rawGuest,
   });
 }

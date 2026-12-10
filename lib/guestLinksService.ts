@@ -38,3 +38,19 @@ export async function addGuests(rawSlug: unknown, raw: unknown, db: Firestore = 
     return guestsOf(map);
   });
 }
+
+/** Xoá một khách (mọi mã đang trỏ tới tên đó). Link đã gửi cho khách này sẽ không còn hiện đúng tên. */
+export async function removeGuest(rawSlug: unknown, raw: unknown, db: Firestore = requireAdminDb()): Promise<GuestLink[]> {
+  const slug = normalizeSlug(rawSlug);
+  const name = typeof (raw as { name?: unknown })?.name === 'string' ? (raw as { name: string }).name.trim() : '';
+  if (!name) throw new AdminServiceError('Thiếu tên khách cần xoá.', 422);
+  const ref = weddings(db).doc(slug);
+  return db.runTransaction(async (tx) => {
+    const doc = await tx.get(ref);
+    if (!doc.exists) throw new AdminServiceError('Không tìm thấy thiệp này.', 404);
+    const map: Record<string, string> = { ...(doc.data()?.guestMap || {}) };
+    for (const [code, n] of Object.entries(map)) if (n === name) delete map[code];
+    tx.update(ref, { guestMap: map, updatedAt: FieldValue.serverTimestamp() });
+    return guestsOf(map);
+  });
+}

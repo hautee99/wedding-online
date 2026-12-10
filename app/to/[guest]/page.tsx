@@ -17,7 +17,6 @@ export async function generateMetadata({ params }: GuestPageProps): Promise<Meta
     config: DEFAULT_CONFIG,
     guestName: resolveGuestName(guest, DEFAULT_CONFIG.guestMap),
     pageUrl: `${SITE_URL}/to/${encodeURIComponent(guest)}`,
-    guestParam: guest,
   });
 }
 

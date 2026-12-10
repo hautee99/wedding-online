@@ -739,6 +739,21 @@ function Guests({ slug, url, ready, why }: { slug: string; url: string; ready: b
     }
     setBusy(false);
   }
+  async function remove(name: string) {
+    if (busy || !window.confirm(`Xoá link của ${name}? Link đã gửi cho người này sẽ không còn hiện tên trên thiệp.`)) return;
+    setBusy(true);
+    setDone({ text: `Đang xoá link của ${name}` });
+    try {
+      const next = await api<GuestLink[]>(`${url}/guests`, 'DELETE', { name });
+      setSaved(next);
+      // Bỏ tên khỏi ô nhập để lần Tạo link sau không thêm lại
+      setNames((t) => t.split('\n').filter((n) => n.trim() !== name).join('\n'));
+      setDone({ text: `Đã xoá link của ${name}.` });
+    } catch (e) {
+      setDone({ text: errorText(e), bad: true });
+    }
+    setBusy(false);
+  }
   const copy = async (text: string, label: string) => {
     try {
       await navigator.clipboard.writeText(text);
@@ -796,6 +811,7 @@ function Guests({ slug, url, ready, why }: { slug: string; url: string; ready: b
                 <b>{r.name}</b>
                 <a href={r.link} target="_blank" rel="noreferrer">{r.link}</a>
                 <button type="button" className={s.text} aria-label={`Chép link của ${r.name}`} onClick={() => copy(r.link, `Đã chép link của ${r.name}.`)}>Chép</button>
+                <button type="button" className={`${s.text} ${s.danger}`} disabled={busy} aria-label={`Xoá link của ${r.name}`} onClick={() => remove(r.name)}>Xoá</button>
               </li>
             ))}
           </ol>
