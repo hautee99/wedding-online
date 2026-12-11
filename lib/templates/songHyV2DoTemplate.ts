@@ -3166,7 +3166,13 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
 
     // Lottie: sao vàng quanh con dấu → phong bì mở → cánh hoa rơi
     var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var LOTTIE_BASE = '/lottie/';
+    // Đủ địa chỉ: thiệp nằm trong iframe srcdoc, Safari phân giải đường dẫn ngắn không ổn định ở đây
+    var LOTTIE_BASE = (function () {
+      var o = '';
+      try { o = window.parent.location.origin; } catch (e) {}
+      if (!o || o === 'null') o = location.origin && location.origin !== 'null' ? location.origin : '';
+      return o + '/lottie/';
+    })();
     var sealStars = null;
     var envelopeOpened = false;
 

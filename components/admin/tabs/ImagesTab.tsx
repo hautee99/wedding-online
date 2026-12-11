@@ -5,6 +5,30 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { WeddingConfig } from '@/lib/types';
 
+/** Ô chưa có ảnh riêng: thiệp hiện ảnh mẫu của mẫu đang chọn. */
+function SampleSlot() {
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        inset: 0,
+        display: 'grid',
+        placeItems: 'center',
+        padding: '4px',
+        textAlign: 'center',
+        background: 'var(--a-soft)',
+        border: '1px dashed var(--a-line)',
+        borderRadius: 'inherit',
+        color: 'var(--a-muted)',
+        fontSize: '12px',
+        lineHeight: 1.3,
+      }}
+    >
+      Ảnh mẫu
+    </div>
+  );
+}
+
 export interface ImagesTabProps {
   config: WeddingConfig;
   activeWeddingSlug: string;
@@ -149,19 +173,23 @@ export const ImagesTab: React.FC<ImagesTabProps> = ({
                 {labels[key] || key}
               </label>
               <div style={{ position: 'relative', width: '100%', height: '160px', borderRadius: 'var(--a-radius)', overflow: 'hidden', marginBottom: '10px' }}>
-                <Image
-                  src={config.images[key]}
-                  alt={labels[key]}
-                  fill
-                  style={{ objectFit: 'cover' }}
-                  unoptimized
-                />
+                {config.images[key] ? (
+                  <Image
+                    src={config.images[key]}
+                    alt={labels[key]}
+                    fill
+                    style={{ objectFit: 'cover' }}
+                    unoptimized
+                  />
+                ) : (
+                  <SampleSlot />
+                )}
               </div>
               <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
                 <input
                   type="text"
                   className="form-control"
-                  value={config.images[key]}
+                  value={config.images[key] || ''}
                   onChange={(e) => onUpdateHeroImage(key, e.target.value)}
                   placeholder="/assets/images/... hoặc link Cloudinary"
                   style={{ fontSize: '0.8rem', flex: 1 }}
@@ -238,13 +266,17 @@ export const ImagesTab: React.FC<ImagesTabProps> = ({
           >
             <div style={{ display: 'flex', gap: '10px', alignItems: 'center', marginBottom: '8px' }}>
               <div style={{ position: 'relative', width: '60px', height: '60px', borderRadius: 'var(--a-radius)', overflow: 'hidden', flexShrink: 0 }}>
-                <Image
-                  src={photo.src}
-                  alt={photo.title || `Trang ${idx + 1}`}
-                  fill
-                  style={{ objectFit: 'cover' }}
-                  unoptimized
-                />
+                {photo.src ? (
+                  <Image
+                    src={photo.src}
+                    alt={photo.title || `Trang ${idx + 1}`}
+                    fill
+                    style={{ objectFit: 'cover' }}
+                    unoptimized
+                  />
+                ) : (
+                  <SampleSlot />
+                )}
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <span style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--gold-dark, var(--a-muted))' }}>

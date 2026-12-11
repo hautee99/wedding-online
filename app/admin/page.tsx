@@ -21,7 +21,7 @@ import {
 } from '@/lib/firebaseService';
 import Link from 'next/link';
 import './admin.css';
-import Toast from '@/components/Toast';
+import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
 
 // Modular Admin Components
@@ -48,7 +48,6 @@ export default function AdminPage() {
   const [activeTab, setActiveTab] = useState<'weddings' | 'batch' | 'theme' | 'images' | 'rsvp' | 'config' | 'accounts'>('weddings');
   const [config, setConfig] = useState<WeddingConfig>(DEFAULT_CONFIG);
   const [rsvpList, setRsvpList] = useState<RsvpEntry[]>([]);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [uploadingSlot, setUploadingSlot] = useState<string | null>(null);
 
   // Multi-wedding management state
@@ -225,7 +224,7 @@ export default function AdminPage() {
         showToast(`Đã chuyển sang quản trị thiệp: /${newSlug}`);
       }
     } catch {
-      showToast(`Không thể tải thiệp cưới /${newSlug}`);
+      showToast(`Không thể tải thiệp cưới /${newSlug}`, 'error');
     } finally {
       setIsLoadingWeddingData(false);
     }
@@ -406,7 +405,7 @@ export default function AdminPage() {
         setIsEditModalOpen(true);
       }
     } catch {
-      showToast(`Không thể tải thông tin thiệp /${w.id}`);
+      showToast(`Không thể tải thông tin thiệp /${w.id}`, 'error');
     } finally {
       setIsLoadingWeddingData(false);
     }
@@ -449,19 +448,19 @@ export default function AdminPage() {
         coupleName,
       });
     } catch (err) {
-      showToast(`Lỗi khi xóa: ${getErrorMessage(err, 'Thất bại')}`);
+      showToast(`Lỗi khi xóa: ${getErrorMessage(err, 'Thất bại')}`, 'error');
     } finally {
       setIsDeletingWedding(false);
     }
   };
 
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3000);
+  /** Thông báo sau thao tác: mặc định là thành công, lỗi thì truyền 'error'. */
+  const showToast = (msg: string, kind: 'success' | 'error' | 'info' = 'success') => {
+    toast[kind](msg);
   };
 
   const copyToClipboard = (text: string, msg = 'Đã sao chép vào bộ nhớ tạm!') => {
-    navigator.clipboard.writeText(text).then(() => showToast(msg));
+    navigator.clipboard.writeText(text).then(() => showToast(msg), () => showToast('Không sao chép được, bạn chọn và sao chép thủ công nhé.', 'error'));
   };
 
   // 1. Batch Link Generator
@@ -498,7 +497,7 @@ export default function AdminPage() {
     } catch (err) {
       // Không lưu được danh sách khách: link vẫn mở được nhưng tên có thể hiện sai dấu
       console.error('Lưu danh sách khách thất bại:', err);
-      showToast(`Đã tạo ${results.length} link nhưng CHƯA lưu được tên khách lên máy chủ. Kiểm tra kết nối Firebase rồi bấm tạo lại.`);
+      showToast(`Đã tạo ${results.length} link nhưng CHƯA lưu được tên khách lên máy chủ. Kiểm tra kết nối Firebase rồi bấm tạo lại.`, 'error');
       return;
     }
     showToast(`Đã tạo ${results.length} link mời cho thiệp /${activeWeddingSlug}!`);
@@ -534,8 +533,10 @@ export default function AdminPage() {
     document.body.setAttribute('data-theme', themeId);
     try {
       await saveWeddingConfig(activeWeddingSlug, updated);
-    } catch {}
-    showToast(`Đã áp dụng mẫu giao diện: ${themeId}`);
+      showToast(`Đã áp dụng mẫu giao diện: ${themeId}`);
+    } catch (err) {
+      showToast(`Chưa lưu được mẫu giao diện: ${getErrorMessage(err, 'Thất bại')}`, 'error');
+    }
   };
 
   const handleApplyCustomAiHtml = async (html: string, prompt: string) => {
@@ -548,8 +549,10 @@ export default function AdminPage() {
     saveClientConfig(updated);
     try {
       await saveWeddingConfig(activeWeddingSlug, updated);
-    } catch {}
-    showToast('Đã áp dụng giao diện AI trực tiếp vào thiệp cưới của bạn!');
+      showToast('Đã áp dụng giao diện AI vào thiệp cưới.');
+    } catch (err) {
+      showToast(`Chưa lưu được giao diện AI: ${getErrorMessage(err, 'Thất bại')}`, 'error');
+    }
   };
 
   // 3. Image & Lookbook Manager
@@ -562,19 +565,21 @@ export default function AdminPage() {
     saveClientConfig(updated);
     try {
       await saveWeddingConfig(activeWeddingSlug, updated);
-    } catch {}
-    showToast('Đã cập nhật ảnh cưới!');
+      showToast('Đã cập nhật ảnh cưới.');
+    } catch (err) {
+      showToast(`Chưa lưu được ảnh cưới: ${getErrorMessage(err, 'Thất bại')}`, 'error');
+    }
   };
 
   const handleUploadHeroImage = async (key: keyof WeddingConfig['images'], file: File) => {
     try {
       setUploadingSlot(`hero-${key}`);
-      showToast('Đang tải ảnh lên Cloudinary...');
+      toast.loading('Đang tải ảnh lên…', { id: `upload-hero-${key}` });
       const res = await uploadMediaToCloudinary(file, { folder: 'hero', weddingId: activeWeddingSlug });
+      toast.dismiss(`upload-hero-${key}`);
       await handleUpdateHeroImage(key, res.url);
-      showToast('Tải ảnh lên Cloudinary thành công!');
     } catch (err) {
-      showToast(`Lỗi tải ảnh: ${getErrorMessage(err, 'Thất bại')}`);
+      toast.error(`Lỗi tải ảnh: ${getErrorMessage(err, 'Thất bại')}`, { id: `upload-hero-${key}` });
     } finally {
       setUploadingSlot(null);
     }
@@ -596,12 +601,12 @@ export default function AdminPage() {
   const handleUploadLookbookPhoto = async (index: number, file: File) => {
     try {
       setUploadingSlot(`lookbook-${index}`);
-      showToast('Đang tải ảnh lên Cloudinary...');
+      toast.loading('Đang tải ảnh lên…', { id: `upload-album-${index}` });
       const res = await uploadMediaToCloudinary(file, { folder: 'album', weddingId: activeWeddingSlug });
       await handleUpdateLookbookSlot(index, 'src', res.url);
-      showToast('Đã cập nhật ảnh trang sách từ Cloudinary!');
+      toast.success(`Đã cập nhật ảnh trang ${index + 1}.`, { id: `upload-album-${index}` });
     } catch (err) {
-      showToast(`Lỗi tải ảnh: ${getErrorMessage(err, 'Thất bại')}`);
+      toast.error(`Lỗi tải ảnh: ${getErrorMessage(err, 'Thất bại')}`, { id: `upload-album-${index}` });
     } finally {
       setUploadingSlot(null);
     }
@@ -613,8 +618,10 @@ export default function AdminPage() {
     saveClientConfig(updated);
     try {
       await saveWeddingConfig(activeWeddingSlug, updated);
-    } catch {}
-    showToast('Đã khôi phục bộ 20 ảnh mẫu mặc định!');
+      showToast('Đã khôi phục bộ 20 ảnh mẫu mặc định.');
+    } catch (err) {
+      showToast(`Chưa lưu được bộ ảnh mẫu: ${getErrorMessage(err, 'Thất bại')}`, 'error');
+    }
   };
 
   // 4. RSVP Manager
@@ -653,9 +660,9 @@ export default function AdminPage() {
     saveClientConfig(config);
     try {
       await saveWeddingConfig(activeWeddingSlug, config);
-      showToast(`Đã lưu cấu hình lên Firestore cho thiệp: /${activeWeddingSlug}!`);
-    } catch {
-      showToast('Đã lưu toàn bộ thông tin hôn lễ thành công!');
+      showToast(`Đã lưu cấu hình thiệp /${activeWeddingSlug}.`);
+    } catch (err) {
+      showToast(`Chưa lưu được lên máy chủ, mới lưu trên máy này: ${getErrorMessage(err, 'Thất bại')}`, 'error');
     }
   };
 
@@ -1148,7 +1155,6 @@ export default function AdminPage() {
         </div>
       </div>
 
-      <Toast message={toastMessage} />
     </div>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { toast } from 'sonner';
 import { BANKS, MAX_ALBUM, MAX_SCHEDULE, isSamplePhoto, missing, parseMyWedding, toConfig, type MyBank, type MyPerson, type MyWedding } from '@/lib/myWedding';
 import { TEMPLATE_OPTIONS, templateIdOf } from '@/lib/templates/ids';
 import { originalPhotos } from '@/lib/templates/samples';
@@ -204,6 +205,7 @@ function Editor({ slug, base, home, draft, admin = false }: EditorProps) {
       setNote({ text: list.length > 1 ? `Đang tải ảnh ${i + 1} trên ${list.length}` : 'Đang tải ảnh' });
       if (file.size > 10 * 1024 * 1024) {
         setNote({ text: `${file.name} lớn hơn 10MB, bạn chọn ảnh nhẹ hơn nhé.`, bad: true });
+        if (admin) toast.error(`${file.name} lớn hơn 10MB.`);
         break;
       }
       try {
@@ -212,8 +214,10 @@ function Editor({ slug, base, home, draft, admin = false }: EditorProps) {
         const { url: src } = await api<{ url: string }>(`${url}/photo`, 'POST', body);
         put(src);
         setNote({ text: 'Ảnh đã lên. Nhớ bấm Lưu nhé.' });
+        if (admin && i === list.length - 1) toast.success(list.length > 1 ? `Đã tải ${list.length} ảnh. Nhớ bấm Lưu.` : 'Ảnh đã lên. Nhớ bấm Lưu.');
       } catch (e) {
         setNote({ text: errorText(e), bad: true });
+        if (admin) toast.error(`Lỗi tải ảnh: ${errorText(e)}`);
         break;
       }
     }
@@ -228,12 +232,14 @@ function Editor({ slug, base, home, draft, admin = false }: EditorProps) {
     const first = Object.keys(found)[0];
     if (first) {
       setNote({ text: Object.values(found)[0], bad: true });
+      if (admin) toast.error(Object.values(found)[0]);
       const el = formRef.current?.elements.namedItem(first);
       if (el instanceof HTMLElement) el.focus();
       return;
     }
     if (sent.schedule.some((r) => !r.time !== !r.title.trim())) {
       setNote({ text: 'Mỗi dòng lịch trình cần cả giờ và việc.', bad: true });
+      if (admin) toast.error('Mỗi dòng lịch trình cần cả giờ và việc.');
       return;
     }
     setBusy(true);
@@ -244,8 +250,10 @@ function Editor({ slug, base, home, draft, admin = false }: EditorProps) {
       // Gõ thêm trong lúc lưu thì giữ phần mới gõ
       setW((now) => (now === sent ? v : now));
       setNote({ text: 'Đã lưu.' });
+      if (admin) toast.success(`Đã lưu thiệp /${slug}.`);
     } catch (err) {
       setNote({ text: errorText(err), bad: true });
+      if (admin) toast.error(`Chưa lưu được: ${errorText(err)}`);
     } finally {
       setBusy(false);
     }

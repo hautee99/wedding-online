@@ -936,36 +936,6 @@ button:disabled,
 }
 
 /* --------------------------------------------------------------------------
-   Toast Notifications
-   -------------------------------------------------------------------------- */
-.toast-msg {
-  position: fixed;
-  bottom: 85px;
-  left: 50%;
-  transform: translateX(-50%) translateY(30px);
-  background: rgba(43, 35, 33, 0.95);
-  color: var(--color-text-inverse);
-  padding: 12px 24px;
-  border-radius: var(--radius-sm);
-  font-size: 0.9rem;
-  font-weight: 600;
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  z-index: 5000;
-  opacity: 0;
-  pointer-events: none;
-  transition: all var(--motion-duration-instant) ease;
-  border: 1px solid var(--gold-primary);
-}
-
-.toast-msg.show {
-  transform: translateX(-50%) translateY(0);
-  opacity: 1;
-}
-
-/* --------------------------------------------------------------------------
    Responsive Breakpoints
    -------------------------------------------------------------------------- */
 @media (max-width: 900px) {

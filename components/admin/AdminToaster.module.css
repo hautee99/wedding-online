@@ -1,0 +1,68 @@
+/* Toast của trang quản trị: thẻ trắng viền 1px, vạch màu trạng thái bên trái, bo 6px như các thẻ admin. */
+.toast {
+  /* Không đặt position: sonner tự xếp chồng các toast bằng position absolute */
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: min(360px, calc(100vw - 24px));
+  padding: 12px 40px 12px 14px;
+  background: #ffffff;
+  color: #2a2420;
+  border: 1px solid #e3ded6;
+  border-left: 4px solid #2f2a26;
+  border-radius: 6px;
+  box-shadow: 0 6px 20px rgba(42, 36, 32, 0.12);
+  font-family: var(--font-family-stack, 'Be Vietnam Pro', sans-serif);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.title { font-weight: 600; }
+.desc { margin-top: 2px; color: #6b625a; font-size: 13px; }
+.icon { position: relative; flex: none; display: grid; place-items: center; width: 20px; height: 20px; margin-top: 1px; }
+/* Vòng quay của toast đang tải nằm giữa ô biểu tượng */
+.icon :global(.sonner-loading-wrapper) { inset: 2px; }
+.icon svg { width: 18px; height: 18px; }
+
+.success { border-left-color: #1f7a3d; }
+.success .icon { color: #1f7a3d; }
+.error { border-left-color: #b42318; background: #fdf1ef; }
+.error .icon { color: #b42318; }
+.warning { border-left-color: #8a5300; }
+.warning .icon { color: #8a5300; }
+.info { border-left-color: #1d4f91; }
+.info .icon { color: #1d4f91; }
+.loading .icon { color: #6b625a; }
+
+/* Nút đóng: vùng bấm 32px, viền nét khi focus bằng bàn phím */
+.close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #6b625a;
+  cursor: pointer;
+}
+.close:hover { background: #f4f1ec; color: #2a2420; }
+.close:focus-visible { outline: 2px solid #2f2a26; outline-offset: 1px; }
+.close svg { width: 14px; height: 14px; }
+
+.action {
+  margin-left: auto;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid #c9c1b6;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #2a2420;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.action:focus-visible { outline: 2px solid #2f2a26; outline-offset: 1px; }

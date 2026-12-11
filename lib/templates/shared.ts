@@ -136,13 +136,17 @@ export function buildView(raw: WeddingConfig, rawGuest = 'Quý Khách'): InviteV
   });
 
   const SAMPLE = samplesFor(raw.theme);
+  // Ô ảnh nào chưa thay (hoặc đã xoá) thì dùng ảnh mẫu của mẫu thiệp, để thiệp luôn đủ ảnh như bản demo
+  const own = (src: string) => !!src && !isSample(src);
   const photo = (key: 'hero' | 'bride' | 'groom' | 'walk' | 'rings') => {
     const src = okUrl(raw.images?.[key]);
-    if (real) return src && !isSample(src) ? src : '';
-    return src && !isSample(src) ? src : SAMPLE[key];
+    return own(src) ? src : SAMPLE[key];
   };
-  const albumSrc = (raw.albumPhotos || []).map((p) => okUrl(p?.src)).filter(Boolean);
-  const album = real ? albumSrc.filter((s) => !isSample(s)) : albumSrc.filter((s) => !isSample(s)).length >= 4 ? albumSrc : SAMPLE.album;
+  // Album giữ đúng vị trí từng ô: ô trống lấy ảnh mẫu cùng vị trí
+  const albumSrc = (raw.albumPhotos || []).map((p) => okUrl(p?.src));
+  const album = !albumSrc.some(own)
+    ? SAMPLE.album
+    : Array.from({ length: Math.max(albumSrc.length, Math.min(SAMPLE.album.length, 15)) }, (_, i) => (own(albumSrc[i] || '') ? albumSrc[i] : SAMPLE.album[i] || '')).filter(Boolean);
 
   const venue = real ? invite!.venue : raw.ceremonyGroom?.venue || 'Trung tâm tiệc cưới';
   const address = real ? invite!.address : raw.ceremonyGroom?.address || '';
@@ -595,7 +599,7 @@ export const RUNTIME_JS = `
       var h=host();
       (h&&typeof h.weddingSendRsvp==='function'
         ? Promise.resolve(h.weddingSendRsvp(data))
-        : fetch('/api/rsvp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+        : fetch(((function(){try{var o=window.parent.location.origin;return o&&o!=='null'?o:'';}catch(e){return '';}})())+'/api/rsvp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
             .then(function(r){ return r.json().catch(function(){return {};}).then(function(j){ if(!r.ok||j.success===false) throw new Error(j.message||'Gửi chưa được'); }); }))
         .then(function(){ var no=f('attending').value==='no'; status.textContent=no?'Cảm ơn bạn đã báo cho chúng mình.':'Cảm ơn bạn! Hẹn gặp bạn trong ngày vui.'; form.reset(); if(guests) guests.hidden=false; })
         .catch(function(err){ status.textContent=(err&&err.message)||'Gửi chưa được, bạn thử lại nhé.'; })
