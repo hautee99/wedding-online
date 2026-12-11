@@ -1012,7 +1012,7 @@ export default function AdminPage() {
             onClick={() => setActiveTab('weddings')}
           >
             <i className="fa-solid fa-list-check" />
-            <span>1. Quản Lý Thiệp Cưới ({weddingList.length})</span>
+            <span>Thiệp cưới ({weddingList.length})</span>
           </button>
           <button
             type="button"
@@ -1020,7 +1020,7 @@ export default function AdminPage() {
             onClick={() => setActiveTab('batch')}
           >
             <i className="fa-solid fa-wand-magic-sparkles" />
-            <span>2. Tạo Link Khách Hàng Loạt</span>
+            <span>Link khách</span>
           </button>
           <button
             type="button"
@@ -1028,7 +1028,7 @@ export default function AdminPage() {
             onClick={() => setActiveTab('theme')}
           >
             <i className="fa-solid fa-palette" />
-            <span>3. Chọn Mẫu Thiệp ({THEMES_CATALOG.length} mẫu)</span>
+            <span>Mẫu thiệp ({THEMES_CATALOG.length})</span>
           </button>
           <button
             type="button"
@@ -1036,7 +1036,7 @@ export default function AdminPage() {
             onClick={() => setActiveTab('images')}
           >
             <i className="fa-solid fa-images" />
-            <span>4. Tùy Chỉnh Hình Ảnh Cưới</span>
+            <span>Ảnh cưới</span>
           </button>
           <button
             type="button"
@@ -1044,7 +1044,7 @@ export default function AdminPage() {
             onClick={() => setActiveTab('rsvp')}
           >
             <i className="fa-solid fa-users-viewfinder" />
-            <span>5. Thống Kê Phản Hồi (RSVP)</span>
+            <span>Phản hồi</span>
           </button>
           <button
             type="button"
@@ -1052,7 +1052,7 @@ export default function AdminPage() {
             onClick={() => setActiveTab('config')}
           >
             <i className="fa-solid fa-sliders" />
-            <span>6. Thông Tin Hôn Lễ</span>
+            <span>Thông tin hôn lễ</span>
           </button>
           <button
             type="button"
@@ -1060,7 +1060,7 @@ export default function AdminPage() {
             onClick={() => setActiveTab('accounts')}
           >
             <i className="fa-solid fa-users-gear" />
-            <span>7. Tài Khoản &amp; Liên Kết MXH</span>
+            <span>Tài khoản</span>
           </button>
         </nav>
 

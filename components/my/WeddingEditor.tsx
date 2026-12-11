@@ -146,6 +146,18 @@ function Editor({ slug, base, home, draft, admin = false }: EditorProps) {
     return () => clearTimeout(t);
   }, [w, dirty, draftKey]);
 
+  // Ctrl/Cmd + S để lưu như trình soạn thảo quen thuộc
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        formRef.current?.requestSubmit();
+      }
+    };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, []);
+
   useEffect(() => {
     if (!dirty) return;
     const warn = (e: BeforeUnloadEvent) => e.preventDefault();
@@ -260,13 +272,34 @@ function Editor({ slug, base, home, draft, admin = false }: EditorProps) {
   }
 
   const todo = missing(w);
+  const themeName = TEMPLATE_OPTIONS.find((t) => t.id === w.theme)?.name || w.theme;
+  const state = busy ? 'Đang lưu' : uploading ? 'Đang tải ảnh' : dirty ? 'Chưa lưu' : 'Đã lưu';
   return (
     <main className={`${s.editor} ${peek ? s.peek : ''}`}>
       <form ref={formRef} onSubmit={save} noValidate className={s.form}>
-        <h1>{w.groom.name || 'Chú rể'} và {w.bride.name || 'Cô dâu'}</h1>
-        {todo.length > 0 && <p className={s.todo}>Thiệp còn thiếu {todo.join(', ')}. Phần nào thiếu sẽ chưa hiện trong thiệp.</p>}
+        <header className={s.edHead}>
+          <div>
+            <h1>{w.groom.name || 'Chú rể'} và {w.bride.name || 'Cô dâu'}</h1>
+            <p className={s.edMeta}>
+              <span>/{slug}</span>
+              <span>Mẫu {themeName}</span>
+              <span className={`${s.chip} ${dirty || busy ? s.chipWarn : s.chipOk}`} aria-live="polite">{state}</span>
+            </p>
+          </div>
+        </header>
 
-        <fieldset>
+        <nav className={s.secNav} aria-label="Các phần của thiệp">
+          {SECTIONS.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}
+        </nav>
+
+        {todo.length > 0 && (
+          <div className={s.todo} role="note">
+            <b>Thiệp còn thiếu {todo.length} mục</b>
+            <span>{todo.join(', ')}. Phần nào thiếu sẽ chưa hiện trong thiệp.</span>
+          </div>
+        )}
+
+        <fieldset id="sec-mau">
           <legend>Mẫu thiệp</legend>
           <label>Kiểu thiệp khách sẽ thấy
             <select value={w.theme} onChange={(e) => set({ theme: e.target.value })}>
@@ -275,7 +308,7 @@ function Editor({ slug, base, home, draft, admin = false }: EditorProps) {
           </label>
         </fieldset>
 
-        <fieldset>
+        <fieldset id="sec-nhac">
           <legend>Nhạc nền</legend>
           <MusicPicker
             music={w.music}
@@ -288,9 +321,9 @@ function Editor({ slug, base, home, draft, admin = false }: EditorProps) {
           />
         </fieldset>
 
-        <fieldset><legend>Hai bạn và gia đình</legend><div className={s.two}>{person('groom', 'Nhà trai')}{person('bride', 'Nhà gái')}</div></fieldset>
+        <fieldset id="sec-hai-ban"><legend>Hai bạn và gia đình</legend><div className={s.two}>{person('groom', 'Nhà trai')}{person('bride', 'Nhà gái')}</div></fieldset>
 
-        <fieldset>
+        <fieldset id="sec-nha-trai">
           <legend>Ngày giờ và địa điểm tiệc nhà trai</legend>
           <div className={s.two}>
             {field('date', 'Ngày cưới', w.date, (v) => set({ date: v }), { type: 'date', min: '2020-01-01', max: '2099-12-31' })}
@@ -304,7 +337,7 @@ function Editor({ slug, base, home, draft, admin = false }: EditorProps) {
           <p className={s.small}>Ngày âm lịch tự tính theo ngày cưới, bạn xem lại với gia đình giúp nhé.</p>
         </fieldset>
 
-        <fieldset>
+        <fieldset id="sec-nha-gai">
           <legend>Tiệc nhà gái</legend>
           <p className={s.small}>Để trống nếu hai nhà tổ chức chung một tiệc. Đã điền thì thiệp hiện hai thẻ Nhà Trai / Nhà Gái.</p>
           <div className={s.two}>
@@ -316,7 +349,7 @@ function Editor({ slug, base, home, draft, admin = false }: EditorProps) {
           {field('brideParty.mapUrl', 'Link Google Maps', w.brideParty.mapUrl, (v) => set({ brideParty: { ...w.brideParty, mapUrl: v } }), { type: 'url', inputMode: 'url', maxLength: 500, placeholder: 'https://maps.app.goo.gl/' })}
         </fieldset>
 
-        <fieldset>
+        <fieldset id="sec-lich">
           <legend>Lịch trong ngày</legend>
           {w.schedule.map((r, i) => {
             const put = (patch: Partial<typeof r>) => set({ schedule: w.schedule.map((x, k) => (k === i ? { ...x, ...patch } : x)) });
@@ -331,7 +364,7 @@ function Editor({ slug, base, home, draft, admin = false }: EditorProps) {
           {w.schedule.length < MAX_SCHEDULE && <button type="button" className={s.text} onClick={() => set({ schedule: [...w.schedule, { time: '', title: '' }] })}>Thêm dòng</button>}
         </fieldset>
 
-        <fieldset>
+        <fieldset id="sec-mung-cuoi">
           <legend>Lời nhắn và mừng cưới</legend>
           <label>Câu hai bạn muốn viết<textarea value={w.quote} maxLength={220} rows={3} onChange={(e) => set({ quote: e.target.value })} /></label>
           {([['bank', `Tài khoản chú rể${w.groom.name ? ` (${w.groom.name})` : ''}`], ['bankBride', `Tài khoản cô dâu${w.bride.name ? ` (${w.bride.name})` : ''}`]] as const).map(([key, title]) => {
@@ -361,10 +394,12 @@ function Editor({ slug, base, home, draft, admin = false }: EditorProps) {
         <Guests slug={slug} url={url} ready={!dirty && todo.length === 0} why={dirty ? 'Thiệp có phần chưa lưu: khách mở link lúc này sẽ thấy bản đã lưu trước đó.' : `Thiệp còn thiếu ${todo.join(', ')}: khách mở link sẽ chưa thấy phần này.`} />
 
         <div className={s.save}>
-          <button type="submit" className={s.dark} disabled={busy || !!uploading} aria-busy={busy}>{busy ? 'Đang lưu' : 'Lưu'}</button>
-          <button type="button" className={`${s.text} ${s.onlyPhone}`} onClick={() => setPeek(true)}>Xem thiệp</button>
-          <a className={s.text} href={`/w/${slug}`} target="_blank" rel="noreferrer">Mở trang thật</a>
-          <p role={note.bad ? 'alert' : 'status'} className={note.bad ? s.error : undefined}>{note.text || (dirty ? 'Chưa lưu' : '')}</p>
+          <p role={note.bad ? 'alert' : 'status'} className={note.bad ? s.error : undefined}>{note.text || (dirty ? 'Có thay đổi chưa lưu' : 'Mọi thay đổi đã được lưu')}</p>
+          <div className={s.saveActs}>
+            <a className={s.text} href={`/w/${slug}`} target="_blank" rel="noreferrer">Mở trang thật</a>
+            <button type="button" className={`${s.ghost} ${s.onlyPhone}`} onClick={() => setPeek(true)}>Xem thiệp</button>
+            <button type="submit" className={s.dark} disabled={busy || !!uploading} aria-busy={busy} aria-keyshortcuts="Control+S Meta+S" title="Lưu (Ctrl/⌘ + S)">{busy ? 'Đang lưu' : dirty ? 'Lưu thay đổi' : 'Lưu'}</button>
+          </div>
         </div>
       </form>
       <input ref={swapInput} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => { const t = swapSlot.current; if (t) upload(e.target.files, (src) => putSlot(t.id, src), t.label); e.target.value = ''; }} />
@@ -372,6 +407,12 @@ function Editor({ slug, base, home, draft, admin = false }: EditorProps) {
     </main>
   );
 }
+
+/** Mục lục màn sửa: id khung và tên ngắn. */
+const SECTIONS: [string, string][] = [
+  ['sec-mau', 'Mẫu'], ['sec-nhac', 'Nhạc'], ['sec-hai-ban', 'Hai bạn'], ['sec-nha-trai', 'Tiệc nhà trai'], ['sec-nha-gai', 'Tiệc nhà gái'],
+  ['sec-lich', 'Lịch'], ['sec-mung-cuoi', 'Mừng cưới'], ['sec-khach', 'Link khách'],
+];
 
 /** Ảnh có đang thật sự hiện không: bỏ qua phần tử hay tổ tiên đang ẩn hoặc trong suốt. */
 function shownNow(el: Element): boolean {
@@ -694,13 +735,19 @@ function Preview({ w, spot, onUsed, onPick, onSample, onAllSamples, onClose }: P
   return (
     <aside className={s.side} aria-label="Xem trước thiệp">
       <button type="button" className={`${s.dark} ${s.onlyPhone}`} onClick={onClose}>Quay lại sửa</button>
-      <label className={s.guestAs}>Xem như khách<input value={guest} maxLength={60} placeholder="Anh Nam và gia đình" onChange={(e) => setGuest(e.target.value)} /></label>
-      <label className={s.labelsToggle}>
-        <input type="checkbox" checked={labels} onChange={(e) => setLabels(e.target.checked)} />
-        Sửa ảnh trên thiệp
-      </label>
-      {ownPhotos && <button type="button" className={s.text} onClick={onAllSamples}>Dùng ảnh mẫu cho tất cả</button>}
-      {tune.show && <button type="button" className={s.text} onClick={tune.toggle}>{tune.playing ? 'Tắt nhạc xem trước' : 'Bật nhạc xem trước'}</button>}
+      <div className={s.tools}>
+        <div className={s.modes} role="group" aria-label="Chế độ xem trước">
+          <button type="button" aria-pressed={labels} onClick={() => setLabels(true)}>Sửa ảnh</button>
+          <button type="button" aria-pressed={!labels} onClick={() => setLabels(false)}>Như khách thấy</button>
+        </div>
+        <label className={s.guestAs}>Tên khách<input value={guest} maxLength={60} placeholder="Anh Nam và gia đình" onChange={(e) => setGuest(e.target.value)} /></label>
+        {(ownPhotos || tune.show) && (
+          <div className={s.toolActs}>
+            {ownPhotos && <button type="button" className={s.text} onClick={onAllSamples}>Dùng ảnh mẫu cho tất cả</button>}
+            {tune.show && <button type="button" className={s.text} onClick={tune.toggle}>{tune.playing ? 'Tắt nhạc' : 'Bật nhạc'}</button>}
+          </div>
+        )}
+      </div>
       <p className={s.sideHint}>{labels ? 'Bấm nút trên ảnh để đổi ảnh đó. Ảnh có nút Thêm ảnh là ảnh mẫu: chưa thay thì khách sẽ thấy ảnh mẫu này.' : 'Đang xem đúng như khách thấy.'}</p>
       <div className={s.phone}><div ref={ref} className={s.screen}>
         {html && box.w > 0 && (
@@ -816,7 +863,7 @@ function Guests({ slug, url, ready, why }: { slug: string; url: string; ready: b
   };
 
   return (
-    <fieldset>
+    <fieldset id="sec-khach">
       <legend>Link mời từng khách</legend>
       <p className={s.small}>Mỗi khách một link riêng. Khách mở link sẽ thấy tên mình trên thiệp, thay cho dòng “Thân mời quý khách”. Danh sách này dùng chung với công cụ tạo link ở trang admin.</p>
       <label>Tên khách, mỗi người một dòng

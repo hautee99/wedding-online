@@ -72,7 +72,7 @@ export function decodeSignedValue<T>(value: string | undefined | null): T | null
 interface SessionPayload {
   uid: string;
   exp: number;
-  /** true khi phiên được mở bằng chính tài khoản Google quản trị. */
+  /** true khi phiên quản trị được mở bằng Google của admin hoặc mật khẩu admin (ADMIN_PASSWORD_HASH). */
   g?: boolean;
 }
 
@@ -80,7 +80,7 @@ interface SessionPayload {
  * Cookie phiên chỉ chứa user id + hạn dùng, được ký HMAC và httpOnly.
  * Client lấy thông tin user qua GET /api/auth/session.
  */
-export async function setSessionCookie(user: User | ClientUser, opts: { adminGoogle?: boolean } = {}): Promise<void> {
+export async function setSessionCookie(user: User | ClientUser, opts: { adminGoogle?: boolean; admin?: boolean } = {}): Promise<void> {
   const cookieStore = await cookies();
   // Giữ cờ quản trị khi làm mới phiên của cùng người dùng (sửa hồ sơ, liên kết tài khoản…)
   const prev = decodeSignedValue<SessionPayload>(cookieStore.get(SESSION_COOKIE_NAME)?.value);
@@ -88,7 +88,7 @@ export async function setSessionCookie(user: User | ClientUser, opts: { adminGoo
   const payload: SessionPayload = {
     uid: user.id,
     exp: Date.now() + SESSION_MAX_AGE * 1000,
-    g: Boolean(opts.adminGoogle || keepAdmin) && isEmailAdmin(user.email),
+    g: Boolean(opts.adminGoogle || opts.admin || keepAdmin) && isEmailAdmin(user.email),
   };
 
   cookieStore.set(SESSION_COOKIE_NAME, encodeSignedValue(payload), {
@@ -110,7 +110,7 @@ export async function getSessionUser(): Promise<ClientUser | null> {
   const fresh = getUserById(session.uid);
   if (!fresh) return null;
   const client = toClientUser(fresh);
-  // Quyền quản trị chỉ có khi phiên được mở bằng Google của ADMIN_EMAIL
+  // Quyền quản trị chỉ có khi phiên được mở bằng Google của ADMIN_EMAIL hoặc mật khẩu admin
   if (client.isAdmin && !session.g) return { ...client, isAdmin: false, role: 'user' };
   return client;
 }
