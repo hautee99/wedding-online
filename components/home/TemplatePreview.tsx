@@ -2,7 +2,8 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ContactLinks, hasContact } from '@/components/ContactLinks';
+import { ContactLinks, hasContact, zaloHref } from '@/components/ContactLinks';
+import { SITE_URL } from '@/lib/site';
 import type { HomeTemplate } from '@/lib/homeTemplates';
 import { useAuth } from '@/context/AuthContext';
 import { templateIdOf } from '@/lib/templates/ids';
@@ -54,6 +55,8 @@ export default function TemplatePreview({ template, list, onPick, onClose }: {
   ready.current = status === 'ready';
   const leaving = useRef(false);
   const music = useOpenMusic();
+  const [copied, setCopied] = useState('');
+  useEffect(() => setCopied(''), [template.id]);
 
   useEffect(() => {
     try {
@@ -192,6 +195,23 @@ export default function TemplatePreview({ template, list, onPick, onClose }: {
   }, [full]);
 
 
+  /** Zalo không nhận tin nhắn soạn sẵn qua link: chép thông tin thiệp để khách dán vào khung chat. */
+  async function copyChoice() {
+    const day = date ? date.split('-').reverse().join('/') : 'chưa chọn';
+    const text = [
+      `Chào bạn, mình muốn làm thiệp cưới theo mẫu ${template.name} (${template.kind}, mẫu ${at + 1}/${list.length}).`,
+      `Chú rể: ${groom.trim() || 'chưa điền'}. Cô dâu: ${bride.trim() || 'chưa điền'}.`,
+      `Ngày cưới: ${day}.`,
+      `Xem mẫu: ${SITE_URL}/?mau=${encodeURIComponent(template.id)}`,
+    ].join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied('Đã chép thông tin thiệp. Trong Zalo, bạn dán vào khung chat rồi gửi nhé.');
+    } catch {
+      setCopied(`Bạn gửi giúp chúng tôi qua Zalo: mẫu ${template.name}, ${groom.trim()} & ${bride.trim()}, ngày ${day}.`);
+    }
+  }
+
   return (
     <dialog
       ref={dialog}
@@ -229,6 +249,12 @@ export default function TemplatePreview({ template, list, onPick, onClose }: {
         </div>
         <div className={s.acts}>
           <button type="button" className={s.dark} disabled={status !== 'ready'} onClick={() => setFull(true)}>Mở toàn màn hình</button>
+          {zaloHref && (
+            <a href={zaloHref} target="_blank" rel="noreferrer" className={s.zaloPick} onClick={() => copyChoice()}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#0068ff" /><text x="12" y="14.6" textAnchor="middle" fontSize="7.6" fontWeight="700" fill="#fff" fontFamily="Arial, sans-serif">Zalo</text></svg>
+              Chọn mẫu qua Zalo
+            </a>
+          )}
           {admin && (
             <Link
               href={`/admin?${new URLSearchParams({ tao: '1', theme: templateIdOf(template.id), groom: groom.trim(), bride: bride.trim(), date })}`}
@@ -238,6 +264,7 @@ export default function TemplatePreview({ template, list, onPick, onClose }: {
             </Link>
           )}
         </div>
+        {copied && <p className={s.copied} role="status">{copied}</p>}
         {!admin && (
           <div className={s.contact}>
             <p>Ưng mẫu này? Nhắn cho chúng tôi tên mẫu <b>{template.name}</b> kèm tên hai bạn và ngày cưới. Chúng tôi làm thiệp và gửi bản nháp để hai bạn xem trước.</p>

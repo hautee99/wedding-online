@@ -43,6 +43,13 @@ export default function HomePage() {
     if (!open) opener.current?.focus({ preventScroll: true });
   }, [open]);
 
+  // Link /?mau=<mẫu> (gửi kèm tin nhắn chọn mẫu qua Zalo) mở thẳng khung xem thử mẫu đó
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get('mau');
+    const t = id && HOME_TEMPLATES.find((x) => x.id === id);
+    if (t) setOpen(t);
+  }, []);
+
   /** Lưới mẫu: thẻ bay vào khi cuộn tới, các thẻ cùng đợt hiện lần lượt cách nhau 80ms. */
   const wall = useRef<HTMLDivElement>(null);
   const listKey = listed.map((t) => t.id).join(',');

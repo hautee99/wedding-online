@@ -33,6 +33,42 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+  <!-- Chẩn đoán 3D: mở thiệp với đuôi &debug3d=1 để xem vì sao cảnh 3D không hiện trên máy khách -->
+  <script>
+    (function () {
+      var on = false;
+      try { on = /[?&]debug3d=1/.test(window.parent.location.search + window.location.search); } catch (e) {}
+      if (!on) return;
+      var errs = [];
+      window.addEventListener('error', function (e) { errs.push((e.message || 'lỗi tải') + (e.filename ? ' @' + e.filename.split('/').pop() + ':' + e.lineno : '')); }, true);
+      window.addEventListener('unhandledrejection', function (e) { errs.push('promise: ' + (e.reason && (e.reason.message || e.reason))); });
+      function gl2() {
+        try { var c = document.createElement('canvas').getContext('webgl2'); if (!c) return 'không có'; var l = c.getExtension('WEBGL_lose_context'); if (l) l.loseContext(); return 'có'; } catch (e) { return 'lỗi ' + e.message; }
+      }
+      var g = gl2();
+      function report() {
+        var box = document.getElementById('__d3');
+        if (!box) {
+          box = document.createElement('pre');
+          box.id = '__d3';
+          box.style.cssText = 'position:fixed;left:6px;top:6px;z-index:2147483647;max-width:calc(100vw - 12px);margin:0;padding:8px;background:rgba(0,0,0,.82);color:#fff;font:11px/1.35 ui-monospace,monospace;white-space:pre-wrap;border-radius:6px;pointer-events:none';
+          document.body.appendChild(box);
+        }
+        var door = document.querySelector('.photo-doors');
+        box.textContent = [
+          'UA: ' + navigator.userAgent.replace(/^Mozilla\\/5\\.0 /, '').slice(0, 120),
+          'WebGL2: ' + g + ' | giảm chuyển động: ' + (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'BẬT' : 'tắt'),
+          'dpr: ' + devicePixelRatio + ' | khung: ' + innerWidth + 'x' + innerHeight,
+          'file 3D: ' + (window.WeddingScene ? 'đã tải' : 'CHƯA tải'),
+          'album 3D: ' + (document.querySelector('.album3d') ? 'có (' + document.querySelectorAll('.album3d-item').length + ' ảnh đang vẽ)' : 'không'),
+          'cổng 3D: ' + (door ? (door.classList.contains('has-door3d') ? 'có' : 'không') + ' | canvas: ' + door.querySelectorAll('canvas').length : 'không có khung cổng'),
+          'canvas toàn trang: ' + document.querySelectorAll('canvas').length,
+          'lỗi: ' + (errs.length ? errs.slice(-4).join(' || ') : 'không')
+        ].join('\\n');
+      }
+      window.addEventListener('load', function () { report(); setInterval(report, 1500); });
+    })();
+  </script>
   <!-- dotLottie player: phong bì mở, cánh hoa rơi, sao lấp lánh (file .lottie tự host ở /lottie) -->
   <script type="module">
     import { DotLottie } from 'https://cdn.jsdelivr.net/npm/@lottiefiles/dotlottie-web@0.38.2/+esm';
@@ -3213,7 +3249,18 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
       }
       if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
       // 6. Vòng ảnh thay cho Swiper
-      var wrap = q('.album-section-wrap');
+      mountAlbum3d(scene3d);
+      // 7. Pháo hoa
+      scene3d.mountFireworks(q('footer'));
+      quietHearts([q('#seal3d'), q('#rings3d'), q('.album3d'), q('.giant-date-display'), cine, q('#gift3d'), q('footer'), catDoor].filter(Boolean));
+    }
+    // Vòng ảnh xoay dùng CSS 3D, không cần WebGL: máy không có WebGL2 (iPhone iOS 14) vẫn xoay được
+    var albumMounted = false;
+    function mountAlbum3d(scene3d) {
+      if (albumMounted || reduceMotion) return;
+      albumMounted = true;
+      var wrap = document.querySelector('.album-section-wrap');
+      if (!wrap) return;
       var slides = Array.from(wrap.querySelectorAll('.swiper-slide'));
       if (slides.every(function (el) { return el.dataset.swiperSlideIndex; })) {
         slides.sort(function (a, b) { return a.dataset.swiperSlideIndex - b.dataset.swiperSlideIndex; });
@@ -3224,9 +3271,6 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
         wrap.classList.add('has-album3d');
         if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
       }
-      // 7. Pháo hoa
-      scene3d.mountFireworks(q('footer'));
-      quietHearts([q('#seal3d'), q('#rings3d'), q('.album3d'), q('.giant-date-display'), cine, q('#gift3d'), q('footer'), catDoor].filter(Boolean));
     }
     function hideRings(el) {
       el.hidden = true;
@@ -3244,6 +3288,7 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
         else canvas.remove();
       }
       if (has3d) initSongHyScenes(scene3d);
+      else mountAlbum3d(scene3d);
       var rings = document.getElementById('rings3d');
       if (!rings) return;
       if (!('IntersectionObserver' in window)) return hideRings(rings);

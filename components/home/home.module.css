@@ -228,6 +228,16 @@
   .stack:hover .top { transform: none; }
 }
 .contact p { max-width: 46ch; }
+/* Nút chọn mẫu qua Zalo: màu xanh Zalo để nhận ra ngay, chữ trắng đủ tương phản (#0060e6 trên trắng ≥ 5:1) */
+.form .acts:has(.zaloPick) { flex-wrap: wrap; gap: 12px 20px; }
+.form .acts:has(.zaloPick) .dark { white-space: nowrap; }
+/* Nút phụ cùng dáng nút "Mở toàn màn hình": vuông góc, cao 48px, viền mực; chỉ biểu tượng mang màu Zalo */
+.zaloPick { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 10px 20px; border: 1px solid var(--ink); background: transparent; color: var(--ink); font-weight: 500; white-space: nowrap; text-decoration: none; transition: background var(--motion-duration-instant), color var(--motion-duration-instant); }
+.zaloPick svg { width: 20px; height: 20px; flex-shrink: 0; }
+.zaloPick:hover { background: var(--ink); color: var(--paper); }
+.zaloPick:active { opacity: .85; }
+.zaloPick:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.copied { margin-top: 12px; font-size: 14px; color: #1f5f2e; }
 .contact .acts { flex-wrap: wrap; margin-top: 16px; }
 .preview .contact { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 15px; }
 .preview .contact .acts { gap: 16px; margin-top: 4px; }
@@ -496,6 +506,9 @@
   .page .fields input { min-height: 44px; font-size: 16px; }
   .form > .acts { gap: 16px; margin-top: 14px; padding-top: 8px; padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
   .form > .acts .dark { flex: 1; min-height: 46px; font-size: 15px; }
+  .form > .acts:has(.zaloPick) { flex-wrap: nowrap; gap: 10px; }
+  .form > .acts:has(.zaloPick) .dark, .form > .acts .zaloPick { flex: 1 1 0; min-width: 0; min-height: 46px; padding: 0 10px; font-size: 14px; }
+  .form > .acts .zaloPick svg { width: 18px; height: 18px; }
   .preview .contact { margin-top: 16px; padding-top: 14px; font-size: 14px; line-height: 1.5; }
   .preview .contact .acts { position: static; margin: 2px 0 0; padding: 0; border: 0; background: none; }
   .form .small { margin-top: 8px; font-size: 12px; padding-bottom: 20px; }

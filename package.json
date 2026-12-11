@@ -4,7 +4,7 @@
   "description": "Thiệp cưới online — Next.js + Firebase",
   "scripts": {
     "dev": "bun --bun next dev",
-    "build:three": "bun build lib/three/weddingScene.ts --outfile public/three/wedding-scene.js --minify --format esm --target browser",
+    "build:three": "bun build lib/three/weddingScene.ts --outfile public/three/wedding-scene.js --minify --format esm --target browser && node scripts/lower-three.mjs",
     "build": "bun run build:three && bun --bun next build",
     "start": "bun --bun next start",
     "lint": "next lint"
