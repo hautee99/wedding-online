@@ -59,14 +59,21 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
           'UA: ' + navigator.userAgent.replace(/^Mozilla\\/5\\.0 /, '').slice(0, 120),
           'WebGL2: ' + g + ' | giảm chuyển động: ' + (matchMedia('(prefers-reduced-motion: reduce)').matches ? 'BẬT' : 'tắt'),
           'dpr: ' + devicePixelRatio + ' | khung: ' + innerWidth + 'x' + innerHeight,
-          'file 3D: ' + (window.WeddingScene ? 'đã tải' : 'CHƯA tải'),
+          'file 3D: ' + (window.WeddingScene ? 'đã tải' : 'CHƯA tải' + (window.scene3dError ? ' (' + window.scene3dError + ')' : '')),
           'album 3D: ' + (document.querySelector('.album3d') ? 'có (' + document.querySelectorAll('.album3d-item').length + ' ảnh đang vẽ)' : 'không'),
           'cổng 3D: ' + (door ? (door.classList.contains('has-door3d') ? 'có' : 'không') + ' | canvas: ' + door.querySelectorAll('canvas').length : 'không có khung cổng'),
           'canvas toàn trang: ' + document.querySelectorAll('canvas').length,
           'lỗi: ' + (errs.length ? errs.slice(-4).join(' || ') : 'không')
         ].join('\\n');
       }
-      window.addEventListener('load', function () { report(); setInterval(report, 1500); });
+      window.addEventListener('load', function () {
+        report();
+        setInterval(report, 1500);
+        // &auto=1: tự mở bìa rồi cuộn tới cánh cổng, để chụp màn hình là đọc được kết quả
+        if (!/[?&]auto=1/.test(window.parent.location.search)) return;
+        setTimeout(function () { var b = document.getElementById('btn-open-envelope'); if (b) b.click(); }, 2500);
+        setTimeout(function () { var d = document.querySelector('.photo-doors'); if (d) d.scrollIntoView({ block: 'center' }); }, 9000);
+      });
     })();
   </script>
   <!-- dotLottie player: phong bì mở, cánh hoa rơi, sao lấp lánh (file .lottie tự host ở /lottie) -->
@@ -77,10 +84,16 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
   </script>
   <!-- Three.js: cánh hoa và nhẫn cưới 3D (nguồn: lib/three/weddingScene.ts, build bằng bun run build:three) -->
   <script type="module">
-    import('/three/wedding-scene.js').then(function (m) {
+    // Thiệp nằm trong iframe srcdoc: Safari (cả iPhone) không phân giải đường dẫn tương đối trong import(),
+    // nên ghép đủ địa chỉ từ trang ngoài
+    var origin3d = '';
+    try { origin3d = window.parent.location.origin; } catch (e) {}
+    if (!origin3d || origin3d === 'null') origin3d = location.origin && location.origin !== 'null' ? location.origin : '';
+    import(origin3d + '/three/wedding-scene.js').then(function (m) {
       window.WeddingScene = m;
       window.dispatchEvent(new Event('scene3d:ready'));
-    }).catch(function () {
+    }).catch(function (err) {
+      window.scene3dError = String(err && err.message || err);
       var rings = document.getElementById('rings3d');
       if (rings) rings.hidden = true;
     });
