@@ -3,10 +3,11 @@
 import React from 'react';
 import { THEMES_CATALOG } from '@/lib/defaultData';
 import { WeddingConfig, WeddingTheme } from '@/lib/types';
+import { TEMPLATE_TONES, toneOf } from '@/lib/templates/ids';
 
 export interface ThemesTabProps {
   config: WeddingConfig;
-  onSelectTheme: (themeId: string, customHtml?: string) => void;
+  onSelectTheme: (themeId: string, customHtml?: string, tone?: string) => void;
   onApplyCustomAiHtml?: (html: string, prompt: string) => Promise<void>;
   activeWeddingSlug: string;
 }
@@ -171,6 +172,28 @@ export const ThemesTab: React.FC<ThemesTabProps> = ({
                   </div>
                 )}
               </div>
+
+              {/* Tông màu: chỉ mẫu có TEMPLATE_TONES; bấm là áp dụng mẫu với tông đó */}
+              {TEMPLATE_TONES[t.id] && (
+                <div className="theme-tones" role="group" aria-label={`Tông màu mẫu ${t.name}`}>
+                  <span className="theme-tones-label">Tông màu</span>
+                  {TEMPLATE_TONES[t.id].map((tone) => {
+                    const on = isSelected && toneOf(t.id, config.tone) === tone.id;
+                    return (
+                      <button
+                        key={tone.id}
+                        type="button"
+                        className={`theme-tone${on ? ' is-on' : ''}`}
+                        aria-pressed={on}
+                        onClick={() => onSelectTheme(t.id, undefined, tone.id)}
+                      >
+                        <span className="theme-tone-dot" style={{ background: `linear-gradient(135deg, ${tone.swatch[0]} 50%, ${tone.swatch[1]} 50%)` }} aria-hidden="true" />
+                        {tone.name}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
 
               {/* Action Buttons */}
               <div style={{ display: 'flex', gap: '8px' }}>

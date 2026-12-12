@@ -761,7 +761,7 @@ const TL_ICONS = ['car', 'glasses', 'rings', 'camera', 'heart', 'gift'];
 export const iconFor = (i: number) => ICONS[TL_ICONS[i % TL_ICONS.length]];
 
 /** Khung tài liệu chung cho mọi mẫu dựng bằng hàm. */
-export function documentHtml(opts: { title: string; fonts: string; css: string; body: string; theme: string; noCover?: boolean; cover?: string }): string {
+export function documentHtml(opts: { title: string; fonts: string; css: string; body: string; theme: string; noCover?: boolean; cover?: string; scripts?: string }): string {
   const fonts = opts.cover ? `${opts.fonts}&family=Lora:wght@300;400;600` : opts.fonts;
   return `<!DOCTYPE html>
 <html lang="vi" data-theme="${opts.theme}"${opts.noCover && !opts.cover ? ' class="is-open"' : ''}>
@@ -778,9 +778,58 @@ export function documentHtml(opts: { title: string; fonts: string; css: string; 
 ${HAND_DEFS}
 ${opts.cover ?? ''}
 ${opts.body}
+${opts.scripts ?? ''}
 <script>${RUNTIME_JS}</script>
 </body>
 </html>`;
+}
+
+/**
+ * Hiệu ứng GSAP + ScrollTrigger cho một mẫu thiệp. Chèn trước RUNTIME_JS để lấy lại các phần tử [data-anim]
+ * (trừ "wipe") trước khi IntersectionObserver của runtime nhận chúng; nếu GSAP không tải được hoặc khách bật
+ * giảm chuyển động thì không làm gì, thiệp vẫn chạy hiệu ứng CSS cũ.
+ * Trong `cover` và `inside` dùng được: $(sel, ctx) lấy mảng phần tử, take(sel) nhận phần tử về cho GSAP,
+ * st(trigger, start) tạo ScrollTrigger chạy một lần, sweep(sel) quét bút dạ nền gradient, draw(sel, vars) vẽ nét SVG,
+ * fx(vars) thêm clearProps để trả phần tử về CSS gốc khi xong.
+ * `cover` chạy ngay khi tải (bìa), `inside` chạy khi khách mở thiệp (hoặc ngay nếu thiệp đã mở sẵn).
+ */
+export function gsapScripts(cover: string, inside: string): string {
+  return `<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script>
+(function(){
+  if(typeof gsap==='undefined'||typeof ScrollTrigger==='undefined')return;
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  gsap.registerPlugin(ScrollTrigger);
+  var root=document.documentElement;
+  var $=function(s,c){ return gsap.utils.toArray((c||document).querySelectorAll(s)); };
+  $('[data-anim]').forEach(function(e){ var t=e.getAttribute('data-anim'); if(t==='wipe')return; e.setAttribute('data-gs',t); e.removeAttribute('data-anim'); });
+  var CLEAR='transform,opacity,translate,filter,transition,visibility';
+  function fx(v){ v=v||{}; v.clearProps=v.clearProps||CLEAR; return v; }
+  function take(s){ var a=$(s); a.forEach(function(e){ e.setAttribute('data-gs-done',''); e.style.transition='none'; }); return a; }
+  function st(t,start){ return {trigger:t,start:start||'top 92%',once:true}; }
+  function sweep(s){ $(s).forEach(function(e){ gsap.fromTo(e,{backgroundSize:'0% 100%'},{backgroundSize:'100% 100%',duration:1.1,ease:'power2.inOut',delay:.35,scrollTrigger:st(e,'top 90%')}); }); }
+  function draw(s,v){ $(s).forEach(function(p){ if(!p.getTotalLength)return; var L=p.getTotalLength(); gsap.fromTo(p,{strokeDasharray:L,strokeDashoffset:L},Object.assign({strokeDashoffset:0,duration:1.2,ease:'power2.inOut',scrollTrigger:st(p,'top 92%'),onComplete:function(){ p.style.strokeDasharray=''; p.style.strokeDashoffset=''; }},v||{})); }); }
+  try{ ${cover} }catch(e){}
+  var started=false;
+  function run(){
+    if(started)return; started=true;
+    try{ ${inside} }catch(e){}
+    var FROM={fadeInLeft:{x:-50},fadeInRight:{x:50},fadeInDown:{y:-40},zoomIn:{scale:.8},fadeIn:{}};
+    $('[data-gs]:not([data-gs-done])').forEach(function(e){
+      e.style.transition='none';
+      gsap.from(e,fx(Object.assign({opacity:0,y:36,duration:.9,ease:'power3.out',scrollTrigger:st(e)},FROM[e.getAttribute('data-gs')]||{})));
+    });
+    ScrollTrigger.refresh();
+    if(document.fonts&&document.fonts.ready) document.fonts.ready.then(function(){ ScrollTrigger.refresh(); });
+    window.addEventListener('load',function(){ ScrollTrigger.refresh(); });
+    // Phần tử sát đáy trang có thể không bao giờ chạm vạch kích hoạt: cuộn tới đáy thì chạy nốt những gì đang trong màn hình.
+    window.addEventListener('scroll',function(){ if(innerHeight+scrollY<root.scrollHeight-4)return; ScrollTrigger.getAll().forEach(function(t){ if(t.animation&&t.trigger&&t.trigger.getBoundingClientRect().top<innerHeight) t.animation.play(); }); },{passive:true});
+  }
+  if(root.classList.contains('is-open')||!document.querySelector('[data-open]')) run();
+  else new MutationObserver(function(m,o){ if(root.classList.contains('is-open')){ o.disconnect(); setTimeout(run,60); } }).observe(root,{attributes:true,attributeFilter:['class']});
+})();
+</script>`;
 }
 
 /* ------------------------------------------------------------------ */

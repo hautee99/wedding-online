@@ -246,16 +246,6 @@
 .saveActs { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-left: auto; }
 
 /* Công cụ xem trước */
-.tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px; max-width: 440px; margin-bottom: 6px; }
-.modes { display: inline-flex; padding: 2px; border: 1px solid var(--e-line-strong); border-radius: 6px; background: var(--e-card); }
-.page .modes button {
-  min-height: 40px; padding: 0 14px; border: 0; border-radius: 4px; background: transparent;
-  color: var(--ink); font-size: 14px; font-weight: 500; cursor: pointer; transition: background-color 200ms ease;
-}
-.page .modes button:hover { background: var(--e-hover); }
-.page .modes button[aria-pressed='true'] { background: var(--ink); color: var(--paper); }
-.page .editor .guestAs { display: flex; align-items: center; gap: 8px; margin: 0; }
-.page .editor .guestAs input { width: 190px; min-height: 42px; margin: 0; }
 .toolActs { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 18px; }
 .page .editor .sideHint { margin: 0 0 10px; color: var(--e-muted); }
 
@@ -264,3 +254,20 @@
   .editor .save > p { width: 100%; }
   .saveActs { width: 100%; justify-content: space-between; margin-left: 0; }
 }
+/* Chừa chỗ cho thanh công cụ xem trước phía trên để khung điện thoại không tràn khỏi màn hình */
+.editor .side { top: 16px; height: calc(100vh - 32px); }
+.editor .screen { height: min(700px, calc(100vh - 170px)); }
+
+/* Tông màu của mẫu (chỉ mẫu có TEMPLATE_TONES) */
+.tones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.tonesTitle { width: 100%; margin: 0; font-size: 14px; font-weight: 500; color: var(--e-ink-2, var(--ink)); }
+.page .tone {
+  position: relative; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; padding: 6px 14px 6px 8px;
+  border: 1px solid var(--e-line-strong, var(--line)); border-radius: 999px; background: var(--e-card, #fff);
+  font-size: 14px; color: var(--ink); cursor: pointer; transition: border-color 200ms, background 200ms;
+}
+.page .tone:hover { border-color: var(--e-ink-2, var(--ink)); }
+.page .tone:has(input:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.page .tone:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
+.tone input[type='radio'] { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.toneDot { width: 26px; height: 26px; flex: none; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.18); }

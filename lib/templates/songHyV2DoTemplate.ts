@@ -3,6 +3,8 @@ import { esc, escDeep, lunarText } from './shared';
 import { KEEP_CLIP_JS, parseClip } from '../musicClip';
 import { INVITATION_SVG, RINGS_SVG } from './weddingIcons';
 import { originalPhotos } from './samples';
+import { toneOf } from './ids';
+import { SONG_HY_SHIFTS, shiftCss } from './tone';
 
 /**
  * Mẫu Template HTML độc lập: Song Hỷ V2 Đỏ (Imperial Red & Gold)
@@ -116,6 +118,8 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
       --shadow-1: rgba(107, 30, 43, 0.2) 0px 1px 2px 0px, rgba(107, 30, 43, 0.18) 0px 8px 20px 0px;
       --shadow-2: rgba(0, 0, 0, 0.1) 0px 2px 4px 0px, rgba(0, 0, 0, 0.05) 0px 1px 0px 0px, rgba(255, 255, 255, 0.15) 0px 0px 0px 1px;
       --motion-duration-instant: 200ms;
+      /* Ảnh bao lì xì là ảnh đỏ: tông khác xoay sắc ảnh theo (xem tonedHtml) */
+      --ienv-tint: hue-rotate(0deg);
 
       /* Biến của mẫu ánh xạ sang token */
       --bg-cream: var(--color-surface-strong);
@@ -1298,7 +1302,7 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
       transform-origin: 50% 100%;
       transform: translateX(20%) translateY(-10%) scale(-0.8, 0.8) rotate(-15deg);
       z-index: 1;
-      filter: drop-shadow(rgba(0, 0, 0, 0.18) 0px 8px 14px);
+      filter: var(--ienv-tint) drop-shadow(rgba(0, 0, 0, 0.18) 0px 8px 14px);
       will-change: transform;
       animation: ienv-back-anim 4.5s ease-in-out infinite;
       transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.4s ease;
@@ -1313,7 +1317,7 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
       transform-origin: 50% 100%;
       transform: rotate(-10deg);
       z-index: 2;
-      filter: drop-shadow(rgba(0, 0, 0, 0.22) 0px 10px 18px);
+      filter: var(--ienv-tint) drop-shadow(rgba(0, 0, 0, 0.22) 0px 10px 18px);
       will-change: transform;
       animation: ienv-card-anim 4.2s ease-in-out infinite;
       transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.4s ease;
@@ -1334,11 +1338,11 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
 
     .ienv-btn:hover .ienv-card {
       transform: translateY(-14px) rotate(-6deg) scale(1.05);
-      filter: drop-shadow(rgba(0, 0, 0, 0.35) 0px 16px 26px) drop-shadow(rgba(245, 240, 232, 0.4) 0px 0px 14px);
+      filter: var(--ienv-tint) drop-shadow(rgba(0, 0, 0, 0.35) 0px 16px 26px) drop-shadow(rgba(245, 240, 232, 0.4) 0px 0px 14px);
     }
     .ienv-btn:hover .ienv-back {
       transform: translateX(25%) translateY(-22%) scale(-0.82, 0.82) rotate(-18deg);
-      filter: drop-shadow(rgba(0, 0, 0, 0.28) 0px 14px 22px);
+      filter: var(--ienv-tint) drop-shadow(rgba(0, 0, 0, 0.28) 0px 14px 22px);
     }
     .ienv-btn:hover .ienv-shadow {
       transform: scale(0.75);
@@ -1715,7 +1719,7 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
     }
     /* ẢNH TRONG ĐÈN LỒNG */
     .photo-lanterns {
-      --lantern-red: color-mix(in srgb, var(--color-text-tertiary) 58%, red);
+      --lantern-red: color-mix(in srgb, var(--color-text-tertiary) 58%, #ff0000);
       position: relative;
       z-index: 2;
       max-width: 460px;
@@ -1855,7 +1859,7 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
       top: 0;
       bottom: 0;
       width: 50%;
-      background: color-mix(in srgb, var(--color-text-tertiary) 58%, red);
+      background: color-mix(in srgb, var(--color-text-tertiary) 58%, #ff0000);
       box-shadow: inset 0 0 0 1px var(--color-surface-strong), inset 0 0 0 6px var(--color-text-tertiary), inset 0 0 0 7px rgba(245, 240, 232, 0.6);
       transform-style: preserve-3d;
       pointer-events: none;
@@ -4038,8 +4042,38 @@ function doorsHtml(photo?: FramePhoto): string {
 /**
  * Hàm điền động thông tin thực tế từ WeddingConfig vào template Song Hỷ V2 Đỏ
  */
+const DEFAULT_TONE_THEME = 'song-hy-v2-do';
+/**
+ * Tông Trắng đỏ: hai mảng nền đỏ (màn phong bì, thân thiệp) thành trắng ngà, chữ sáng vốn nằm trên nền đỏ
+ * chuyển sang mực đỏ son để đủ tương phản; nút, dấu, cửa, đèn lồng giữ đỏ son.
+ */
+const WHITE_CSS = `<style>
+.envelope-screen{background:radial-gradient(ellipse 90% 70% at 50% 42%,#ffffff 0%,#fbf8f2 55%,#efe7d9 100%)}
+.envelope-screen::before{opacity:.32}
+.red-body-section{background:#fbf8f2;background-image:radial-gradient(circle at 50% 20%,#ffffff 0%,#fbf8f2 55%,#f3ecdf 100%)}
+.album-title-gold,.gift-box-heading{color:#7a1521;background-image:linear-gradient(90deg,transparent,#b8914a,transparent)}
+.gift-box-note,.ienv-hint,.ienv-hint span{color:#7a1521}
+.red-body-section>footer{color:#7a1521!important}
+.wave-transition-svg path{fill:#fbf8f2}
+.wave-transition-wrap{filter:drop-shadow(0 -1px 0 rgba(184,145,74,.45))}
+</style>`;
+const TONED = new Map<string, string>();
+/** HTML gốc đã đổi tông (tính một lần cho mỗi tông); thẻ html mang data-tone để cảnh 3D đổi màu theo. */
+function tonedHtml(tone: string): string {
+  let html = TONED.get(tone);
+  if (!html) {
+    const t = SONG_HY_SHIFTS[tone];
+    html = shiftCss(SONG_HY_V2_DO_HTML, t).replace('<html lang="vi">', `<html lang="vi" data-tone="${tone}">`);
+    const extra = (t ? `<style>:root{--ienv-tint:hue-rotate(${t.h - 355}deg) saturate(${t.s})}</style>` : '') + (tone === 'trang' ? WHITE_CSS : '');
+    if (extra) html = html.replace('</head>', () => `${extra}</head>`);
+    TONED.set(tone, html);
+  }
+  return html;
+}
+
 export function renderDynamicSongHyHtml(rawConfig: WeddingConfig, rawGuestName: string = 'Quý Khách'): string {
-  let html = SONG_HY_V2_DO_HTML;
+  const tone = toneOf(DEFAULT_TONE_THEME, rawConfig.tone);
+  let html = tonedHtml(tone);
   const { customHtml: _unused, customAiHtml: _ai, guestMap: _guests, ...usable } = rawConfig as WeddingConfig & { customHtml?: string };
   const config = escDeep(usable) as WeddingConfig;
   const guestName = esc(rawGuestName);
@@ -4216,7 +4250,7 @@ export function renderDynamicSongHyHtml(rawConfig: WeddingConfig, rawGuestName: 
     : cb && (cb.venue || cb.address)
       ? { date: '', time: /\b(\d{1,2}:\d{2})\b/.exec(cb.time || '')?.[1] || '', venue: cb.venue, address: cb.address, mapUrl: cb.mapUrl }
       : { date: '', time: '10:00', venue: 'Tư Gia Nhà Gái', address: 'Số 68 Phố Huế, Hai Bà Trưng, Hà Nội', mapUrl: 'https://maps.google.com/?q=68+Pho+Hue+Hai+Ba+Trung+Ha+Noi' };
-  html = withParties(html, brideParty, isValidDate ? weddingDate : new Date('2027-01-04T17:30:00'));
+  html = withParties(html, tone, brideParty, isValidDate ? weddingDate : new Date('2027-01-04T17:30:00'));
   return withMusic(html, config.music || '');
 }
 
@@ -4226,7 +4260,7 @@ const WEEKDAYS = ['Chủ Nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ N
  * Thẻ Tiệc cưới có hai nhà: thẻ chọn "Nhà Trai / Nhà Gái" đổi giờ, ngày, âm lịch và địa điểm; đếm ngược dùng chung.
  * Không có tiệc nhà gái riêng thì chỉ bỏ dấu đánh dấu. Dữ liệu `party` đã được escape.
  */
-function withParties(html: string, party: PartyInfo | null, main: Date): string {
+function withParties(html: string, tone: string, party: PartyInfo | null, main: Date): string {
   const strip = (h: string) => h.replace(/\s*<!-- \/?PARTY_[A-Z]+ -->/g, '');
   const A = /<!-- PARTY_A -->([\s\S]*?)<!-- \/PARTY_A -->/;
   const B = /<!-- PARTY_B -->([\s\S]*?)<!-- \/PARTY_B -->/;
@@ -4262,7 +4296,7 @@ function withParties(html: string, party: PartyInfo | null, main: Date): string 
   html = html.replace('<!-- PARTY_TABS -->', () => tabs);
   html = html.replace(A, (_m, a: string) => panel('party-a-trai', 'trai', a.replace('Tiệc cưới bắt đầu lúc', 'Tiệc bắt đầu lúc'), true) + panel('party-a-gai', 'gai', brideA, false));
   html = html.replace(B, (_m, b: string) => panel('party-b-trai', 'trai', b, true) + panel('party-b-gai', 'gai', brideB, false));
-  return html.replace('</head>', () => `<style>${PARTY_CSS}</style></head>`).replace('</body>', () => `<script>${PARTY_JS}</script></body>`);
+  return html.replace('</head>', () => `<style>${shiftCss(PARTY_CSS, SONG_HY_SHIFTS[tone])}</style></head>`).replace('</body>', () => `<script>${PARTY_JS}</script></body>`);
 }
 
 const PARTY_CSS = `

@@ -3,6 +3,8 @@ export const DEFAULT_TEMPLATE_ID = 'song-hy-v2-do';
 
 export const TEMPLATE_OPTIONS = [
   { id: DEFAULT_TEMPLATE_ID, name: 'Song Hỷ' },
+  { id: 'giay-phac-thao', name: 'Giấy Phác Thảo' },
+  { id: 'thu-may-chu', name: 'Thư Máy Chữ' },
   { id: 'hong-pastel', name: 'Hồng Pastel' },
   { id: 'kem-hoa-cuc', name: 'Kem Hoa Cúc' },
   { id: 'hoa-hong-do', name: 'Hoa Hồng Đỏ' },
@@ -71,3 +73,28 @@ export const TEMPLATE_OPTIONS = [
 /** Id mẫu hợp lệ; id lạ hoặc id cũ đã bỏ thì quay về Song Hỷ. */
 export const templateIdOf = (theme?: unknown): string =>
   typeof theme === 'string' && TEMPLATE_OPTIONS.some((t) => t.id === theme) ? theme : DEFAULT_TEMPLATE_ID;
+
+/** Tông màu chọn được cho từng mẫu; tông đầu tiên là mặc định. `swatch` là [nền, màu nhấn] để vẽ ô chọn. */
+export interface TemplateTone { id: string; name: string; swatch: [string, string] }
+const PASTEL_TONES: TemplateTone[] = [
+  { id: 'hong', name: 'Hồng phấn', swatch: ['#ffc8d8', '#d6336c'] },
+  { id: 'trang', name: 'Trắng', swatch: ['#ffffff', '#7a5c3e'] },
+  { id: 'tim-nhe', name: 'Tím nhẹ', swatch: ['#e6dcf8', '#7a52c7'] },
+];
+export const TEMPLATE_TONES: Record<string, TemplateTone[]> = {
+  [DEFAULT_TEMPLATE_ID]: [
+    { id: 'do-son', name: 'Đỏ son', swatch: ['#f5f0e8', '#6b1e2b'] },
+    { id: 'hong-dao', name: 'Hồng đào', swatch: ['#f5f0e8', '#823047'] },
+    { id: 'tim-man', name: 'Tím mận', swatch: ['#f5f0e8', '#673257'] },
+    { id: 'xanh-than', name: 'Xanh than', swatch: ['#f5f0e8', '#314063'] },
+    { id: 'trang', name: 'Trắng đỏ', swatch: ['#ffffff', '#7a1521'] },
+  ],
+  'giay-phac-thao': PASTEL_TONES,
+  'thu-may-chu': PASTEL_TONES,
+};
+/** Tông hợp lệ của mẫu; tông lạ thì về tông mặc định, mẫu không có tông thì ''. */
+export const toneOf = (theme: unknown, tone?: unknown): string => {
+  const list = TEMPLATE_TONES[templateIdOf(theme)];
+  if (!list) return '';
+  return list.find((t) => t.id === tone)?.id || list[0].id;
+};

@@ -6,10 +6,15 @@ import {
 } from 'three';
 import type { BufferGeometry, Material } from 'three';
 import { createStage } from './stage';
+import { SONG_HY_SHIFTS, shiftHex, shiftNum } from '../templates/tone';
 
 const PX = 0.01; // 1 đơn vị 3D = 100px tại mặt phẳng z = 0
 const GOLD = 0xe0b066;
 const RED = 0xb3262b;
+/** Tông màu thiệp (data-tone trên thẻ html): màu đỏ vẽ trong cảnh 3D xoay theo cùng tông với CSS. */
+const toneShift = () => SONG_HY_SHIFTS[document.documentElement.dataset.tone || ''];
+const tc = (hex: string) => shiftHex(hex, toneShift());
+const tn = (n: number) => shiftNum(n, toneShift());
 const PINK = 0xf09a94;
 const FUR = { bride: 0xfff3e2, groom: 0xf0a864 } as const;
 type Role = keyof typeof FUR;
@@ -28,7 +33,7 @@ function put(parent: Group, geo: BufferGeometry, mat: Material, x = 0, y = 0, z 
 const ball = new SphereGeometry(1, 32, 24);
 
 function light(scene: Scene) {
-  scene.add(new HemisphereLight(0xfffaf0, 0xb05a50, 2.1));
+  scene.add(new HemisphereLight(0xfffaf0, tn(0xb05a50), 2.1));
   const sun = new DirectionalLight(0xfff2dc, 1.7);
   sun.position.set(-2, 4, 6);
   scene.add(sun);
@@ -77,7 +82,7 @@ function makeHead(role: Role): Head {
     // Hoa cài tai
     const flower = new Group();
     flower.position.set(0.6, 0.6, 0.5);
-    for (let i = 0; i < 5; i++) put(flower, ball, clay(RED), Math.cos(i * 1.257) * 0.12, Math.sin(i * 1.257) * 0.12, 0, 0.11, 0.11, 0.07);
+    for (let i = 0; i < 5; i++) put(flower, ball, clay(tn(RED)), Math.cos(i * 1.257) * 0.12, Math.sin(i * 1.257) * 0.12, 0, 0.11, 0.11, 0.07);
     put(flower, ball, clay(GOLD, 0.4), 0, 0, 0.06, 0.075);
     group.add(flower);
   }
@@ -126,7 +131,7 @@ function makeCat(role: Role, side: number): Cat {
   put(tail, ball, fur, side * 0.2, 0.34, 0, 0.052);
   body.add(tail);
   if (role === 'groom') {
-    const bow = clay(RED);
+    const bow = clay(tn(RED));
     for (const s of [-1, 1]) {
       const wing = put(body, new ConeGeometry(0.09, 0.15, 18), bow, s * 0.085, 0.45, 0.25, 1, 1, 0.5);
       wing.rotation.z = (s * Math.PI) / 2;
@@ -138,7 +143,7 @@ function makeCat(role: Role, side: number): Cat {
       new MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, side: DoubleSide, depthWrite: false, roughness: 1 }),
       0, 0.66, -0.12, 0.46, 0.5, 0.34);
     veil.rotation.x = -0.45;
-    for (let i = -2; i <= 2; i++) put(body, ball, clay(i % 2 ? 0xfff8ec : RED), i * 0.1, 1.02 - Math.abs(i) * 0.035, 0.14, 0.048);
+    for (let i = -2; i <= 2; i++) put(body, ball, clay(i % 2 ? 0xfff8ec : tn(RED)), i * 0.1, 1.02 - Math.abs(i) * 0.035, 0.14, 0.048);
     for (let i = -2; i <= 2; i++) put(body, ball, clay(0xfff1dc, 0.4), i * 0.065, 0.44 - (2 - Math.abs(i)) * 0.018, 0.22, 0.028);
   }
   return { group, body, head, arm, tail, side };
@@ -291,10 +296,10 @@ export function mountCatDoor(host: HTMLElement, opts: { cats?: boolean } = {}): 
     });
     house.clear();
     leaves.length = cats.length = hearts.length = minis.length = 0;
-    const red = clay(0xa3222a, 0.6);
-    const wood = clay(0x7d1822, 0.65);
+    const red = clay(tn(0xa3222a), 0.6);
+    const wood = clay(tn(0x7d1822), 0.65);
     const gold = clay(GOLD, 0.35);
-    const tile = clay(0x4a2a30, 0.7);
+    const tile = clay(tn(0x4a2a30), 0.7);
     const half = fw / 2;
     // Cột, xà, bậc thềm
     for (const s of [-1, 1]) {
@@ -332,13 +337,13 @@ export function mountCatDoor(host: HTMLElement, opts: { cats?: boolean } = {}): 
       const b = new Vector3(u * r * 0.5, roofY + 0.6, 0.29);
       const mid = a.clone().add(b).multiplyScalar(0.5);
       mid.y -= Math.abs(u) * 0.07;
-      put(house, new TubeGeometry(new CatmullRomCurve3([a, mid, b]), 10, 0.022, 8), clay(0x6b4046, 0.7));
+      put(house, new TubeGeometry(new CatmullRomCurve3([a, mid, b]), 10, 0.022, 8), clay(tn(0x6b4046), 0.7));
     }
     // Biển 囍
     const c = document.createElement('canvas');
     c.width = c.height = 128;
     const x = c.getContext('2d')!;
-    x.fillStyle = '#8f1c26';
+    x.fillStyle = tc('#8f1c26');
     x.fillRect(0, 0, 128, 128);
     x.fillStyle = '#ffdc96';
     x.font = '700 92px "Be Vietnam Pro", "Songti SC", "Noto Serif CJK SC", serif';
@@ -357,7 +362,7 @@ export function mountCatDoor(host: HTMLElement, opts: { cats?: boolean } = {}): 
       const m = new Group();
       m.position.set(s * (r - 0.06), roofY + 0.18, 0.15);
       put(m, new CylinderGeometry(0.008, 0.008, 0.26, 6), gold, 0, -0.13, 0);
-      put(m, ball, new MeshStandardMaterial({ color: 0xd8342f, emissive: 0xff5a2a, emissiveIntensity: 0.45 }), 0, -0.38, 0, 0.14, 0.125, 0.13);
+      put(m, ball, new MeshStandardMaterial({ color: tn(0xd8342f), emissive: tn(0xff5a2a), emissiveIntensity: 0.45 }), 0, -0.38, 0, 0.14, 0.125, 0.13);
       for (const y of [-0.26, -0.5]) put(m, new CylinderGeometry(0.06, 0.06, 0.03, 16), gold, 0, y, 0);
       put(m, new CylinderGeometry(0.012, 0.03, 0.16, 10), gold, 0, -0.6, 0);
       house.add(m);

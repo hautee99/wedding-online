@@ -7,8 +7,14 @@ import {
 } from 'three';
 import { CSS3DObject, CSS3DRenderer } from 'three/examples/jsm/renderers/CSS3DRenderer.js';
 import { createStage, cssToken, motionQuery, rnd, samplePixels } from './stage';
+import { SONG_HY_SHIFTS, shiftCss, shiftHex, shiftNum } from '../templates/tone';
 
 const GOLD = 0xe0b066;
+/** Tông màu thiệp (data-tone trên thẻ html): màu đỏ vẽ trong cảnh 3D xoay theo cùng tông với CSS. */
+const toneShift = () => SONG_HY_SHIFTS[document.documentElement.dataset.tone || ''];
+const tc = (hex: string) => shiftHex(hex, toneShift());
+const tn = (n: number) => shiftNum(n, toneShift());
+
 const WINE = () => cssToken('--color-text-tertiary');
 const CREAM = () => cssToken('--color-surface-strong');
 
@@ -93,7 +99,7 @@ export function mountSeal(host: HTMLElement): Seal | null {
   bump.fillRect(0, 0, 256, 256);
   bump.filter = 'blur(2px)';
   drawHy(bump, 128, 134, 118, '#fff');
-  const face = new MeshPhongMaterial({ map: texture(ctx), bumpMap: new CanvasTexture(bump.canvas), bumpScale: 4, specular: 0x8a5a5a, shininess: 46, side: DoubleSide });
+  const face = new MeshPhongMaterial({ map: texture(ctx), bumpMap: new CanvasTexture(bump.canvas), bumpScale: 4, specular: tn(0x8a5a5a), shininess: 46, side: DoubleSide });
   const planarUv = (geo: BufferGeometry) => {
     const pos = geo.attributes.position;
     const uv = new Float32Array(pos.count * 2);
@@ -366,13 +372,13 @@ export function mountLanterns(host: HTMLElement): Lanterns | null {
   // Vỏ giấy đỏ sáng từ trong ra, nan dọc, chữ 囍
   const ctx = canvas2d(512, 256);
   const g = ctx.createLinearGradient(0, 0, 0, 256);
-  g.addColorStop(0, '#7d1420');
-  g.addColorStop(0.35, '#cf2f2c');
-  g.addColorStop(0.62, '#f2703c');
-  g.addColorStop(1, '#a81d24');
+  g.addColorStop(0, tc('#7d1420'));
+  g.addColorStop(0.35, tc('#cf2f2c'));
+  g.addColorStop(0.62, tc('#f2703c'));
+  g.addColorStop(1, tc('#a81d24'));
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 512, 256);
-  ctx.fillStyle = 'rgba(80, 8, 16, 0.3)';
+  ctx.fillStyle = shiftCss('rgba(80, 8, 16, 0.3)', toneShift());
   for (let i = 0; i < 16; i++) ctx.fillRect(i * 32, 0, 3, 256);
   for (const x of [64, 192, 320, 448]) drawHy(ctx, x, 130, 84, '#ffd98a');
   const body = new LatheGeometry(
@@ -392,7 +398,7 @@ export function mountLanterns(host: HTMLElement): Lanterns | null {
     new InstancedMesh(capTop, gold(), MAX),
     new InstancedMesh(capBottom, gold(), MAX),
     new InstancedMesh(loop, gold(), MAX),
-    new InstancedMesh(tassel, new MeshBasicMaterial({ color: 0xb8252a }), MAX),
+    new InstancedMesh(tassel, new MeshBasicMaterial({ color: tn(0xb8252a) }), MAX),
   ];
   const gctx = canvas2d(128, 128);
   const rg = gctx.createRadialGradient(64, 64, 0, 64, 64, 64);
@@ -492,11 +498,11 @@ export function mountGift(host: HTMLElement, onDestroy?: () => void): GiftBox | 
   scene.add(key);
 
   // Đỏ son sáng hơn nền đỏ rượu để hộp tách khỏi nền
-  const red = new MeshStandardMaterial({ color: 0xb3262f, roughness: 0.5 });
-  const redLid = new MeshStandardMaterial({ color: 0xc23038, roughness: 0.48 });
+  const red = new MeshStandardMaterial({ color: tn(0xb3262f), roughness: 0.5 });
+  const redLid = new MeshStandardMaterial({ color: tn(0xc23038), roughness: 0.48 });
   const gold = new MeshStandardMaterial({ color: GOLD, roughness: 0.36, metalness: 0.25 });
   const ctx = canvas2d(256, 256);
-  ctx.fillStyle = '#b3262f';
+  ctx.fillStyle = tc('#b3262f');
   ctx.fillRect(0, 0, 256, 256);
   ctx.strokeStyle = '#e0b066';
   ctx.lineWidth = 5;
@@ -508,7 +514,7 @@ export function mountGift(host: HTMLElement, onDestroy?: () => void): GiftBox | 
   const front = new MeshStandardMaterial({ map: texture(ctx), roughness: 0.5 });
   const box = new Group();
   const base = new Mesh(new BoxGeometry(2, 1.4, 2), [front, front, red, red, front, front]);
-  const dark = new Mesh(new PlaneGeometry(1.84, 1.84), new MeshBasicMaterial({ color: 0x3d0b12 }));
+  const dark = new Mesh(new PlaneGeometry(1.84, 1.84), new MeshBasicMaterial({ color: tn(0x3d0b12) }));
   dark.rotation.x = -Math.PI / 2;
   dark.position.y = 0.705;
   const lid = new Group();
@@ -821,7 +827,7 @@ export function mountFireworks(footer: HTMLElement): void {
     const hy = canvas2d(160, 160);
     drawHy(hy, 80, 84, 140, '#fff');
     const glyph = samplePixels(hy, 620);
-    const palette = [new Color(1, 0.78, 0.42), new Color(1, 0.92, 0.76), new Color(1, 0.42, 0.38)];
+    const palette = [new Color(1, 0.78, 0.42), new Color(1, 0.92, 0.76), new Color(tc('#ff6b61'))];
     const add = (x: number, y: number, radius: number, at: number, color: Color, shape?: [number, number][]) => {
       const count = shape ? shape.length : 150;
       const dir = new Float32Array(count * 3);

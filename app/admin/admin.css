@@ -1,23 +1,24 @@
 /* ==========================================================================
    Trang quản trị: công cụ làm việc, không phải tấm thiệp.
-   Nền xám ấm rất nhạt, thẻ trắng, chữ mực đậm tương phản cao; một màu nhấn hồng đậm
+   Nền xám ấm rất nhạt, thẻ trắng, chữ mực đậm tương phản cao; một màu nhấn cam đất
    cho nút chính và tab đang chọn. Viền 1px, bo góc 6px, không gradient.
    Mọi màu trong component admin đọc từ các biến --a-* dưới đây.
    ========================================================================== */
 body.admin-mode,
 .admin-page-root {
-  --a-bg: #f5f4f1;
+  --a-bg: #f7f6f3;
   --a-card: #ffffff;
-  --a-soft: #f9f8f6;
+  --a-soft: #faf9f7;
   --a-ink: #1f1a17;              /* 16:1 trên nền trắng */
   --a-ink-2: #3d3631;
   --a-muted: #5e5650;            /* 7:1 trên nền trắng */
-  --a-line: #e4e0da;
-  --a-line-strong: #cdc6bd;
-  /* Màu nhấn: hồng đậm trẻ trung (5,7:1 với chữ trắng, 5,1:1 trên nền trang) cho nút chính, tab đang chọn, viền focus */
-  --a-accent: #c2255c;
-  --a-accent-hover: #a51d4d;
-  --a-accent-soft: #fdeef3;
+  --a-line: #e7e3dd;
+  --a-line-strong: #cfc8bf;
+  /* Màu nhấn: cam đất ấm (5,2:1 với chữ trắng, 4,8:1 trên nền trang) cho nút chính, tab đang chọn, viền focus.
+     Chỉ dùng cho hành động; chữ thường giữ màu mực để trang không rối màu. */
+  --a-accent: #c2410c;
+  --a-accent-hover: #9a3412;
+  --a-accent-soft: #fff1e8;
   --a-primary-bg: var(--a-accent);
   --a-primary-hover: var(--a-accent-hover);
   --a-primary-line: var(--a-accent);
@@ -40,7 +41,8 @@ body.admin-mode,
   --a-ring: 0 0 0 2px var(--a-card), 0 0 0 4px var(--a-accent);
 
   /* Biến cũ của thiệp, đổi nghĩa trong phạm vi quản trị */
-  --ruby-primary: var(--a-accent);
+  /* Chữ nhấn cũ (slug, tên cặp đôi…) về màu mực; nền chọn cũ thành mực đậm */
+  --ruby-primary: var(--a-ink);
   --ruby-dark: var(--a-ink);
   --ruby-gradient: var(--a-accent);
   --gold-primary: var(--a-ink-2);
@@ -237,3 +239,17 @@ body.admin-mode .adm-upload.is-disabled { opacity: 0.55; cursor: not-allowed; }
   body.admin-mode .admin-btn, .admin-icon-btn, .admin-page-root .admin-tab-btn { transition: none; }
   body.admin-mode .admin-btn:active:not(:disabled) { transform: none; }
 }
+
+/* Tông màu của mẫu trong Kho giao diện */
+.theme-tones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -6px 0 16px; }
+.theme-tones-label { width: 100%; font-size: 0.8rem; font-weight: 600; color: var(--a-muted); }
+.theme-tone {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px 6px 7px;
+  border: 1px solid var(--a-line); border-radius: 999px; background: var(--a-card);
+  font: inherit; font-size: 0.8rem; color: var(--a-ink); cursor: pointer; transition: border-color 200ms, background 200ms;
+}
+.theme-tone:hover { border-color: var(--a-ink); }
+.theme-tone:active { background: var(--a-soft); }
+.theme-tone:focus-visible { outline: 2px solid var(--a-accent); outline-offset: 2px; }
+.theme-tone.is-on { border-color: var(--a-accent); box-shadow: inset 0 0 0 1px var(--a-accent); background: var(--a-accent-soft); }
+.theme-tone-dot { width: 22px; height: 22px; flex: none; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.18); }

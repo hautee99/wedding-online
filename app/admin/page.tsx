@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { DEFAULT_CONFIG, DEFAULT_ALBUM_PHOTOS, THEMES_CATALOG } from '@/lib/defaultData';
+import { toneOf } from '@/lib/templates/ids';
 import { WeddingConfig, RsvpEntry, LookbookPhoto } from '@/lib/types';
 import { saveClientConfig } from '@/lib/config';
 import { saveClientRsvpList } from '@/lib/rsvpStorage';
@@ -526,8 +527,8 @@ export default function AdminPage() {
   };
 
   // 2. Theme Selection
-  const handleSelectTheme = async (themeId: string, customHtml?: string) => {
-    const updated = { ...config, theme: themeId, customAiHtml: customHtml || undefined };
+  const handleSelectTheme = async (themeId: string, customHtml?: string, tone?: string) => {
+    const updated = { ...config, theme: themeId, customAiHtml: customHtml || undefined, tone: toneOf(themeId, tone ?? config.tone) };
     setConfig(updated);
     saveClientConfig(updated);
     document.body.setAttribute('data-theme', themeId);

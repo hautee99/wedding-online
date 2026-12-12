@@ -37,6 +37,7 @@ export async function adminSaveWedding(rawSlug: unknown, raw: unknown, db: Fires
   const captions = new Map((old.albumPhotos || []).map((p) => [p.src, p]));
   await weddings(db).doc(slug).update({
     theme: n.theme,
+    tone: n.tone || '',
     coupleQuote: n.coupleQuote,
     weddingDate: n.weddingDate,
     groom: person(old.groom, n.groom),

@@ -17,6 +17,8 @@ import { DO_DO_VIET_TAY_ID, renderDoDoVietTayHtml } from './doDoVietTayTemplate'
 import { VOM_TRANG_DO_ID, renderVomTrangDoHtml } from './vomTrangDoTemplate';
 import { TRANG_BAC_ID, renderTrangBacHtml } from './trangBacTemplate';
 import { REU_POLAROID_ID, renderReuPolaroidHtml } from './reuPolaroidTemplate';
+import { GIAY_PHAC_THAO_ID, renderGiayPhacThaoHtml } from './giayPhacThaoTemplate';
+import { THU_MAY_CHU_ID, renderThuMayChuHtml } from './thuMayChuTemplate';
 import { HONG_MAU_NUOC_ID, renderHongMauNuocHtml } from './hongMauNuocTemplate';
 import { LICH_KEP_GIAY_ID, renderLichKepGiayHtml } from './lichKepGiayTemplate';
 import { DOI_CO_REU_ID, renderDoiCoReuHtml } from './doiCoReuTemplate';
@@ -86,6 +88,8 @@ export const TEMPLATE_RENDERERS: Record<string, Render> = {
   [VOM_TRANG_DO_ID]: renderVomTrangDoHtml,
   [TRANG_BAC_ID]: renderTrangBacHtml,
   [REU_POLAROID_ID]: renderReuPolaroidHtml,
+  [GIAY_PHAC_THAO_ID]: renderGiayPhacThaoHtml,
+  [THU_MAY_CHU_ID]: renderThuMayChuHtml,
   [HONG_MAU_NUOC_ID]: renderHongMauNuocHtml,
   [LICH_KEP_GIAY_ID]: renderLichKepGiayHtml,
   [DOI_CO_REU_ID]: renderDoiCoReuHtml,

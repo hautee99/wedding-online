@@ -1,5 +1,5 @@
 import type { PartyInfo, WeddingConfig } from './types';
-import { DEFAULT_TEMPLATE_ID, templateIdOf } from './templates/ids';
+import { DEFAULT_TEMPLATE_ID, templateIdOf, toneOf } from './templates/ids';
 import { AUDIO_PLAYLIST, MUSIC_NONE } from './music';
 import { clipUrl, parseClip } from './musicClip';
 
@@ -29,6 +29,8 @@ export interface MyWedding {
   bankBride: MyBank;
   /** Id mẫu thiệp (xem lib/templates/ids.ts) */
   theme: string;
+  /** Tông màu của mẫu; '' khi mẫu không có tuỳ chọn màu (xem TEMPLATE_TONES). */
+  tone: string;
   /** Nhạc nền: '' = mặc định của mẫu, 'none' = không nhạc, còn lại là link bài nhạc (xem WeddingConfig.music). */
   music: string;
   musicTitle: string;
@@ -65,6 +67,7 @@ export function emptyWedding(groom = '', bride = '', date = '', theme = DEFAULT_
     groom: person(groom, 'Chú rể'), bride: person(bride, 'Cô dâu'), date, time: '17:30', welcomeTime: '', banquetTime: '',
     venue: '', address: '', mapUrl: '', brideParty: { ...NO_PARTY }, quote: '', schedule: [], hero: '', walk: '', groomPhoto: '', bridePhoto: '', album: [], bank: { code: '', number: '', owner: '' }, bankBride: { code: '', number: '', owner: '' },
     theme: templateIdOf(theme),
+    tone: toneOf(theme),
     music: '',
     musicTitle: '',
   };
@@ -130,6 +133,7 @@ export function parseMyWedding(raw: unknown, allowPhoto: (src: string) => boolea
     bank: bankOf(r.bank),
     bankBride: bankOf(r.bankBride),
     theme: templateIdOf(r.theme),
+    tone: toneOf(r.theme, r.tone),
     music: musicOf(r.music, allowPhoto),
     musicTitle: str(r.musicTitle, 80),
   };
@@ -178,6 +182,7 @@ export function toConfig(w: MyWedding): WeddingConfig {
   const day = w.date ? `${w.date}T${w.time}:00` : '';
   return {
     theme: templateIdOf(w.theme),
+    ...(w.tone ? { tone: toneOf(w.theme, w.tone) } : {}),
     coupleQuote: w.quote,
     weddingDate: day,
     groom: person(w.groom),
@@ -234,6 +239,7 @@ export function fromConfig(c: WeddingConfig): MyWedding {
     bank: bankOf(pick('groom', 0)),
     bankBride: bankOf(pick('bride', 1)),
     theme: templateIdOf(c.theme),
+    tone: toneOf(c.theme, c.tone),
     music: c.music || '',
     musicTitle: c.musicTitle || '',
   };

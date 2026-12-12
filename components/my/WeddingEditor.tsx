@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { toast } from 'sonner';
 import { BANKS, MAX_ALBUM, MAX_SCHEDULE, isSamplePhoto, missing, parseMyWedding, toConfig, type MyBank, type MyPerson, type MyWedding } from '@/lib/myWedding';
-import { TEMPLATE_OPTIONS, templateIdOf } from '@/lib/templates/ids';
+import { TEMPLATE_OPTIONS, TEMPLATE_TONES, templateIdOf, toneOf } from '@/lib/templates/ids';
 import { originalPhotos } from '@/lib/templates/samples';
 import { AUDIO_PLAYLIST, MUSIC_NONE } from '@/lib/music';
 import { clipUrl, fromMmss, keepClip, mmss, parseClip } from '@/lib/musicClip';
@@ -51,7 +51,10 @@ function AdminGate({ children }: { children: React.ReactNode }) {
       <div className={s.page}>
         <header className={s.bar}>
           <Link href="/admin" className={s.brand}>Quản lý thiệp</Link>
-          <nav aria-label="Admin"><Link href="/admin">Danh sách thiệp</Link></nav>
+          <nav aria-label="Admin">
+            <Link href="/">Trang chủ</Link>
+            <Link href="/admin">Danh sách thiệp</Link>
+          </nav>
         </header>
         {children}
       </div>
@@ -302,10 +305,22 @@ function Editor({ slug, base, home, draft, admin = false }: EditorProps) {
         <fieldset id="sec-mau">
           <legend>Mẫu thiệp</legend>
           <label>Kiểu thiệp khách sẽ thấy
-            <select value={w.theme} onChange={(e) => set({ theme: e.target.value })}>
+            <select value={w.theme} onChange={(e) => set({ theme: e.target.value, tone: toneOf(e.target.value, w.tone) })}>
               {TEMPLATE_OPTIONS.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
             </select>
           </label>
+          {TEMPLATE_TONES[w.theme] && (
+            <div className={s.tones} role="radiogroup" aria-label="Tông màu thiệp">
+              <p className={s.tonesTitle}>Tông màu</p>
+              {TEMPLATE_TONES[w.theme].map((t) => (
+                <label key={t.id} className={s.tone}>
+                  <input type="radio" name="tone" value={t.id} checked={toneOf(w.theme, w.tone) === t.id} onChange={() => set({ tone: t.id })} />
+                  <span className={s.toneDot} style={{ background: `linear-gradient(135deg, ${t.swatch[0]} 50%, ${t.swatch[1]} 50%)` }} aria-hidden="true" />
+                  {t.name}
+                </label>
+              ))}
+            </div>
+          )}
         </fieldset>
 
         <fieldset id="sec-nhac">
@@ -567,9 +582,10 @@ function Preview({ w, spot, onUsed, onPick, onSample, onAllSamples, onClose }: P
   const ref = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const [html, setHtml] = useState('');
-  const [guest, setGuest] = useState('');
+  /** Bản xem trước luôn ở chế độ sửa ảnh, chào khách mặc định. */
+  const guest = '';
   const [box, setBox] = useState({ w: 0, h: 0 });
-  const [labels, setLabels] = useState(true);
+  const labels = true;
   const [doc, setDoc] = useState<Document | null>(null);
   const hot = useRef<{ src: string; until: number }>({ src: '', until: 0 });
   /** Chỗ đang xem trong thiệp, giữ lại khi thiệp dựng lại sau mỗi lần sửa. */
@@ -735,20 +751,13 @@ function Preview({ w, spot, onUsed, onPick, onSample, onAllSamples, onClose }: P
   return (
     <aside className={s.side} aria-label="Xem trước thiệp">
       <button type="button" className={`${s.dark} ${s.onlyPhone}`} onClick={onClose}>Quay lại sửa</button>
-      <div className={s.tools}>
-        <div className={s.modes} role="group" aria-label="Chế độ xem trước">
-          <button type="button" aria-pressed={labels} onClick={() => setLabels(true)}>Sửa ảnh</button>
-          <button type="button" aria-pressed={!labels} onClick={() => setLabels(false)}>Như khách thấy</button>
+      {(ownPhotos || tune.show) && (
+        <div className={s.toolActs}>
+          {ownPhotos && <button type="button" className={s.text} onClick={onAllSamples}>Dùng ảnh mẫu cho tất cả</button>}
+          {tune.show && <button type="button" className={s.text} onClick={tune.toggle}>{tune.playing ? 'Tắt nhạc' : 'Bật nhạc'}</button>}
         </div>
-        <label className={s.guestAs}>Tên khách<input value={guest} maxLength={60} placeholder="Anh Nam và gia đình" onChange={(e) => setGuest(e.target.value)} /></label>
-        {(ownPhotos || tune.show) && (
-          <div className={s.toolActs}>
-            {ownPhotos && <button type="button" className={s.text} onClick={onAllSamples}>Dùng ảnh mẫu cho tất cả</button>}
-            {tune.show && <button type="button" className={s.text} onClick={tune.toggle}>{tune.playing ? 'Tắt nhạc' : 'Bật nhạc'}</button>}
-          </div>
-        )}
-      </div>
-      <p className={s.sideHint}>{labels ? 'Bấm nút trên ảnh để đổi ảnh đó. Ảnh có nút Thêm ảnh là ảnh mẫu: chưa thay thì khách sẽ thấy ảnh mẫu này.' : 'Đang xem đúng như khách thấy.'}</p>
+      )}
+      <p className={s.sideHint}>Bấm nút trên ảnh để đổi ảnh đó. Ảnh có nút Thêm ảnh là ảnh mẫu: chưa thay thì khách sẽ thấy ảnh mẫu này.</p>
       <div className={s.phone}><div ref={ref} className={s.screen}>
         {html && box.w > 0 && (
           <iframe
