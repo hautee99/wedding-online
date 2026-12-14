@@ -9,6 +9,7 @@ import { HOME_TEMPLATES } from '@/lib/homeTemplates';
 import { EVENT_NAMES, EXTRAS, MAX_PHOTO_MB, MIN_PHOTOS, PACKAGES, money, quoteOf, type OrderEvent, type OrderPerson } from '@/lib/quickOrder';
 import { TEMPLATE_TONES, templateIdOf, toneOf } from '@/lib/templates/ids';
 import s from './order.module.css';
+import TemplatePicker from './TemplatePicker';
 
 /** Lưu nháp trên máy để không mất khi đi đăng nhập Google hoặc tải lại trang. */
 const DRAFT_KEY = 'thiepcuoi_tao_thiep';
@@ -250,11 +251,7 @@ function Form() {
           <div className={s.tpl}>
             {tpl && <img src={tpl.cover} alt={`Bìa mẫu ${tpl.name}`} width={120} height={260} />}
             <div>
-              <label>Mẫu thiệp
-                <select value={d.template} onChange={(e) => setD((x) => ({ ...x, template: e.target.value, tone: '' }))}>
-                  {TEMPLATES.map((t) => <option key={t.id} value={t.tid}>{t.name} · {t.kind}</option>)}
-                </select>
-              </label>
+              <TemplatePicker templates={TEMPLATES} value={d.template} onChange={(tid) => setD((x) => ({ ...x, template: tid, tone: '' }))} />
               {tones && (
                 <div className={s.tones} role="radiogroup" aria-label="Màu thiệp">
                   <p className={s.sub}>Màu thiệp</p>

@@ -1,0 +1,82 @@
+/* Thư viện chọn mẫu: nút mở + hộp thoại lưới bìa. Dùng biến màu của khu cặp đôi (--ink, --paper, --line, --soft, --accent). */
+.trigger {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2px 16px; width: 100%; min-height: 64px;
+  padding: 10px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); color: var(--ink);
+  text-align: left; cursor: pointer; transition: border-color 200ms, box-shadow 200ms;
+}
+.trigger:hover { border-color: var(--ink); }
+.trigger:active { background: var(--color-surface-strong); }
+.trigger:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.label { grid-column: 1 / -1; font-size: 13px; color: var(--soft); }
+.value { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; min-width: 0; }
+.value b { font-size: 18px; font-weight: 600; overflow-wrap: anywhere; }
+.value span { font-size: 14px; color: var(--soft); }
+.change { display: inline-flex; align-items: center; gap: 2px; font-size: 14px; font-weight: 600; color: var(--accent); white-space: nowrap; }
+.change svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.dialog {
+  width: min(960px, calc(100vw - 32px)); max-width: none; height: min(820px, calc(100dvh - 48px)); max-height: none;
+  margin: auto; padding: 0; border: 0; border-radius: 16px; background: var(--paper); color: var(--ink);
+  box-shadow: 0 24px 60px -20px rgb(42 36 32 / 0.45);
+}
+.dialog::backdrop { background: rgb(42 36 32 / 0.45); }
+.dialog[open] { animation: pickerIn 200ms ease-out; }
+@keyframes pickerIn { from { opacity: 0; transform: translateY(12px); } }
+.box { display: flex; flex-direction: column; height: 100%; }
+
+.head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 20px 8px 24px; }
+.dialog .head h2 { margin: 0; font-size: 24px; }
+.close { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--ink); cursor: pointer; }
+.close:hover { background: var(--color-surface-strong); }
+.close svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+
+.tools { display: grid; gap: 12px; padding: 4px 24px 12px; border-bottom: 1px solid var(--line); }
+.dialog .search { position: relative; display: block; margin: 0; color: var(--ink); }
+.search svg { position: absolute; left: 14px; top: 50%; width: 18px; height: 18px; translate: 0 -50%; fill: none; stroke: var(--soft); stroke-width: 1.8; stroke-linecap: round; pointer-events: none; }
+.dialog .search input[type='search'] {
+  min-height: 46px; padding: 8px 14px 8px 42px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper);
+  font-size: 16px;
+}
+.dialog .search input[type='search']:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; box-shadow: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -24px; padding: 0 24px 2px; }
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; min-height: 40px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper);
+  color: var(--ink); font-size: 14px; font-weight: 500; cursor: pointer; transition: background 200ms, border-color 200ms;
+}
+.chip:hover { border-color: var(--ink); }
+.chip[aria-pressed='true'] { border-color: var(--accent); background: var(--accent); color: #fff; }
+
+.count { margin: 0; padding: 12px 24px 0; font-size: 13px; color: var(--soft); }
+.grid {
+  flex: 1; overflow-y: auto; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  align-content: start; gap: 20px 16px; margin: 0; padding: 12px 24px 28px; overscroll-behavior: contain;
+}
+.card { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 0; border: 0; background: none; color: var(--ink); text-align: left; cursor: pointer; }
+.cover { position: relative; display: block; margin-bottom: 8px; border-radius: 10px; overflow: hidden; background: var(--color-surface-strong); box-shadow: 0 6px 16px -10px rgb(0 0 0 / 0.4); transition: transform 200ms, box-shadow 200ms; }
+.cover img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 4.6; object-fit: cover; object-position: top; }
+.card:hover .cover { transform: translateY(-3px); box-shadow: 0 12px 22px -12px rgb(0 0 0 / 0.45); }
+.card:focus-visible { outline: none; }
+.card:focus-visible .cover { outline: 2px solid var(--accent); outline-offset: 3px; }
+.card[aria-pressed='true'] .cover { box-shadow: 0 0 0 3px var(--accent); }
+.tick { position: absolute; right: 8px; top: 8px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); }
+.tick svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.card b { font-size: 15px; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.card > span:last-child { font-size: 13px; color: var(--soft); }
+.empty { padding: 32px 24px; color: var(--soft); }
+.empty button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--accent); font-weight: 600; text-decoration: underline; cursor: pointer; }
+
+@media (max-width: 600px) {
+  .dialog { width: 100vw; height: 100dvh; border-radius: 0; }
+  .head { padding: 12px 12px 4px 16px; }
+  .tools { padding: 4px 16px 12px; }
+  .chips { margin: 0 -16px; padding: 0 16px 2px; }
+  .count { padding: 10px 16px 0; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; padding: 10px 16px 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dialog[open] { animation: none; }
+  .cover, .trigger, .chip { transition: none; }
+  .card:hover .cover { transform: none; }
+}
