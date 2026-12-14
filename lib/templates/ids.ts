@@ -5,6 +5,9 @@ export const TEMPLATE_OPTIONS = [
   { id: DEFAULT_TEMPLATE_ID, name: 'Song Hỷ' },
   { id: 'giay-phac-thao', name: 'Giấy Phác Thảo' },
   { id: 'thu-may-chu', name: 'Thư Máy Chữ' },
+  { id: 'lich-to', name: 'Lịch Tờ' },
+  { id: 'men-su', name: 'Men Sứ' },
+  { id: 'khoi-men', name: 'Khối Men' },
   { id: 'hong-pastel', name: 'Hồng Pastel' },
   { id: 'kem-hoa-cuc', name: 'Kem Hoa Cúc' },
   { id: 'hoa-hong-do', name: 'Hoa Hồng Đỏ' },
@@ -36,7 +39,6 @@ export const TEMPLATE_OPTIONS = [
   { id: 'san-vuon-trang', name: 'Sân Vườn Trắng' },
   { id: 'chu-ky-hong', name: 'Chữ Ký Hồng' },
   { id: 'hong-phan', name: 'Hồng Phấn' },
-  { id: 'den-trang', name: 'Đen Trắng' },
   { id: 'tulip-be', name: 'Tulip Be' },
   { id: 'giay-xam', name: 'Giấy Xám' },
   { id: 'vang-hoat-hinh', name: 'Vàng Hoạt Hình' },
@@ -78,19 +80,37 @@ export const templateIdOf = (theme?: unknown): string =>
 export interface TemplateTone { id: string; name: string; swatch: [string, string] }
 const PASTEL_TONES: TemplateTone[] = [
   { id: 'hong', name: 'Hồng phấn', swatch: ['#ffc8d8', '#d6336c'] },
-  { id: 'trang', name: 'Trắng', swatch: ['#ffffff', '#7a5c3e'] },
+  { id: 'trang', name: 'Trắng đào', swatch: ['#ffffff', '#f0785a'] },
   { id: 'tim-nhe', name: 'Tím nhẹ', swatch: ['#e6dcf8', '#7a52c7'] },
 ];
 export const TEMPLATE_TONES: Record<string, TemplateTone[]> = {
   [DEFAULT_TEMPLATE_ID]: [
     { id: 'do-son', name: 'Đỏ son', swatch: ['#f5f0e8', '#6b1e2b'] },
     { id: 'hong-dao', name: 'Hồng đào', swatch: ['#f5f0e8', '#823047'] },
-    { id: 'tim-man', name: 'Tím mận', swatch: ['#f5f0e8', '#673257'] },
-    { id: 'xanh-than', name: 'Xanh than', swatch: ['#f5f0e8', '#314063'] },
     { id: 'trang', name: 'Trắng đỏ', swatch: ['#ffffff', '#7a1521'] },
   ],
   'giay-phac-thao': PASTEL_TONES,
   'thu-may-chu': PASTEL_TONES,
+  'ho-chieu': [
+    { id: 'trang', name: 'Trắng', swatch: ['#ffffff', '#a8324a'] },
+    { id: 'xanh-troi', name: 'Xanh trời', swatch: ['#e9f2fc', '#2a5f98'] },
+    { id: 'hong-dao', name: 'Hồng đào', swatch: ['#fdecf1', '#a8355c'] },
+  ],
+  'khoi-men': [
+    { id: 'xanh-bien', name: 'Xanh biển', swatch: ['#ffffff', '#1b6690'] },
+    { id: 'hong-dao', name: 'Hồng đào', swatch: ['#ffffff', '#ad345c'] },
+    { id: 'vang-mo', name: 'Vàng mơ', swatch: ['#ffffff', '#94560f'] },
+  ],
+  'men-su': [
+    { id: 'lam-su', name: 'Lam sứ', swatch: ['#ffffff', '#1f4f9c'] },
+    { id: 'hong-men', name: 'Hồng men', swatch: ['#ffffff', '#ad345c'] },
+    { id: 'xanh-ngoc', name: 'Xanh ngọc', swatch: ['#ffffff', '#2c7767'] },
+  ],
+  'lich-to': [
+    { id: 'trang-do', name: 'Trắng đỏ', swatch: ['#fffaf1', '#8f2434'] },
+    { id: 'hong-dao', name: 'Hồng đào', swatch: ['#fffaf7', '#b9506e'] },
+    { id: 'tim-nhe', name: 'Tím nhẹ', swatch: ['#fcfaff', '#8a68c0'] },
+  ],
 };
 /** Tông hợp lệ của mẫu; tông lạ thì về tông mặc định, mẫu không có tông thì ''. */
 export const toneOf = (theme: unknown, tone?: unknown): string => {

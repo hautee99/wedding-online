@@ -40,7 +40,7 @@ export async function POST(request: Request) {
       linkedAt: new Date().toISOString(),
     };
 
-    const { clientUser } = linkSocialAccount(sessionUser.id, linkedData);
+    const { clientUser } = await linkSocialAccount(sessionUser.id, linkedData);
     await setSessionCookie(clientUser);
 
     return NextResponse.json({

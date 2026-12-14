@@ -6,7 +6,8 @@ import {
   createUser,
   linkSocialAccount,
 } from '@/lib/usersStorage';
-import { toClientUser, LinkedSocialAccount, isEmailAdmin } from '@/lib/auth';
+import type { LinkedSocialAccount } from '@/lib/auth';
+import { toClientUser, isEmailAdmin } from '@/lib/authServer';
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -102,7 +103,7 @@ export async function GET(request: Request) {
     const effectiveUserId = activeSession?.id;
 
     if (isLinkingMode && effectiveUserId) {
-      const { clientUser } = linkSocialAccount(effectiveUserId, socialData);
+      const { clientUser } = await linkSocialAccount(effectiveUserId, socialData);
       await setSessionCookie(clientUser, { adminGoogle });
 
       const dest = new URL(returnTo, request.url);
@@ -111,7 +112,7 @@ export async function GET(request: Request) {
     }
 
     // 4. Login flow: Check if account is already linked to a web user
-    let user = getUserByProvider('google', googleSub);
+    let user = await getUserByProvider('google', googleSub);
 
     if (user) {
       // Found web account linked to this Google profile
@@ -123,17 +124,17 @@ export async function GET(request: Request) {
     // 5. Check if user exists by matching email
     // Chỉ tự liên kết theo email khi Google xác nhận email đã được xác minh
     if (googleEmail && profile.email_verified === true) {
-      user = getUserByEmail(googleEmail);
+      user = await getUserByEmail(googleEmail);
       if (user) {
         // Automatically link this Google account to the existing web account
-        const { clientUser } = linkSocialAccount(user.id, socialData);
+        const { clientUser } = await linkSocialAccount(user.id, socialData);
         await setSessionCookie(clientUser, { adminGoogle });
         return NextResponse.redirect(new URL(returnTo, request.url));
       }
     }
 
     // 6. No existing account -> Create new web user linked to Google
-    const newUser = createUser({
+    const newUser = await createUser({
       name: googleName,
       // Email chưa xác minh không được dùng làm email tài khoản (tránh chiếm email admin)
       email: googleEmail && profile.email_verified === true ? googleEmail : `google_${googleSub}@thiepcuoi.local`,

@@ -22,7 +22,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const { clientUser } = unlinkSocialAccount(sessionUser.id, provider);
+    const { clientUser } = await unlinkSocialAccount(sessionUser.id, provider);
     await setSessionCookie(clientUser);
 
     return NextResponse.json({

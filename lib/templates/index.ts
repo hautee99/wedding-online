@@ -1,3 +1,4 @@
+import 'server-only';
 import type { WeddingConfig } from '../types';
 import { DEFAULT_TEMPLATE_ID, templateIdOf } from './ids';
 import { renderDynamicSongHyHtml } from './songHyV2DoTemplate';
@@ -19,6 +20,9 @@ import { TRANG_BAC_ID, renderTrangBacHtml } from './trangBacTemplate';
 import { REU_POLAROID_ID, renderReuPolaroidHtml } from './reuPolaroidTemplate';
 import { GIAY_PHAC_THAO_ID, renderGiayPhacThaoHtml } from './giayPhacThaoTemplate';
 import { THU_MAY_CHU_ID, renderThuMayChuHtml } from './thuMayChuTemplate';
+import { LICH_TO_ID, renderLichToHtml } from './lichToTemplate';
+import { MEN_SU_ID, renderMenSuHtml } from './menSuTemplate';
+import { KHOI_MEN_ID, renderKhoiMenHtml } from './khoiMenTemplate';
 import { HONG_MAU_NUOC_ID, renderHongMauNuocHtml } from './hongMauNuocTemplate';
 import { LICH_KEP_GIAY_ID, renderLichKepGiayHtml } from './lichKepGiayTemplate';
 import { DOI_CO_REU_ID, renderDoiCoReuHtml } from './doiCoReuTemplate';
@@ -34,7 +38,6 @@ import { HY_CO_DIEN_ID, renderHyCoDienHtml } from './hyCoDienTemplate';
 import { SAN_VUON_TRANG_ID, renderSanVuonTrangHtml } from './sanVuonTrangTemplate';
 import { CHU_KY_HONG_ID, renderChuKyHongHtml } from './chuKyHongTemplate';
 import { HONG_PHAN_ID, renderHongPhanHtml } from './phongBiDoTemplate';
-import { DEN_TRANG_ID, renderDenTrangHtml } from './denTrangTemplate';
 import { TULIP_BE_ID, renderTulipBeHtml } from './tulipBeTemplate';
 import { GIAY_XAM_ID, renderGiayXamHtml } from './giayXamTemplate';
 import { VANG_HOAT_HINH_ID, renderVangHoatHinhHtml } from './vangHoatHinhTemplate';
@@ -90,6 +93,9 @@ export const TEMPLATE_RENDERERS: Record<string, Render> = {
   [REU_POLAROID_ID]: renderReuPolaroidHtml,
   [GIAY_PHAC_THAO_ID]: renderGiayPhacThaoHtml,
   [THU_MAY_CHU_ID]: renderThuMayChuHtml,
+  [LICH_TO_ID]: renderLichToHtml,
+  [MEN_SU_ID]: renderMenSuHtml,
+  [KHOI_MEN_ID]: renderKhoiMenHtml,
   [HONG_MAU_NUOC_ID]: renderHongMauNuocHtml,
   [LICH_KEP_GIAY_ID]: renderLichKepGiayHtml,
   [DOI_CO_REU_ID]: renderDoiCoReuHtml,
@@ -105,7 +111,6 @@ export const TEMPLATE_RENDERERS: Record<string, Render> = {
   [SAN_VUON_TRANG_ID]: renderSanVuonTrangHtml,
   [CHU_KY_HONG_ID]: renderChuKyHongHtml,
   [HONG_PHAN_ID]: renderHongPhanHtml,
-  [DEN_TRANG_ID]: renderDenTrangHtml,
   [TULIP_BE_ID]: renderTulipBeHtml,
   [GIAY_XAM_ID]: renderGiayXamHtml,
   [VANG_HOAT_HINH_ID]: renderVangHoatHinhHtml,

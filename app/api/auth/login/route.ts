@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { getUserByEmail, updateUser } from '@/lib/usersStorage';
 import { createHash, timingSafeEqual } from 'crypto';
 import { hashPassword, verifyPassword } from '@/lib/password';
-import { toClientUser, isEmailAdmin } from '@/lib/auth';
+import { toClientUser, isEmailAdmin } from '@/lib/authServer';
 import { setSessionCookie } from '@/lib/oauth';
 
 export async function POST(request: Request) {
@@ -19,7 +19,7 @@ export async function POST(request: Request) {
 
     if (isEmailAdmin(email)) return adminLogin(request, String(email), String(password));
 
-    const user = getUserByEmail(email);
+    const user = await getUserByEmail(email);
     if (!user) {
       return NextResponse.json(
         { success: false, message: 'Tài khoản không tồn tại. Vui lòng đăng ký mới hoặc đăng nhập bằng Google / Facebook.' },
@@ -49,7 +49,7 @@ export async function POST(request: Request) {
 
     // Nâng cấp mật khẩu cũ lưu plaintext sang hash
     if (needsRehash) {
-      updateUser(user.id, { password: hashPassword(String(password)) });
+      await updateUser(user.id, { password: hashPassword(String(password)) });
     }
 
     const clientUser = toClientUser(user);
@@ -101,7 +101,7 @@ async function adminLogin(request: Request, email: string, password: string) {
     return NextResponse.json({ success: false, message: 'Email hoặc mật khẩu không chính xác. Vui lòng thử lại!' }, { status: 401 });
   }
   FAILS.delete(key);
-  const user = getUserByEmail(email);
+  const user = await getUserByEmail(email);
   if (!user) {
     return NextResponse.json({ success: false, message: 'Tài khoản quản trị chưa có trên máy chủ này: đăng nhập bằng Google một lần trước nhé.' }, { status: 403 });
   }

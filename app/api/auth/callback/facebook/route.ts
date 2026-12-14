@@ -6,7 +6,8 @@ import {
   createUser,
   linkSocialAccount,
 } from '@/lib/usersStorage';
-import { toClientUser, LinkedSocialAccount } from '@/lib/auth';
+import type { LinkedSocialAccount } from '@/lib/auth';
+import { toClientUser } from '@/lib/authServer';
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -88,7 +89,7 @@ export async function GET(request: Request) {
     const effectiveUserId = activeSession?.id;
 
     if (isLinkingMode && effectiveUserId) {
-      const { clientUser } = linkSocialAccount(effectiveUserId, socialData);
+      const { clientUser } = await linkSocialAccount(effectiveUserId, socialData);
       await setSessionCookie(clientUser);
 
       const dest = new URL(returnTo, request.url);
@@ -97,7 +98,7 @@ export async function GET(request: Request) {
     }
 
     // 4. Login flow: Check if account is already linked to a web user
-    let user = getUserByProvider('facebook', fbId);
+    let user = await getUserByProvider('facebook', fbId);
 
     if (user) {
       const clientUser = toClientUser(user);
@@ -107,16 +108,16 @@ export async function GET(request: Request) {
 
     // 5. Check if user exists by matching email
     if (fbEmail) {
-      user = getUserByEmail(fbEmail);
+      user = await getUserByEmail(fbEmail);
       if (user) {
-        const { clientUser } = linkSocialAccount(user.id, socialData);
+        const { clientUser } = await linkSocialAccount(user.id, socialData);
         await setSessionCookie(clientUser);
         return NextResponse.redirect(new URL(returnTo, request.url));
       }
     }
 
     // 6. No existing account -> Create new web user linked to Facebook
-    const newUser = createUser({
+    const newUser = await createUser({
       name: fbName,
       email: fbEmail || `facebook_${fbId}@thiepcuoi.local`,
       image: fbPicture,

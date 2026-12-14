@@ -25,12 +25,12 @@ const SAMPLE_SETS = {
  */
 const SET_OF: Record<string, keyof typeof SAMPLE_SETS> = {};
 for (const id of ['song-hy', 'thu-hy', 'nha-co-hy', 'hy-vang-do', 'hy-co-dien', 'phuc-hy', 'hy-ren-do', 'truyen-thong-01', 'chu-sa',
-  'rong-phuong', 'do-do-viet-tay', 'vang-do']) SET_OF[id] = 'aodai';
+  'rong-phuong', 'do-do-viet-tay', 'vang-do', 'lich-to']) SET_OF[id] = 'aodai';
 for (const id of ['mau-don-do', 'hoa-be', 'duyen-dang-01', 'nhung-do', 'do-ruou', 'scrapbook-do', 'ruby', 'phong-bi-do', 'hoa-rum',
   'bach-lua', 'hoa-hong-do']) SET_OF[id] = 'kimono';
 for (const id of ['thien-nhien-01', 'o-liu', 'xanh-o-liu', 'xanh-sage', 'doi-co-reu', 'reu-polaroid', 'rung-trang', 'bac-ha', 'hoa-dau-biec',
   'duyen-dang-blue', 'la-thu', 'hong-pastel', 'hong-phan', 'hong-mau-nuoc', 'chu-ky-hong', 'tulip-be', 'lan-trang', 'vang-hoat-hinh',
-  'duyen-dang-pastel', 'thu-may-chu']) SET_OF[id] = 'rung';
+  'duyen-dang-pastel', 'thu-may-chu', 'khoi-men']) SET_OF[id] = 'rung';
 for (const id of ['ngoc-lan', 'vom-trang-do', 'trang-bac', 'nang-trang', 'san-vuon-trang', 'no-do', 'lich-kep-giay', 'hong-nang-ly',
   'duyen-dang-02', 'sac-be']) SET_OF[id] = 'cuoi';
 export const samplesFor = (theme?: string): SampleSet => SAMPLE_SETS[(theme && SET_OF[theme]) || 'nui'];

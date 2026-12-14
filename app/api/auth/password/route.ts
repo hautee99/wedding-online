@@ -23,7 +23,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const fullUser = getUserById(sessionUser.id);
+    const fullUser = await getUserById(sessionUser.id);
     if (!fullUser) {
       return NextResponse.json(
         { success: false, message: 'Không tìm thấy tài khoản.' },
@@ -41,7 +41,7 @@ export async function POST(request: Request) {
       }
     }
 
-    updateUser(sessionUser.id, { password: hashPassword(newPassword) });
+    await updateUser(sessionUser.id, { password: hashPassword(newPassword) });
 
     return NextResponse.json({
       success: true,

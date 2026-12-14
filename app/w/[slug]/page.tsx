@@ -6,6 +6,7 @@ import { resolveGuestName } from '@/lib/guestMapping';
 import { getWeddingConfig } from '@/lib/firebaseService';
 import { SITE_URL } from '@/lib/site';
 import { shareMetadata } from '@/lib/shareMeta';
+import { renderInvitation } from '@/lib/templates';
 
 interface WeddingSlugPageProps {
   params: Promise<{ slug: string }>;
@@ -50,6 +51,7 @@ export default async function WeddingSlugPage({ params, searchParams }: WeddingS
       <JsonLd config={config} guestName={guestName} />
       <WeddingInvitationApp
         initialConfig={config}
+        initialHtml={renderInvitation(config, guestName)}
         guestName={guestName}
         themeParam={themeParam}
         weddingId={slug}

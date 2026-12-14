@@ -2,11 +2,12 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ContactLinks, hasContact, zaloHref } from '@/components/ContactLinks';
+import { zaloHref } from '@/components/ContactLinks';
 import { SITE_URL } from '@/lib/site';
 import type { HomeTemplate } from '@/lib/homeTemplates';
 import { useAuth } from '@/context/AuthContext';
-import { templateIdOf } from '@/lib/templates/ids';
+import { TEMPLATE_TONES, templateIdOf, toneOf } from '@/lib/templates/ids';
+import { fetchPreviewHtml } from '@/lib/renderClient';
 import LiveWishDemo from './LiveWishDemo';
 import { useOpenMusic } from '@/components/useOpenMusic';
 import { reducedMotion } from './motion';
@@ -48,7 +49,8 @@ export default function TemplatePreview({ template, list, onPick, onClose }: {
   const [html, setHtml] = useState('');
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [attempt, setAttempt] = useState(0);
-  const [full, setFull] = useState(false);
+  /** Tông màu đang xem (id trong TEMPLATE_TONES); '' là tông mặc định của mẫu. */
+  const [tone, setTone] = useState('');
   const [box, setBox] = useState({ w: 0, h: 0 });
   const first = useRef(true);
   const ready = useRef(false);
@@ -141,13 +143,15 @@ export default function TemplatePreview({ template, list, onPick, onClose }: {
   // Dừng gõ một nhịp mới dựng lại thiệp
   useEffect(() => {
     let dead = false;
+    const ctrl = new AbortController();
     const timer = setTimeout(async () => {
       first.current = false;
       try {
-        const { previewHtml } = await import('@/lib/homePreview');
+        // Thiệp dựng trên máy chủ: trình duyệt không tải code mẫu, chỉ nhận HTML của thiệp đang xem
+        const next = await fetchPreviewHtml({ groom, bride, date, template: template.id, tone }, ctrl.signal);
         if (!dead) {
           setStatus('loading');
-          setHtml(previewHtml(groom, bride, date, template.id));
+          setHtml(next);
         }
       } catch {
         if (!dead) setStatus('error');
@@ -160,9 +164,10 @@ export default function TemplatePreview({ template, list, onPick, onClose }: {
     }, first.current ? 60 : 650);
     return () => {
       dead = true;
+      ctrl.abort();
       clearTimeout(timer);
     };
-  }, [groom, bride, date, attempt, template.id]);
+  }, [groom, bride, date, tone, attempt, template.id]);
 
   useEffect(() => {
     const el = screen.current;
@@ -172,8 +177,9 @@ export default function TemplatePreview({ template, list, onPick, onClose }: {
     return () => ro.disconnect();
   }, []);
 
-  const scale = full || !box.w ? 1 : box.w / FRAME_W;
+  const scale = !box.w ? 1 : box.w / FRAME_W;
   const admin = !!user?.isAdmin;
+  const tones = TEMPLATE_TONES[templateIdOf(template.id)];
   const at = Math.max(0, list.findIndex((t) => t.id === template.id));
   const go = (d: number) => {
     if (list.length < 2) return;
@@ -186,13 +192,13 @@ export default function TemplatePreview({ template, list, onPick, onClose }: {
   // Phím mũi tên trái/phải để lướt mẫu, trừ khi đang gõ trong ô nhập
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if (full || (e.target as HTMLElement).closest('input')) return;
+      if ((e.target as HTMLElement).closest('input, [role=radiogroup]')) return;
       if (e.key === 'ArrowRight') goRef.current(1);
       if (e.key === 'ArrowLeft') goRef.current(-1);
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [full]);
+  }, []);
 
 
   /** Zalo không nhận tin nhắn soạn sẵn qua link: chép thông tin thiệp để khách dán vào khung chat. */
@@ -215,18 +221,15 @@ export default function TemplatePreview({ template, list, onPick, onClose }: {
   return (
     <dialog
       ref={dialog}
-      className={`${s.preview} ${full ? s.full : ''}`}
+      className={s.preview}
       aria-labelledby="try-it"
       onCancel={(e) => {
         e.preventDefault();
-        if (full) setFull(false);
-        else leave();
+        leave();
       }}
       onClose={onClose}
     >
-      <button type="button" className={s.back} onClick={() => (full ? setFull(false) : leave())}>
-        {full ? 'Quay lại' : 'Đóng'}
-      </button>
+      <button type="button" className={s.back} onClick={leave}>Đóng</button>
       {music.opened && (
         <button type="button" className={s.pvMusic} onClick={music.toggle} aria-pressed={music.playing} aria-label={music.playing ? 'Tắt nhạc nền' : 'Bật nhạc nền'}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l11-2v12" /><circle cx="6.5" cy="18" r="2.5" /><circle cx="17.5" cy="16" r="2.5" />{!music.playing && <path d="M3 3l18 18" />}</svg>
@@ -237,7 +240,7 @@ export default function TemplatePreview({ template, list, onPick, onClose }: {
       {/* Nền mờ lấy từ bìa mẫu để màn xem thử mang màu của chính thiệp */}
       <div key={template.cover} className={s.pvBg} style={{ backgroundImage: `url(${template.cover})` }} aria-hidden="true" />
 
-      <div className={s.form} inert={full}>
+      <div className={s.form}>
         <p className={s.kicker}>{template.kind} · Mẫu {at + 1}/{list.length}</p>
         <h2 id="try-it">{template.name}</h2>
         <p className={s.lede}>{template.note}</p>
@@ -246,13 +249,30 @@ export default function TemplatePreview({ template, list, onPick, onClose }: {
           <label>Tên chú rể<input value={groom} maxLength={24} autoComplete="off" onChange={(e) => setGroom(e.target.value)} /></label>
           <label>Tên cô dâu<input value={bride} maxLength={24} autoComplete="off" onChange={(e) => setBride(e.target.value)} /></label>
           <label>Ngày cưới<input type="date" value={date} min="2020-01-01" max="2099-12-31" onChange={(e) => setDate(e.target.value)} /></label>
+          {tones && (
+            <div className={s.tones} role="radiogroup" aria-label="Màu thiệp">
+              <p className={s.tonesHead}>Màu thiệp</p>
+              {tones.map((t) => (
+                <label key={t.id} className={s.tone}>
+                  <input type="radio" name="pv-tone" value={t.id} checked={toneOf(template.id, tone) === t.id} onChange={() => setTone(t.id)} />
+                  <span className={s.toneDot} style={{ background: `linear-gradient(135deg, ${t.swatch[0]} 50%, ${t.swatch[1]} 50%)` }} aria-hidden="true" />
+                  {t.name}
+                </label>
+              ))}
+            </div>
+          )}
         </div>
         <div className={s.acts}>
-          <button type="button" className={s.dark} disabled={status !== 'ready'} onClick={() => setFull(true)}>Mở toàn màn hình</button>
+          <Link
+            href={`/tao-thiep?${new URLSearchParams({ mau: templateIdOf(template.id), tone: toneOf(template.id, tone), groom: groom.trim(), bride: bride.trim(), date })}`}
+            className={s.quick}
+          >
+            Tạo thiệp nhanh
+          </Link>
           {zaloHref && (
             <a href={zaloHref} target="_blank" rel="noreferrer" className={s.zaloPick} onClick={() => copyChoice()}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#0068ff" /><text x="12" y="14.6" textAnchor="middle" fontSize="7.6" fontWeight="700" fill="#fff" fontFamily="Arial, sans-serif">Zalo</text></svg>
-              Chọn mẫu qua Zalo
+              Tư vấn qua Zalo
             </a>
           )}
           {admin && (
@@ -267,20 +287,17 @@ export default function TemplatePreview({ template, list, onPick, onClose }: {
         {copied && <p className={s.copied} role="status">{copied}</p>}
         {!admin && (
           <div className={s.contact}>
-            <p>Ưng mẫu này? Nhắn cho chúng tôi tên mẫu <b>{template.name}</b> kèm tên hai bạn và ngày cưới. Chúng tôi làm thiệp và gửi bản nháp để hai bạn xem trước.</p>
-            {hasContact && <div className={s.acts}><ContactLinks primary={s.text} secondary={s.text} /></div>}
+            <p>Ưng mẫu này? Bấm <b>Tạo thiệp nhanh</b> để gửi ảnh và thông tin, xem báo giá ngay. Hoặc nhắn qua Zalo để được tư vấn, hỗ trợ nhanh chóng.</p>
           </div>
         )}
         <p className={s.small}>Tên bạn gõ chỉ nằm trên máy này. Ảnh và địa điểm trong bản xem thử là ví dụ.</p>
       </div>
 
       <div className={s.stage}>
-      {!full && (
-        <p className={s.pvCap}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5" /><path d="M10.5 18.5h3" /></svg>
-          <span><b>Thiệp xem thử trên điện thoại</b> Đúng như khách mở link: bấm “Mở thiệp”, rồi cuộn trong máy để xem hết.</span>
-        </p>
-      )}
+      <p className={s.pvCap}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5" /><path d="M10.5 18.5h3" /></svg>
+        <span><b>Thiệp xem thử trên điện thoại</b> Đúng như khách mở link: bấm “Mở thiệp”, rồi cuộn trong máy để xem hết.</span>
+      </p>
       <div className={s.phone}>
         <span className={s.pvIsland} aria-hidden="true" />
         <div ref={screen} className={s.screen} aria-busy={status === 'loading'}>
@@ -290,11 +307,11 @@ export default function TemplatePreview({ template, list, onPick, onClose }: {
               srcDoc={html}
               allow="autoplay"
               onLoad={() => setStatus('ready')}
-              style={full ? undefined : { width: FRAME_W, height: box.h / scale, transform: `scale(${scale})` }}
+              style={{ width: FRAME_W, height: box.h / scale, transform: `scale(${scale})` }}
             />
           )}
           {html && status === 'ready' && box.h > 0 && (
-            <LiveWishDemo html={html} scale={scale} width={full ? box.w : FRAME_W} height={box.h / scale} />
+            <LiveWishDemo html={html} scale={scale} width={FRAME_W} height={box.h / scale} />
           )}
           {status === 'loading' && <p className={s.wait}><span className={s.spin} aria-hidden="true" />Đang dựng thiệp</p>}
           {status === 'error' && (
@@ -305,17 +322,15 @@ export default function TemplatePreview({ template, list, onPick, onClose }: {
           )}
         </div>
       </div>
-      {!full && (
-        <div className={s.pvNav}>
-          <button type="button" className={s.round} onClick={() => go(-1)} aria-label="Mẫu trước">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
-          </button>
-          <span>Xem mẫu khác</span>
-          <button type="button" className={s.round} onClick={() => go(1)} aria-label="Mẫu sau">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
-          </button>
-        </div>
-      )}
+      <div className={s.pvNav}>
+        <button type="button" className={s.round} onClick={() => go(-1)} aria-label="Mẫu trước">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+        </button>
+        <span>Xem mẫu khác</span>
+        <button type="button" className={s.round} onClick={() => go(1)} aria-label="Mẫu sau">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+        </button>
+      </div>
       </div>
     </dialog>
   );

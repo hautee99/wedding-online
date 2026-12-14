@@ -69,12 +69,6 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
     loginWithFacebook('login');
   };
 
-  // Chỉ điền email admin; mật khẩu không bao giờ nằm trong mã của trang
-  const handleFillDemo = (demoEmail: string) => {
-    setEmail(demoEmail);
-    setErrorMsg('');
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
@@ -349,42 +343,6 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
           <span style={{ padding: '0 12px', textTransform: 'lowercase' }}>hoặc tài khoản email web</span>
           <div style={{ flex: 1, height: '1px', background: '#e5e7eb' }} />
         </div>
-
-        {/* Quick Demo Account Chips */}
-        {mode === 'login' && (
-          <div
-            style={{
-              background: '#f8fafc',
-              border: '1px solid #e2e8f0',
-              borderRadius: '14px',
-              padding: '10px 12px',
-              marginBottom: '16px',
-            }}
-          >
-            <div style={{ fontSize: '0.74rem', color: '#64748b', fontWeight: 600, marginBottom: '6px' }}>
-              💡 Điền nhanh email quản trị:
-            </div>
-            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-              <button
-                type="button"
-                onClick={() => handleFillDemo('phamxuanhaudevit@gmail.com')}
-                style={{
-                  padding: '5px 12px',
-                  borderRadius: '12px',
-                  border: '1.5px solid var(--ruby-primary)',
-                  background: 'var(--rose-soft)',
-                  fontSize: '0.78rem',
-                  fontWeight: 700,
-                  color: 'var(--ruby-primary)',
-                  cursor: 'pointer',
-                  boxShadow: '0 2px 4px rgba(133, 20, 43, 0.1)',
-                }}
-              >
-                👑 Xuân Hậu (Admin: phamxuanhaudevit@gmail.com)
-              </button>
-            </div>
-          </div>
-        )}
 
         {/* Form */}
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>

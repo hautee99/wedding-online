@@ -16,7 +16,6 @@ export const ThemesTab: React.FC<ThemesTabProps> = ({
   config,
   onSelectTheme,
   onApplyCustomAiHtml,
-  activeWeddingSlug,
 }) => {
   const themesList: WeddingTheme[] = THEMES_CATALOG;
 
@@ -28,9 +27,9 @@ export const ThemesTab: React.FC<ThemesTabProps> = ({
     onSelectTheme(theme.id, theme.customHtml);
   };
 
-  // Xem trước theme trên đường dẫn chuẩn của project (thay vì mở blob: mất hết action)
+  // Xem trước mẫu bằng bản xem thử ở trang chủ (thiệp dựng trên máy chủ, có chọn tông màu)
   const handlePreviewTheme = (theme: WeddingTheme) => {
-    window.open(`/preview?theme=${encodeURIComponent(theme.id)}&slug=${encodeURIComponent(activeWeddingSlug)}`, '_blank');
+    window.open(`/?mau=${encodeURIComponent(theme.id)}`, '_blank', 'noopener');
   };
 
   return (

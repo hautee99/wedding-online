@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { WeddingConfig } from '@/lib/types';
-import { renderInvitation, templateIdOf, DEFAULT_TEMPLATE_ID } from '@/lib/templates';
+import { templateIdOf, DEFAULT_TEMPLATE_ID } from '@/lib/templates/ids';
+import { fetchInvitationHtml } from '@/lib/renderClient';
 import FloatingHearts from './FloatingHearts';
 import TopToolbar from './TopToolbar';
 import AudioPlayer from './AudioPlayer';
@@ -47,6 +48,8 @@ export const WEDDING_TEMPLATE_ID = DEFAULT_TEMPLATE_ID;
 
 interface WeddingInvitationAppProps {
   initialConfig: WeddingConfig;
+  /** HTML thiệp dựng sẵn trên máy chủ từ initialConfig; thiếu thì xin máy chủ dựng khi mở trang. */
+  initialHtml?: string;
   guestName: string;
   /** Giữ lại để tương thích đường dẫn cũ (?theme=...), không còn tác dụng. */
   themeParam?: string;
@@ -55,10 +58,13 @@ interface WeddingInvitationAppProps {
 
 export default function WeddingInvitationApp({
   initialConfig,
+  initialHtml,
   guestName,
   weddingId = 'default',
 }: WeddingInvitationAppProps) {
   const [config, setConfig] = useState<WeddingConfig>(initialConfig);
+  const [invitationHtml, setInvitationHtml] = useState(initialHtml || '');
+  const htmlRef = useRef(invitationHtml);
 
   useEffect(() => {
     setConfig(initialConfig);
@@ -121,8 +127,30 @@ export default function WeddingInvitationApp({
     document.body.setAttribute('data-theme', templateId);
   }, [templateId]);
 
-  // Dựng mẫu cặp đôi đã chọn từ thông tin đám cưới hiện tại
-  const invitationHtml = useMemo(() => renderInvitation(config, guestName), [config, guestName]);
+  // Thiệp dựng trên máy chủ (code mẫu không xuống trình duyệt). Khi cặp đôi sửa thiệp, Firestore báo thay đổi
+  // thì xin máy chủ dựng lại; HTML không đổi thì giữ nguyên khung để khách đang xem không bị nạp lại thiệp.
+  const configJson = useMemo(() => JSON.stringify(config), [config]);
+  const initialJson = useMemo(() => JSON.stringify(initialConfig), [initialConfig]);
+  useEffect(() => {
+    if (initialHtml && configJson === initialJson) return;
+    const ctrl = new AbortController();
+    const t = setTimeout(() => {
+      fetchInvitationHtml(JSON.parse(configJson), guestName, ctrl.signal)
+        .then((html) => {
+          if (html !== htmlRef.current) {
+            htmlRef.current = html;
+            setInvitationHtml(html);
+          }
+        })
+        .catch((err) => {
+          if (!ctrl.signal.aborted) console.error('❌ Không tải được thiệp:', err);
+        });
+    }, 250);
+    return () => {
+      clearTimeout(t);
+      ctrl.abort();
+    };
+  }, [configJson, initialJson, initialHtml, guestName]);
 
   return (
     <div data-theme={templateId} style={{ minHeight: '100vh', position: 'relative' }}>
@@ -130,11 +158,17 @@ export default function WeddingInvitationApp({
       <TopToolbar music={!musicOff} />
 
       <div style={{ position: 'relative', width: '100%', minHeight: '100vh' }}>
-        <iframe
-          title="Thiệp cưới"
-          srcDoc={invitationHtml}
-          style={{ width: '100%', height: '100vh', border: 'none', display: 'block' }}
-        />
+        {invitationHtml ? (
+          <iframe
+            title="Thiệp cưới"
+            srcDoc={invitationHtml}
+            style={{ width: '100%', height: '100vh', border: 'none', display: 'block' }}
+          />
+        ) : (
+          <div role="status" style={{ display: 'grid', placeItems: 'center', height: '100vh', fontSize: 16 }}>
+            Đang mở thiệp…
+          </div>
+        )}
       </div>
 
       <WishChat

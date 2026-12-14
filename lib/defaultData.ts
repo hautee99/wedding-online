@@ -1,5 +1,4 @@
 import { WeddingConfig, WeddingTheme, LookbookPhoto, RsvpEntry } from './types';
-import { SONG_HY_V2_DO_HTML } from './templates/songHyV2DoTemplate';
 
 export const THEMES_CATALOG: WeddingTheme[] = [
   {
@@ -10,7 +9,6 @@ export const THEMES_CATALOG: WeddingTheme[] = [
     desc: 'Thiệp cưới phong cách Song Hỷ Đỏ V2 với phong bì mở thư 3D, hiệu ứng chữ 囍 bay, mạ vàng hoàng gia, timeline 9 mốc & mã QR VietQR',
     icon: 'fa-solid fa-envelope-open-text',
     colors: ['#8C0000', '#420000', '#ffe8a4'],
-    customHtml: SONG_HY_V2_DO_HTML,
     previewImage: 'https://assets.chungdoi.com/template-previews/vi/landscape/song_hy_v2_red.2af5a990.webp',
   },
   {
@@ -181,7 +179,37 @@ export const THEMES_CATALOG: WeddingTheme[] = [
     desc: 'Lá thư mời gõ máy chữ tông hồng: giấy nhớ hồng treo dây, thư máy bay viền sọc hồng có tem ảnh, tivi hồng chiếu ảnh cưới và trang sổ xé dán băng dính pastel.',
     icon: 'fa-solid fa-envelope-open-text',
     colors: ['#fdf4f6', '#eba6b9', '#d6336c'],
-    previewImage: '/home/thu-may-chu-bia.jpg',
+    previewImage: '/home/thu-may-chu-bia.jpg?v=2',
+  },
+  {
+    id: 'khoi-men',
+    alias: [],
+    name: 'Khối Men',
+    badge: 'Khối Men',
+    desc: 'Những khối gạch men tráng gương xếp khít như tường ốp trên nền gạch men khổ lớn trắng sứ: khối ảnh lớn, ba khối ngày tháng năm chồng nhau, khối trắng tiết chế, chỉ ngày cưới là men màu. Có tông xanh biển, hồng đào, vàng mơ.',
+    icon: 'fa-solid fa-cubes',
+    colors: ['#ffffff', '#bfe1f0', '#1b6690'],
+    previewImage: '/home/khoi-men-bia.jpg?v=5',
+  },
+  {
+    id: 'men-su',
+    alias: [],
+    name: 'Men Sứ',
+    badge: 'Men Sứ',
+    desc: 'Tranh sứ tráng men trên tường gạch men trắng vẽ hoa lam, viền vàng kim và vệt sáng như mặt gương; ảnh cưới trong khung vòm vẽ hoa sen, đĩa sứ vành cánh hoa, album gạch ảnh. Có tông lam sứ, hồng men, xanh ngọc.',
+    icon: 'fa-solid fa-gem',
+    colors: ['#ffffff', '#c2a165', '#1f4f9c'],
+    previewImage: '/home/men-su-bia.jpg?v=4',
+  },
+  {
+    id: 'lich-to',
+    alias: [],
+    name: 'Lịch Tờ',
+    badge: 'Lịch Tờ',
+    desc: 'Lịch treo tường dây chỉ vàng, tờ ngày cưới in âm lịch, can chi, giờ hoàng đạo và đóng dấu mực; bên trong là thiệp giấy ngà khung chỉ vàng, lịch tháng khoanh ngày cưới, đếm ngược và album.',
+    icon: 'fa-solid fa-calendar-day',
+    colors: ['#fffaf1', '#b8935a', '#8f2434'],
+    previewImage: '/home/lich-to-bia.jpg?v=2',
   },
   {
     id: 'reu-polaroid',
@@ -342,16 +370,6 @@ export const THEMES_CATALOG: WeddingTheme[] = [
     icon: 'fa-solid fa-heart',
     colors: ['#f2f1ef', '#ebb6c6', '#8e2433'],
     previewImage: '/home/hong-phan-bia.jpg',
-  },
-  {
-    id: 'den-trang',
-    alias: [],
-    name: 'Đen Trắng',
-    badge: 'Đen Trắng',
-    desc: 'Trắng đen thời trang LOVE TRUE VISION, tên viết tay lớn, nút MAPS bo tròn, ảnh mờ Save Our Date, dresscode bốn màu và lịch trên ảnh.',
-    icon: 'fa-solid fa-circle-half-stroke',
-    colors: ['#ffffff', '#474545', '#000000'],
-    previewImage: '/home/den-trang-bia.jpg',
   },
   {
     id: 'tulip-be',
@@ -618,10 +636,10 @@ export const THEMES_CATALOG: WeddingTheme[] = [
     alias: [],
     name: 'Hộ Chiếu',
     badge: 'Hộ Chiếu',
-    desc: 'Hộ chiếu xanh hải quân viền vàng: phong bì thư máy bay có ảnh polaroid, dấu Visa Approved, thẻ lên máy bay, vé ngày cưới có dấu Marked và vali mừng cưới bấm mở mã QR',
+    desc: 'Hộ chiếu trắng ngà viền vàng (có tông xanh trời, hồng đào): phong bì thư máy bay có ảnh polaroid, dấu Visa Approved, thẻ lên máy bay, vé ngày cưới có dấu Marked và vali mừng cưới bấm mở mã QR',
     icon: 'fa-solid fa-passport',
-    colors: ['#f5eee0', '#caa45d', '#1d3252'],
-    previewImage: '/home/ho-chieu-bia.jpg',
+    colors: ['#ffffff', '#caa45d', '#a8324a'],
+    previewImage: '/home/ho-chieu-bia.jpg?v=3',
   },
   {
     id: 'mau-don-do',

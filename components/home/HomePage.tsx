@@ -190,7 +190,7 @@ export default function HomePage() {
                     <img className={s.top} data-cover-of={t.id} src={t.cover} alt="" width={750} height={1624} loading={i < 3 ? 'eager' : 'lazy'} />
                   </button>
                   <p className={s.meta}>
-                    <span className={s.name}><b>{t.name}</b><span>{t.kind}{t.id === pickedId && <em className={s.seen}> · Đang xem ở trên</em>}</span></span>
+                    <span className={s.name}><b>{t.name}</b><span>{t.kind}</span></span>
                     <button type="button" className={s.text} onClick={view(t)} aria-label={`Xem thử ${t.name}`}>Xem thử</button>
                   </p>
                 </div>

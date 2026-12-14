@@ -5,7 +5,8 @@ import {
   createUser,
   linkSocialAccount,
 } from '@/lib/usersStorage';
-import { toClientUser, LinkedSocialAccount } from '@/lib/auth';
+import type { LinkedSocialAccount } from '@/lib/auth';
+import { toClientUser } from '@/lib/authServer';
 import { setSessionCookie, isDemoSocialLoginEnabled } from '@/lib/oauth';
 
 /**
@@ -42,7 +43,7 @@ export async function POST(request: Request) {
     };
 
     // 1. Check if user already linked this social account
-    let user = getUserByProvider(provider, String(providerId));
+    let user = await getUserByProvider(provider, String(providerId));
 
     if (user) {
       // Existing linked account -> log in!
@@ -57,10 +58,10 @@ export async function POST(request: Request) {
 
     // 2. Check if user exists by matching email
     if (email) {
-      user = getUserByEmail(email);
+      user = await getUserByEmail(email);
       if (user) {
         // Link this social account to the existing user!
-        const { clientUser } = linkSocialAccount(user.id, linkedData);
+        const { clientUser } = await linkSocialAccount(user.id, linkedData);
         await setSessionCookie(clientUser);
         return NextResponse.json({
           success: true,
@@ -71,7 +72,7 @@ export async function POST(request: Request) {
     }
 
     // 3. Brand new user -> Create new web account linked to this provider
-    const newUser = createUser({
+    const newUser = await createUser({
       name: linkedData.name || (email ? email.split('@')[0] : 'Khách quý'),
       email: email || `${provider}_${providerId}@thiepcuoi.local`,
       image: linkedData.avatar,

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createUser, getUserByEmail } from '@/lib/usersStorage';
-import { toClientUser, isEmailAdmin } from '@/lib/auth';
+import { toClientUser, isEmailAdmin } from '@/lib/authServer';
 import { setSessionCookie } from '@/lib/oauth';
 
 export async function POST(request: Request) {
@@ -30,7 +30,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const existing = getUserByEmail(email);
+    const existing = await getUserByEmail(email);
     if (existing) {
       return NextResponse.json(
         { success: false, message: 'Email này đã được sử dụng. Vui lòng đăng nhập hoặc chọn Quên mật khẩu.' },
@@ -38,7 +38,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const newUser = createUser({
+    const newUser = await createUser({
       name: name && name.trim() ? name.trim() : email.split('@')[0],
       email: email.trim().toLowerCase(),
       password: password.trim(),

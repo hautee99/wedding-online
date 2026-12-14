@@ -41,12 +41,14 @@ import { ImagesTab } from '@/components/admin/tabs/ImagesTab';
 import { RsvpTab } from '@/components/admin/tabs/RsvpTab';
 import { CeremonyTab } from '@/components/admin/tabs/CeremonyTab';
 import { AccountsTab } from '@/components/admin/tabs/AccountsTab';
+import { RequestsTab } from '@/components/admin/tabs/RequestsTab';
 import { getErrorMessage } from '@/lib/errors';
 
 export default function AdminPage() {
   const { user, isAuthenticated, isLoading: isAuthLoading, openAuthModal, openProfileModal, openSocialPicker, logout } = useAuth();
   const isAuthorizedAdmin = Boolean(isAuthenticated && user?.isAdmin);
-  const [activeTab, setActiveTab] = useState<'weddings' | 'batch' | 'theme' | 'images' | 'rsvp' | 'config' | 'accounts'>('weddings');
+  const [activeTab, setActiveTab] = useState<'weddings' | 'requests' | 'batch' | 'theme' | 'images' | 'rsvp' | 'config' | 'accounts'>('weddings');
+  const [newRequests, setNewRequests] = useState(0);
   const [config, setConfig] = useState<WeddingConfig>(DEFAULT_CONFIG);
   const [rsvpList, setRsvpList] = useState<RsvpEntry[]>([]);
   const [uploadingSlot, setUploadingSlot] = useState<string | null>(null);
@@ -124,6 +126,11 @@ export default function AdminPage() {
 
   // Tab 5 state: RSVP filter
   const [rsvpFilter, setRsvpFilter] = useState<'all' | 'trai' | 'gai' | 'yes' | 'no'>('all');
+
+  // Link trong email báo yêu cầu mới: /admin?yeu-cau=<id> mở tab Yêu cầu
+  useEffect(() => {
+    if (isAuthorizedAdmin && new URLSearchParams(window.location.search).get('yeu-cau')) setActiveTab('requests');
+  }, [isAuthorizedAdmin]);
 
   // Từ nút "Tạo thiệp này" ở trang chủ: mở sẵn hộp tạo thiệp với mẫu, tên và ngày khách vừa xem thử
   // Chờ đăng nhập admin xong mới đọc, để tham số không mất khi phải đăng nhập trước
@@ -734,20 +741,6 @@ export default function AdminPage() {
             Trang này yêu cầu đăng nhập bằng tài khoản Quản trị viên được cấp quyền trong hệ thống.
           </p>
 
-          <div
-            style={{
-              background: 'var(--a-soft)',
-              border: '1px solid var(--a-line)',
-              borderRadius: 'var(--a-radius-lg)',
-              padding: '12px 16px',
-              fontSize: '0.86rem',
-              color: 'var(--a-ink)',
-              marginBottom: '26px',
-            }}
-          >
-            Email Admin ủy quyền: <br />
-            <strong style={{ color: 'var(--ruby-primary)', fontSize: '0.95rem' }}>phamxuanhaudevit@gmail.com</strong>
-          </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
             <button
@@ -844,7 +837,7 @@ export default function AdminPage() {
             }}
           >
             <i className="fa-solid fa-triangle-exclamation" style={{ marginRight: '6px' }} />
-            Email này không nằm trong danh sách Quản trị viên của hệ thống. Vui lòng chuyển sang tài khoản Admin: <strong>phamxuanhaudevit@gmail.com</strong>
+            Email này không nằm trong danh sách Quản trị viên của hệ thống. Vui lòng đăng xuất rồi đăng nhập bằng tài khoản quản trị.
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -1017,6 +1010,14 @@ export default function AdminPage() {
           </button>
           <button
             type="button"
+            className={`admin-tab-btn ${activeTab === 'requests' ? 'active' : ''}`}
+            onClick={() => setActiveTab('requests')}
+          >
+            <i className="fa-solid fa-inbox" />
+            <span>Yêu cầu{newRequests > 0 ? ` (${newRequests})` : ''}</span>
+          </button>
+          <button
+            type="button"
             className={`admin-tab-btn ${activeTab === 'batch' ? 'active' : ''}`}
             onClick={() => setActiveTab('batch')}
           >
@@ -1142,6 +1143,11 @@ export default function AdminPage() {
             activeWeddingSlug={activeWeddingSlug}
             onSave={handleSaveGeneralConfig}
           />
+        </div>
+
+        {/* Yêu cầu "Tạo thiệp nhanh" của cặp đôi */}
+        <div className={`admin-section ${activeTab === 'requests' ? 'active' : ''}`}>
+          {isAuthorizedAdmin && <RequestsTab onCount={setNewRequests} notify={showToast} />}
         </div>
 
         {/* TAB 7: Account & Social SSO Linking */}

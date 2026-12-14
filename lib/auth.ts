@@ -44,34 +44,31 @@ export interface AuthState {
   isAuthenticated: boolean;
 }
 
-/** Tài khoản Google duy nhất được quyền quản trị. */
-export const ADMIN_EMAIL = 'phamxuanhaudevit@gmail.com';
+const AUTH_STORAGE_KEY = 'thiepcuoi_auth_user';
 
-export function isEmailAdmin(email?: string | null): boolean {
-  return Boolean(email) && String(email).trim().toLowerCase() === ADMIN_EMAIL;
-}
-
-export function toClientUser(user: User): ClientUser {
-  const linked = Array.isArray(user.linkedAccounts) ? user.linkedAccounts : [];
-  const isAdmin = isEmailAdmin(user.email);
+/**
+ * Chuẩn hoá thông tin người dùng lưu trên máy. Quyền admin lấy nguyên từ server (ClientUser.isAdmin), trình duyệt
+ * không tự suy ra từ email; server vẫn kiểm tra quyền ở mọi API.
+ */
+function asClientUser(raw: ClientUser | User): ClientUser {
+  const u = raw as Partial<ClientUser> & Partial<User>;
+  const linked = Array.isArray(u.linkedAccounts) ? u.linkedAccounts : [];
   return {
-    id: user.id,
-    name: user.name,
-    email: user.email,
-    image: user.image,
-    phone: user.phone,
-    provider: user.provider || (linked.length > 0 ? linked[0].provider : 'email'),
-    role: isAdmin ? 'admin' : (user.role || 'user'),
-    createdAt: user.createdAt,
+    id: String(u.id || ''),
+    name: String(u.name || ''),
+    email: String(u.email || ''),
+    image: u.image,
+    phone: u.phone,
+    provider: u.provider || (linked.length > 0 ? linked[0].provider : 'email'),
+    role: u.isAdmin ? 'admin' : u.role === 'admin' ? 'user' : (u.role || 'user'),
+    createdAt: String(u.createdAt || ''),
     linkedAccounts: linked,
     isGoogleLinked: linked.some((l) => l.provider === 'google'),
     isFacebookLinked: linked.some((l) => l.provider === 'facebook'),
-    hasPassword: Boolean(user.password && user.password.length > 0),
-    isAdmin,
+    hasPassword: typeof u.hasPassword === 'boolean' ? u.hasPassword : Boolean(u.password),
+    isAdmin: Boolean(u.isAdmin),
   };
 }
-
-const AUTH_STORAGE_KEY = 'thiepcuoi_auth_user';
 
 export function getStoredUser(): ClientUser | null {
   if (typeof window === 'undefined') return null;
@@ -79,7 +76,7 @@ export function getStoredUser(): ClientUser | null {
     const raw = localStorage.getItem(AUTH_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
-    return toClientUser(parsed);
+    return asClientUser(parsed);
   } catch (e) {
     console.error('Error reading auth state:', e);
     return null;
@@ -90,7 +87,7 @@ export function setStoredUser(user: ClientUser | User | null): void {
   if (typeof window === 'undefined') return;
   try {
     if (user) {
-      const clientUser = toClientUser(user as User);
+      const clientUser = asClientUser(user);
       localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(clientUser));
       document.cookie = `thiepcuoi_user=${encodeURIComponent(clientUser.name)}; path=/; max-age=2592000`;
     } else {

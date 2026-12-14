@@ -6,12 +6,6 @@ import { useAuth } from '@/context/AuthContext';
 
 const PRESET_GOOGLE_ACCOUNTS = [
   {
-    providerId: 'google_seed_phamxuanhau',
-    name: 'Phạm Xuân Hậu (Admin)',
-    email: 'phamxuanhaudevit@gmail.com',
-    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-  },
-  {
     providerId: 'google_1092837461523',
     name: 'Hoàng Nam (Google)',
     email: 'hoangnam.wedding@gmail.com',

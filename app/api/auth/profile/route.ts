@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getSessionUser, setSessionCookie } from '@/lib/oauth';
 import { updateUser } from '@/lib/usersStorage';
-import { toClientUser } from '@/lib/auth';
+import { toClientUser } from '@/lib/authServer';
 
 export async function POST(request: Request) {
   try {
@@ -27,7 +27,7 @@ export async function POST(request: Request) {
       updates.image = image.trim();
     }
 
-    const updated = updateUser(sessionUser.id, updates);
+    const updated = await updateUser(sessionUser.id, updates);
     const clientUser = toClientUser(updated);
     await setSessionCookie(clientUser);
 

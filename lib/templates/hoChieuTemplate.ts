@@ -1,10 +1,11 @@
 import type { WeddingConfig } from '../types';
 import { buildView, documentHtml, HEART_PATH, img, photoQueue, rsvpHtml } from './shared';
 import { FALL_CSS, heartFallHtml, PAPER } from './motdoiKit';
+import { toneOf } from './ids';
 
 /**
  * Mẫu Hộ Chiếu, dựng lại 1:1 theo mẫu "Passport" của motdoi.com.vn (đo ở khổ 375px, cao 7587px):
- * giấy kem #f5eee0, xanh hải quân #1d3252, vàng đồng #caa45d, đỏ tem #b23f38. Bìa: thẻ hộ chiếu xanh hải quân
+ * giấy kem #f5eee0, mực theo tông (mặc định đỏ hồng #a8324a trên nền trắng ngà), vàng đồng #caa45d, đỏ tem #b23f38. Bìa: thẻ hộ chiếu xanh hải quân
  * viền vàng nổi trên nền trang mờ, la bàn tròn, tên đôi, "Thân mời Quý vị & Gia đình", nút "Mở thiệp mời";
  * bấm thì bìa lật quanh gáy trái và lớp phủ mờ dần. Trang chia "Trang 01, 02…" như sổ hộ chiếu: phong bì
  * thư máy bay có ảnh polaroid, cuốn hộ chiếu có dấu "Visa Approved", thẻ thông tin chuyến bay và dải chữ MRZ;
@@ -22,10 +23,10 @@ const FONTS =
 
 /** Viền thư máy bay đỏ - kem - xanh. */
 const STRIPE = (w: number) =>
-  `repeating-linear-gradient(45deg,#b23f38 0 ${w}px,#f7f0e2 ${w}px ${w * 2}px,#1d3252 ${w * 2}px ${w * 3}px,#f7f0e2 ${w * 3}px ${w * 4}px)`;
+  `repeating-linear-gradient(45deg,#b23f38 0 ${w}px,#f7f0e2 ${w}px ${w * 2}px,var(--nv) ${w * 2}px ${w * 3}px,#f7f0e2 ${w * 3}px ${w * 4}px)`;
 /** Mã vạch. */
 const BARS =
-  'repeating-linear-gradient(90deg,#1d3252 0 2px,transparent 2px 4px,#1d3252 4px 5px,transparent 5px 7px,#1d3252 7px 10px,transparent 10px 12px,#1d3252 12px 13px,transparent 13px 16px)';
+  'repeating-linear-gradient(90deg,var(--nv) 0 2px,transparent 2px 4px,var(--nv) 4px 5px,transparent 5px 7px,var(--nv) 7px 10px,transparent 10px 12px,var(--nv) 12px 13px,transparent 13px 16px)';
 
 const CSS = `
 :root{--nv:#1d3252;--gd:#caa45d;--gl:#c8a961;--br:#b28a44;--rd:#b23f38;--mu:#8a8270;--ink:#4c4536;--tx:#6f6753;--cg:'Cormorant Garamond',serif;--in:'Inter',sans-serif;--jb:'JetBrains Mono',monospace;--gv:'Great Vibes',cursive}
@@ -90,13 +91,13 @@ ${FALL_CSS}
 .hc-hero .st div{height:100%;border:1px dashed rgba(178,63,56,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:var(--nv)}
 .hc-hero .st svg{width:18px;height:18px}
 .hc-hero .st b{font:400 6px/9px var(--jb);letter-spacing:1.08px;color:var(--rd)}
-.hc-hero .pm{left:84px;top:306px;width:46px;height:46px;border:1px dashed rgba(29,50,82,.45);border-radius:50%;display:grid;place-items:center;font-size:6px;letter-spacing:.84px;line-height:9px;color:rgba(29,50,82,.52)}
+.hc-hero .pm{left:84px;top:306px;width:46px;height:46px;border:1px dashed color-mix(in srgb,var(--nv) 45%,transparent);border-radius:50%;display:grid;place-items:center;font-size:6px;letter-spacing:.84px;line-height:9px;color:color-mix(in srgb,var(--nv) 52%,transparent)}
 .hc-hero .pa{left:56px;top:387px;font-size:7.5px;letter-spacing:2.25px;line-height:11.25px;color:var(--mu)}
 .hc-hero .pp{left:233px;top:284px;width:121px;height:151px;animation:hcPass 7s ease-in-out infinite}
 .hc-hero .pp>i{position:absolute;inset:0;border-radius:7px}
 .hc-hero .pp .g2{transform:translate(4px,4px);background:#f6efdb;border:1px solid #d3c5a4}
 .hc-hero .pp .g1{transform:translate(2px,2px);background:#fffdf6;border:1px solid #e6dcc4}
-.hc-hero .cov{position:absolute;inset:0;border-radius:7px;border:1px solid rgba(200,169,97,.55);background:linear-gradient(150deg,#263c60 0%,#16263f 70%,#101c30 100%);box-shadow:0 14px 24px rgba(20,36,61,.38);text-align:center;color:var(--gd)}
+.hc-hero .cov{position:absolute;inset:0;border-radius:7px;border:1px solid rgba(200,169,97,.55);background:linear-gradient(150deg,#263c60 0%,#16263f 70%,#101c30 100%);box-shadow:0 14px 24px color-mix(in srgb,var(--nv) 23%,transparent);text-align:center;color:var(--gd)}
 .hc-hero .cov::before{content:"";position:absolute;inset:6px;border:1px solid rgba(200,169,97,.3);border-radius:4px}
 .hc-hero .cov p{position:absolute;left:0;right:0}
 .hc-hero .cov .a{top:15px;font-size:6.5px;letter-spacing:1.95px;color:var(--gl)}
@@ -201,7 +202,7 @@ ${FALL_CSS}
 .hc-bp .dc .r b{font:600 9px/13.5px var(--jb);letter-spacing:1.62px;color:var(--nv)}
 .hc-bp .dc p{margin-top:8px;font:400 13px/19.5px var(--in);color:var(--tx)}
 .hc-bp .dc .sw{display:flex;gap:8px;margin-top:11px}
-.hc-bp .dc .sw i{width:32px;height:32px;border-radius:8px;border:1px solid var(--gl);box-shadow:0 2px 6px rgba(29,50,82,.14)}
+.hc-bp .dc .sw i{width:32px;height:32px;border-radius:8px;border:1px solid var(--gl);box-shadow:0 2px 6px color-mix(in srgb,var(--nv) 14%,transparent)}
 .hc-bp .pf{position:relative;height:22px;margin:0 -1px}
 .hc-bp .pf::before,.hc-bp .pf::after{content:"";position:absolute;top:0;width:22px;height:22px;border-radius:50%;background:#f5eee0}
 .hc-bp .pf::before{left:-11px;box-shadow:inset -3px 0 5px rgba(62,46,20,.08)}
@@ -255,7 +256,7 @@ ${FALL_CSS}
 .hc-pc .tm b{font:400 7px/10.5px var(--jb);letter-spacing:1.4px;color:var(--br)}
 .hc-pc .ph{position:relative;margin-top:79px;height:437px;border-radius:10px;overflow:hidden;background:#e9e0cb}
 .hc-pc .ph img{width:100%;height:100%;object-fit:cover}
-.hc-pc .ph::after{content:"";position:absolute;inset:0;background:rgba(29,50,82,.12)}
+.hc-pc .ph::after{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--nv) 12%,transparent)}
 .hc-pc .ph.no{height:0;margin-top:62px}
 .hc-btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:44px;margin-top:16px;padding:0 28px;border:0;border-radius:999px;background:var(--nv);color:#f5eee0;font:600 10.5px/15.7px var(--jb);letter-spacing:1.68px;text-transform:uppercase;cursor:pointer}
 .hc-btn svg{width:16px;height:16px}
@@ -294,7 +295,7 @@ ${FALL_CSS}
 .hc-case>*{position:absolute}
 .hc-case .hd{left:79px;top:0;width:98px;height:34px;border:6px solid #1b2c4a;border-bottom:0;border-radius:14px 14px 0 0}
 .hc-case .lt{top:22px;width:22px;height:12px;border-radius:3px;background:linear-gradient(#d4b06a,#8f6f35);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 1px 2px rgba(0,0,0,.35)}
-.hc-case .bd{left:0;top:24px;width:256px;height:193px;border-radius:16px;border:1px solid rgba(200,169,97,.55);background:linear-gradient(150deg,#2a416a 0%,#16263f 62%,#101c30 100%);box-shadow:0 22px 38px rgba(20,36,61,.4),inset 0 1px 0 rgba(255,255,255,.08);overflow:hidden}
+.hc-case .bd{left:0;top:24px;width:256px;height:193px;border-radius:16px;border:1px solid rgba(200,169,97,.55);background:linear-gradient(150deg,#2a416a 0%,#16263f 62%,#101c30 100%);box-shadow:0 22px 38px color-mix(in srgb,var(--nv) 24%,transparent),inset 0 1px 0 rgba(255,255,255,.08);overflow:hidden}
 .hc-case .bd::before{content:"";position:absolute;inset:7px;border:1px dashed rgba(200,169,97,.35);border-radius:11px}
 .hc-case .sp{position:absolute;top:3px;width:19px;height:186px;background:linear-gradient(90deg,rgba(0,0,0,.32),rgba(0,0,0,.1));border-left:1px dashed rgba(200,169,97,.3);border-right:1px dashed rgba(200,169,97,.3)}
 .hc-case .cn{position:absolute;width:27px;height:27px;background:linear-gradient(135deg,#caa45d 0%,#9a7739 70%,#7d5f2b 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 3px rgba(0,0,0,.3)}
@@ -350,6 +351,47 @@ ${FALL_CSS}
 .hc-ft{height:64px;padding-top:16px;background:#14243d;font:400 8.5px/16px var(--jb);letter-spacing:1.3px;text-transform:uppercase;color:rgba(200,169,97,.75);text-align:center;overflow:hidden;white-space:nowrap}
 `;
 
+/** Bộ màu từng tông (id trong TEMPLATE_TONES['ho-chieu']): mực --nv, nền sáng --s1..--s3, chữ nhấn vàng đậm --ac. */
+const TONES: Record<string, string> = {
+  trang: '--nv:#a8324a;--s1:#ffffff;--s2:#fffaf3;--s3:#f6eedf;--ac:#7d5a20',
+  'xanh-troi': '--nv:#2a5f98;--s1:#f6faff;--s2:#e9f2fc;--s3:#d6e7f8;--ac:#6f5320',
+  'hong-dao': '--nv:#a8355c;--s1:#fff8f9;--s2:#fdecf1;--s3:#f8d9e3;--ac:#7d5a20',
+};
+const LIGHT_CSS = `
+/* Tông sáng: các mảng bìa, hộ chiếu, gia đình, vali dùng nền --s1..--s3 và mực --nv */
+.hc-cv{background:color-mix(in srgb,var(--s3) 72%,transparent)}
+.hc-cv .bk{background:linear-gradient(160deg,var(--s1) 0%,var(--s2) 55%,var(--s3) 100%);box-shadow:0 30px 60px color-mix(in srgb,var(--nv) 22%,transparent),inset 0 1px 0 #fff}
+.hc-cv .fr{border-color:color-mix(in srgb,var(--ac) 70%,transparent);box-shadow:inset 0 0 0 5px color-mix(in srgb,var(--gd) 14%,transparent)}
+.hc-cv .lb,.hc-cv .hc-cn i{color:var(--ac)}
+.hc-cv .cp{background:#fff}
+.hc-cv .ph{position:relative;width:148px;height:184px;margin:18px 0 22px;padding:6px;border-radius:10px;background:#fff;border:1.5px solid var(--gd);box-shadow:0 0 0 5px color-mix(in srgb,var(--gd) 14%,transparent),0 10px 22px color-mix(in srgb,var(--nv) 18%,transparent);rotate:-2deg}
+.hc-cv .ph .im{display:block;width:100%;height:100%;overflow:hidden;border-radius:6px}
+.hc-cv .ph img{width:100%;height:100%;object-fit:cover}
+.hc-cv .ph .cb{position:absolute;right:-20px;bottom:-16px;width:50px;height:50px;padding:4px;border-radius:50%;background:#fff;border:1.5px solid var(--gd);color:var(--nv);rotate:2deg}
+@media (max-height:640px){.hc-cv .ph{width:116px;height:144px;margin:12px 0 16px}}
+.hc-cv .cp span{color:var(--nv)}
+.hc-cv .hc-cn,.hc-cv .gs{color:var(--nv)}
+.hc-cv .es{color:var(--ac)}
+.hc-cv .tm{color:var(--ink)}
+.hc-cv button{background:var(--nv);color:#fffaf2}
+.hc-cv button:focus-visible,.hc-case:focus-visible{outline:2px solid var(--nv);outline-offset:3px}
+.hc-hero .cov{background:linear-gradient(150deg,var(--s1) 0%,var(--s2) 60%,var(--s3) 100%);color:var(--ac)}
+.hc-hero .cov .a,.hc-hero .cov .c{color:var(--ac)}
+.hc-hero .cov .em{color:var(--nv)}
+.hc-fam{background:linear-gradient(165deg,var(--s1),var(--s3));color:var(--nv)}
+.hc-fam .wm{filter:none;opacity:.07}
+.hc-fam .hc-pg,.hc-fam h3{color:var(--ac)}
+.hc-fam .ld{color:var(--ink)}
+.hc-bp .hd b{color:#fffaf2}
+.hc-bp .hd span{color:rgba(255,250,242,.85)}
+.hc-case .hd{border-color:var(--nv)}
+.hc-case .bd{background:linear-gradient(150deg,var(--s1) 0%,var(--s2) 60%,var(--s3) 100%);box-shadow:0 22px 38px color-mix(in srgb,var(--nv) 22%,transparent),inset 0 1px 0 #fff}
+.hc-case .sp{background:linear-gradient(90deg,color-mix(in srgb,var(--nv) 12%,transparent),color-mix(in srgb,var(--nv) 3%,transparent))}
+.hc-case .q,.hc-case .vf,.hc-case .ic,.hc-case .mc{color:var(--ac)}
+.hc-case .rs{color:var(--rd);background:rgba(255,255,255,.6)}
+.hc-gm{background:color-mix(in srgb,var(--nv) 30%,rgba(255,255,255,.35))}
+`;
+
 const ico = (d: string, w = 2) =>
   `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const PLANE = ico('<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>');
@@ -371,7 +413,7 @@ const SCH_ICONS = [
 ].map((d) => ico(d, 2.4));
 
 /** La bàn tám cánh có chữ N, E, S, W. */
-const COMPASS = (ink = '#1d3252', soft = '#8a8270') => {
+const COMPASS = (ink = 'currentColor', soft = '#8a8270') => {
   const pt = (a: number, r: number, w: number) =>
     `<g transform="rotate(${a})"><path d="M0 ${-r}L${w} 0H0Z" fill="${ink}"/><path d="M0 ${-r}L${-w} 0H0Z" fill="#fff" stroke="${ink}" stroke-width=".8"/></g>`;
   const ticks = Array.from({ length: 36 }, (_, i) => `<path transform="rotate(${i * 10})" d="M0 -38V${i % 9 ? -35.5 : -33}" stroke="${soft}" stroke-width=".7"/>`).join('');
@@ -381,7 +423,7 @@ const COMPASS = (ink = '#1d3252', soft = '#8a8270') => {
 /** Máy bay nhìn từ trên xuống, ghép bằng các con tem và dấu bưu điện nhiều màu. */
 function planeStamps(): string {
   const body = 'M82 6C88 6 92 16 92 30V82L160 118V132L92 116V166L114 182V194L82 188L50 194V182L72 166V116L4 132V118L72 82V30C72 16 76 6 82 6Z';
-  const colors = ['#b23f38', '#1d3252', '#7a8c5a', '#b28a44', '#8d6a9f', '#4f7f8f', '#c07a5a'];
+  const colors = ['#b23f38', '#5b8fd0', '#7a8c5a', '#b28a44', '#8d6a9f', '#4f7f8f', '#c07a5a'];
   let s = 11;
   const rnd = () => (s = (s * 9301 + 49297) % 233280) / 233280;
   const marks: string[] = [];
@@ -478,7 +520,7 @@ export function renderHoChieuHtml(config: WeddingConfig, guestName = 'Quý Khác
   const cover = `<div class="intro hc-cv" data-cover role="dialog" aria-label="Mở thiệp cưới">
   <div class="bk"><div class="fr">
     <p class="lb hc-jb">Hộ chiếu · Passport</p>
-    <div class="cp"><span>${COMPASS()}</span></div>
+    ${hero ? `<div class="ph"><span class="im">${img(hero, alt, '', true)}</span><span class="cb" aria-hidden="true">${COMPASS()}</span></div>` : `<div class="cp"><span>${COMPASS()}</span></div>`}
     <h2 class="hc-cn">${g.name}<i>&amp;</i>${b.name}</h2>
     <p class="es hc-jb">Hành trình một đời${v.hasDate ? ` · Est. ${v.yearStr}` : ''}</p>
     <i class="dv" aria-hidden="true"></i>
@@ -504,7 +546,7 @@ ${heartFallHtml('#d9827c', 12)}
       ${hero ? `<span class="ab pol"><span>${img(hero, alt, '', true)}</span></span>` : ''}
       <i class="ab ht" style="left:63px;top:188px" aria-hidden="true">${HEART}</i>
       <i class="ab ht" style="left:303px;top:185px;width:8px;height:8px;color:#b23f38;animation-delay:1.6s" aria-hidden="true">${HEART}</i>
-      <div class="ab pk" aria-hidden="true"><svg viewBox="0 0 292 159" preserveAspectRatio="none"><path d="M0 0L146 54L292 0" fill="none" stroke="rgba(29,50,82,.15)" stroke-width="1.2"/><path d="M0 159L120 70M292 159L172 70" fill="none" stroke="rgba(62,46,20,.08)" stroke-width="1"/></svg><i></i></div>
+      <div class="ab pk" aria-hidden="true"><svg viewBox="0 0 292 159" preserveAspectRatio="none"><path d="M0 0L146 54L292 0" fill="none" stroke="color-mix(in srgb,var(--nv) 15%,transparent)" stroke-width="1.2"/><path d="M0 159L120 70M292 159L172 70" fill="none" stroke="rgba(62,46,20,.08)" stroke-width="1"/></svg><i></i></div>
       <div class="ab st" aria-hidden="true"><div>${PLANE}<b>VNM ♥</b></div></div>
       <span class="ab pm hc-jb" aria-hidden="true">Một đời</span>
       <p class="ab pa hc-jb" aria-hidden="true">Par Avion ✈ Airmail</p>
@@ -623,5 +665,5 @@ ${heartFallHtml('#d9827c', 12)}
 </div>
 ${JS}`;
 
-  return documentHtml({ title: `${g.name} &amp; ${b.name} - Thiệp cưới`, fonts: FONTS, css: CSS, body, theme: HO_CHIEU_ID });
+  return documentHtml({ title: `${g.name} &amp; ${b.name} - Thiệp cưới`, fonts: FONTS, css: CSS + LIGHT_CSS + `:root{${TONES[toneOf(HO_CHIEU_ID, config.tone)]}}`, body, theme: HO_CHIEU_ID });
 }

@@ -1,5 +1,9 @@
 .page {
   --ink: var(--color-text-primary);
+  /* Màu nút chính: hồng son sáng, chữ trắng đạt tương phản 5:1 */
+  --accent: #c8325a;
+  --accent-hover: #b02a4e;
+  --accent-press: #962241;
   --paper: var(--color-text-inverse);
   --line: color-mix(in srgb, var(--color-text-primary) 22%, transparent);
   --soft: color-mix(in srgb, var(--color-text-primary) 78%, var(--color-text-inverse));
@@ -25,9 +29,9 @@
 .text:hover, .bar a:hover { opacity: 0.7; }
 .text:active { opacity: 0.5; }
 .page .text:disabled { opacity: 0.4; cursor: default; }
-.page .dark { min-height: 48px; padding: 10px 24px; border: 0; border-radius: 0; background: var(--ink); color: var(--paper); font-weight: 500; cursor: pointer; }
-.page .dark:hover { background: color-mix(in srgb, var(--ink) 82%, var(--paper)); }
-.page .dark:active { background: var(--color-surface-base); }
+.page .dark { min-height: 48px; padding: 10px 24px; border: 0; border-radius: 0; background: var(--accent); color: var(--paper); font-weight: 500; cursor: pointer; transition: background var(--motion-duration-instant); }
+.page .dark:hover { background: var(--accent-hover); }
+.page .dark:active { background: var(--accent-press); }
 .page .dark:disabled { opacity: 0.5; cursor: default; }
 .narrow { max-width: 680px; padding: clamp(32px, 6vw, 80px) var(--side) 80px; }
 .narrow section { margin-bottom: 56px; }

@@ -8,10 +8,13 @@ export const EDIT_CLOSED = 'Hiện thiệp do chúng tôi làm giúp. Bạn liê
 /** Bọc API của cặp đôi: bắt đăng nhập, chặn gọi từ trang khác, trả lỗi bằng lời dễ hiểu. */
 export const withOwner = (request: Request, run: (user: ClientUser) => Promise<unknown>) => guarded(request, run, false);
 
+/** Như withOwner nhưng người dùng thường cũng được gửi (POST): dùng cho yêu cầu "Tạo thiệp nhanh". */
+export const withUser = (request: Request, run: (user: ClientUser) => Promise<unknown>) => guarded(request, run, false, true);
+
 /** Như withOwner nhưng chỉ cho tài khoản admin. */
 export const withAdmin = (request: Request, run: (user: ClientUser) => Promise<unknown>) => guarded(request, run, true);
 
-async function guarded(request: Request, run: (user: ClientUser) => Promise<unknown>, admin: boolean) {
+async function guarded(request: Request, run: (user: ClientUser) => Promise<unknown>, admin: boolean, userWrites = false) {
   try {
     if (request.method !== 'GET') {
       const origin = request.headers.get('origin');
@@ -21,7 +24,7 @@ async function guarded(request: Request, run: (user: ClientUser) => Promise<unkn
     const user = admin ? await getAdminSessionUser() : await getSessionUser();
     if (!user) throw new AdminServiceError(admin ? 'Chỉ admin mới sửa được thiệp. Bạn đăng nhập bằng tài khoản admin nhé.' : 'Bạn cần đăng nhập để làm tiếp.', admin ? 403 : 401);
     // Tạm thời chỉ admin làm và sửa thiệp; cặp đôi chỉ xem được thiệp của mình
-    if (!admin && request.method !== 'GET' && !user.isAdmin) throw new AdminServiceError(EDIT_CLOSED, 403);
+    if (!admin && !userWrites && request.method !== 'GET' && !user.isAdmin) throw new AdminServiceError(EDIT_CLOSED, 403);
     return NextResponse.json({ success: true, data: await run(user) }, { headers: { 'Cache-Control': 'no-store' } });
   } catch (err) {
     if (err instanceof AdminServiceError) {

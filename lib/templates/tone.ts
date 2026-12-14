@@ -15,7 +15,6 @@ export interface ToneShift {
 export const SONG_HY_SHIFTS: Record<string, ToneShift | null> = {
   'do-son': null,
   'hong-dao': { h: 343, s: 0.82, l: 1.3 },
-  'tim-man': { h: 318, s: 0.62, l: 1.12 },
   'xanh-than': { h: 222, s: 0.6, l: 1.08 },
   /** Trắng đỏ: giữ đỏ son cho điểm nhấn, chỉ đổi nền đỏ thành trắng ngà (xem WHITE_CSS trong mẫu) */
   trang: null,

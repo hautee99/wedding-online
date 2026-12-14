@@ -2,7 +2,6 @@
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { mainContact } from '@/components/ContactLinks';
 import s from './home.module.css';
 
 const LINKS = [
@@ -67,10 +66,8 @@ export default function HomeNav({ admin }: { admin: boolean }) {
 
   const cta = admin ? (
     <Link href="/admin" className={s.navCta}>Quản lý thiệp</Link>
-  ) : mainContact ? (
-    <a href={mainContact.href} className={s.navCta} {...(mainContact.ext ? { target: '_blank', rel: 'noreferrer' } : {})}>Nhắn làm thiệp</a>
   ) : (
-    <a href="#contact" className={s.navCta}>Nhắn làm thiệp</a>
+    <Link href="/tao-thiep" className={s.navCta}>Tạo thiệp nhanh</Link>
   );
 
   return (

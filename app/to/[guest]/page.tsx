@@ -5,6 +5,7 @@ import { DEFAULT_CONFIG } from '@/lib/defaultData';
 import { resolveGuestName } from '@/lib/guestMapping';
 import { SITE_URL } from '@/lib/site';
 import { shareMetadata } from '@/lib/shareMeta';
+import { renderInvitation } from '@/lib/templates';
 
 interface GuestPageProps {
   params: Promise<{ guest: string }>;
@@ -31,6 +32,7 @@ export default async function GuestPage({ params, searchParams }: GuestPageProps
       <JsonLd config={DEFAULT_CONFIG} guestName={guestName} />
       <WeddingInvitationApp
         initialConfig={DEFAULT_CONFIG}
+        initialHtml={renderInvitation(DEFAULT_CONFIG, guestName)}
         guestName={guestName}
         themeParam={themeParam}
       />

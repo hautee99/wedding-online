@@ -114,6 +114,11 @@ body{background:var(--paper);color:var(--ink);font-family:var(--hand);font-size:
 .tw-bar::before,.tw-bar::after{content:"";position:absolute;top:2px;width:14px;height:18px;border-radius:4px;background:#d9d9d9;box-shadow:inset 0 0 0 1px #888}
 .tw-bar::before{left:-10px}.tw-bar::after{right:-10px}
 .tw-body{position:relative;z-index:2;margin-top:-4px;padding:16px 12px 18px;border-radius:14px 14px 22px 22px;background:linear-gradient(var(--tw),var(--tw-d));box-shadow:inset 0 2px 0 rgba(255,255,255,.25),0 18px 24px -14px rgba(0,0,0,.5)}
+.tw-pol{position:relative;width:78%;margin:2px auto 14px;padding:7px 7px 4px;background:#fff;rotate:-2.5deg;box-shadow:0 10px 16px -12px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.06)}
+.tw-pol img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:50% 30%}
+.tw-pol figcaption{padding-top:2px;font-family:var(--ds);font-size:19px;line-height:1.5;color:var(--ink);text-align:center}
+.tw-pol figcaption .ht{width:12px;height:12px;vertical-align:0;color:var(--red)}
+.tw-pol .tape{top:-9px;width:62px;height:18px;margin-left:-31px}
 .tw-keys{display:grid;gap:6px}
 .tw-keys div{display:flex;justify-content:center;gap:5px}
 .tw-keys i{width:min(6.2vw,23px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fffdf6,#e9e2d0);box-shadow:0 0 0 2px #2a2a2a,0 3px 0 #2a2a2a}
@@ -241,7 +246,7 @@ const tape = (i: number) => `<span class="tape" style="background:var(--t${(i % 
 /** Bộ màu từng tông (id trong TEMPLATE_TONES); tông đầu là bản hồng gốc. */
 const TONES: Record<string, string> = {
   hong: '--paper:#fdf4f6;--ink:#2a1d22;--ink-2:#5a4650;--note:#ffd6e2;--hl:#ffb8cf;--cream:#fff7f3;--red:#d6336c;--blue:#f08cae;--rose-d:#a8325c;--tw:#eba6b9;--tw-d:#cc7d95;--wood:#e8a1b4;--wood-d:#b8667f;--btn1:#fff6f8;--btn2:#fbd9e3;--pin-d:#c25a7d;--tv-hi:#f6c7d3;--tv-lo:#cf7f96;--tv-side:#fff0f4;--ch-bg:#3a1d27;--ch-fg:#ffb3c9;--leg:#8c4a5f;--t1:#f7a8c0;--t2:#c9a7e0;--t3:#e87fa1;--t4:#ffc9a8',
-  trang: '--paper:#ffffff;--ink:#2a2420;--ink-2:#5c534a;--note:#f3eee6;--hl:#ebe3d6;--cream:#fffdf9;--red:#7a5c3e;--blue:#cbbba4;--rose-d:#6b4f34;--tw:#f1ece4;--tw-d:#cfc5b6;--wood:#e9e1d4;--wood-d:#a8987f;--btn1:#ffffff;--btn2:#f1ebe1;--pin-d:#a8987f;--tv-hi:#f7f3ed;--tv-lo:#c9bba5;--tv-side:#fdfbf7;--ch-bg:#2e2721;--ch-fg:#ebe3d6;--leg:#8a7860;--t1:#ebe3d6;--t2:#f6d9df;--t3:#d9cfc0;--t4:#e4dcf2',
+  trang: '--paper:#ffffff;--ink:#2b211e;--ink-2:#634a42;--note:#ffe4d8;--hl:#ffd3c0;--cream:#fffaf6;--red:#d1462d;--blue:#ffb497;--rose-d:#b23a24;--tw:#ffc4ab;--tw-d:#f2977a;--wood:#ffd0bd;--wood-d:#e48a6a;--btn1:#ffffff;--btn2:#ffe0d3;--pin-d:#e07a58;--tv-hi:#ffe3d6;--tv-lo:#f19878;--tv-side:#fff6f1;--ch-bg:#3a2420;--ch-fg:#ffd3c0;--leg:#a8604a;--t1:#ffc9b3;--t2:#ffdca8;--t3:#f7a98f;--t4:#ffd9e2',
   'tim-nhe': '--paper:#f9f7fd;--ink:#241f2e;--ink-2:#564d66;--note:#ece5f9;--hl:#e2d7f7;--cream:#fcfbfe;--red:#7a52c7;--blue:#c7b5ee;--rose-d:#64409f;--tw:#d6c8f2;--tw-d:#ab95dc;--wood:#dacdf4;--wood-d:#9a84cc;--btn1:#fdfcff;--btn2:#ece5f9;--pin-d:#8a6dcc;--tv-hi:#efe9fb;--tv-lo:#ad98dc;--tv-side:#f8f5fd;--ch-bg:#2c2340;--ch-fg:#e2d7f7;--leg:#7a68a3;--t1:#e2d7f7;--t2:#f9cada;--t3:#c3aeed;--t4:#cfe6f5',
 };
 
@@ -293,7 +298,7 @@ export function renderThuMayChuHtml(config: WeddingConfig, guestName = 'Quý Kh�
   <div class="intro-in">
     ${notes('wedding')}
     <div class="tw">
-      <div class="tw-paper" id="tm-cv">${paper}</div>
+      <div class="tw-paper"><figure class="tw-pol">${tape(2)}${img(heroP, alt, '', true)}<figcaption>${g.name} ${HEART} ${b.name}</figcaption></figure><div id="tm-cv">${paper}</div></div>
       <div class="tw-bar" aria-hidden="true"></div>
       <div class="tw-body">${KEYS}</div>
     </div>

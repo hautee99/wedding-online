@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getAllUsers } from '@/lib/usersStorage';
-import { toClientUser } from '@/lib/auth';
+import { toClientUser } from '@/lib/authServer';
 import { getAdminSessionUser } from '@/lib/oauth';
 
 export async function GET() {
@@ -11,7 +11,7 @@ export async function GET() {
     );
   }
 
-  const users = getAllUsers();
+  const users = await getAllUsers();
   const sanitized = users.map(toClientUser);
   return NextResponse.json({
     success: true,

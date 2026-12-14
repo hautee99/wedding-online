@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers';
 import { createHmac, randomBytes, timingSafeEqual } from 'crypto';
-import { User, ClientUser, toClientUser, isEmailAdmin } from './auth';
+import type { User, ClientUser } from './auth';
+import { toClientUser, isEmailAdmin } from './authServer';
 import { getUserById } from './usersStorage';
 import { SITE_URL } from './site';
 
@@ -107,7 +108,7 @@ export async function getSessionUser(): Promise<ClientUser | null> {
   if (!session || typeof session.uid !== 'string' || typeof session.exp !== 'number' || session.exp < Date.now()) {
     return null;
   }
-  const fresh = getUserById(session.uid);
+  const fresh = await getUserById(session.uid);
   if (!fresh) return null;
   const client = toClientUser(fresh);
   // Quyền quản trị chỉ có khi phiên được mở bằng Google của ADMIN_EMAIL hoặc mật khẩu admin

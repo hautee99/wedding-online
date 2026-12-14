@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { BANKS, MAX_ALBUM, MAX_SCHEDULE, isSamplePhoto, missing, parseMyWedding, toConfig, type MyBank, type MyPerson, type MyWedding } from '@/lib/myWedding';
 import { TEMPLATE_OPTIONS, TEMPLATE_TONES, templateIdOf, toneOf } from '@/lib/templates/ids';
 import { originalPhotos } from '@/lib/templates/samples';
+import { fetchInvitationHtml } from '@/lib/renderClient';
 import { AUDIO_PLAYLIST, MUSIC_NONE } from '@/lib/music';
 import { clipUrl, fromMmss, keepClip, mmss, parseClip } from '@/lib/musicClip';
 import { GUEST_FORMATS, guestNames, guestUrl, type GuestFormat, type GuestLink } from '@/lib/guestLinks';
@@ -601,11 +602,23 @@ function Preview({ w, spot, onUsed, onPick, onSample, onAllSamples, onClose }: P
   const names = useMemo(() => new Map([...model.slots].map(([src, s]) => [src, s.label])), [model]);
 
   useEffect(() => {
+    const ctrl = new AbortController();
     const t = setTimeout(async () => {
-      const { renderInvitation } = await import('@/lib/templates');
       const real: MyWedding = JSON.parse(json);
       const name = guest.trim() || 'bạn';
-      const shown = renderInvitation(toConfig(real), name);
+      let shown: string;
+      let next: string;
+      try {
+        // Thiệp dựng trên máy chủ: trình duyệt không tải code mẫu, chỉ nhận HTML của thiệp đang sửa
+        [shown, next] = await Promise.all([
+          fetchInvitationHtml(toConfig(real), name, ctrl.signal),
+          labels ? fetchInvitationHtml(toConfig(model.view), name, ctrl.signal) : Promise.resolve(''),
+        ]);
+      } catch (err) {
+        if (!ctrl.signal.aborted) console.error('Không dựng được thiệp xem trước:', err);
+        return;
+      }
+      if (ctrl.signal.aborted) return;
       const all = [real.hero, real.walk, real.groomPhoto, real.bridePhoto, ...real.album].filter(Boolean);
       onUsed(new Set(all.filter((src) => shown.includes(src))));
       const old = frame.current?.contentDocument;
@@ -616,9 +629,12 @@ function Preview({ w, spot, onUsed, onPick, onSample, onAllSamples, onClose }: P
         };
       }
       setDoc(null);
-      setHtml(labels ? renderInvitation(toConfig(model.view), name) : shown);
-    }, 700);
-    return () => clearTimeout(t);
+      setHtml(labels ? next : shown);
+    }, 500);
+    return () => {
+      clearTimeout(t);
+      ctrl.abort();
+    };
   }, [json, guest, labels, model, onUsed]);
 
   useEffect(() => {

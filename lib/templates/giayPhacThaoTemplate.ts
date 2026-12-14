@@ -65,7 +65,7 @@ take('.thx h2').forEach(function(h){ gsap.from(h,fx({opacity:0,scale:.4,rotation
 /** Bộ màu từng tông (id trong TEMPLATE_TONES): nền giấy, bút dạ, mực nhấn và băng dính. */
 const TONES: Record<string, string> = {
   hong: '--paper:#f7f7f7;--hl:#ffc8d8;--red:#d6336c;--tape:rgba(255,150,185,.58)',
-  trang: '--paper:#ffffff;--hl:#ece4d6;--red:#7a5c3e;--tape:rgba(205,190,165,.5)',
+  trang: '--paper:#ffffff;--hl:#ffd8c8;--red:#d1462d;--tape:rgba(255,160,128,.48)',
   'tim-nhe': '--paper:#f9f7fd;--hl:#e6dcf8;--red:#7a52c7;--tape:rgba(185,160,235,.42)',
 };
 
