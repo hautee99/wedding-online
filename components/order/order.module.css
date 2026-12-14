@@ -10,6 +10,28 @@
 
 .tpl { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 20px; align-items: start; }
 .tpl img { width: 120px; height: auto; aspect-ratio: 750 / 1624; object-fit: cover; border-radius: 8px; box-shadow: 0 8px 20px -10px rgb(0 0 0 / 0.35); background: var(--color-surface-strong); }
+.wrap .cover { position: relative; display: block; padding: 0; border: 0; border-radius: 8px; background: none; cursor: pointer; }
+.cover span {
+  position: absolute; left: 50%; bottom: 10px; translate: -50% 0; padding: 4px 10px; border-radius: 999px;
+  background: rgb(255 253 248 / 0.92); color: var(--accent); font-size: 12px; font-weight: 600; white-space: nowrap;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.18); transition: background 200ms, color 200ms;
+}
+.cover:hover span { background: var(--accent); color: #fff; }
+.cover:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.wrap .try {
+  display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 12px; padding: 10px 14px; min-height: 56px; text-align: left; cursor: pointer;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 7%, var(--paper)); color: var(--ink); text-decoration: none;
+  transition: border-color 200ms, background 200ms;
+}
+.wrap .try:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--paper)); }
+.wrap .try:active { background: color-mix(in srgb, var(--accent) 18%, var(--paper)); }
+.wrap .try:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.try svg { flex: none; width: 24px; height: 24px; fill: none; stroke: var(--accent); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.try span { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.try b { font-size: 15px; font-weight: 600; color: var(--accent); }
+.try small { font-size: 13px; color: var(--soft); }
+.try .ext { width: 18px; height: 18px; stroke: var(--soft); }
 .tones { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 16px; }
 .tones .sub { flex-basis: 100%; }
 .wrap .tone { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 0; color: var(--ink); font-size: 15px; cursor: pointer; }

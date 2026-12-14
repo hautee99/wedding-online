@@ -10,6 +10,7 @@ import { EVENT_NAMES, EXTRAS, MAX_PHOTO_MB, MIN_PHOTOS, PACKAGES, money, quoteOf
 import { TEMPLATE_TONES, templateIdOf, toneOf } from '@/lib/templates/ids';
 import s from './order.module.css';
 import TemplatePicker from './TemplatePicker';
+import PreviewDialog from './PreviewDialog';
 
 /** Lưu nháp trên máy để không mất khi đi đăng nhập Google hoặc tải lại trang. */
 const DRAFT_KEY = 'thiepcuoi_tao_thiep';
@@ -108,6 +109,7 @@ function Form() {
   const quote = useMemo(() => quoteOf(d.pkg, d.extras), [d.pkg, d.extras]);
   const tones = TEMPLATE_TONES[d.template];
   const tpl = TEMPLATES.find((t) => t.tid === d.template);
+  const [previewing, setPreviewing] = useState(false);
   const done = photos.filter((p) => p.state === 'done');
   const uploading = photos.some((p) => p.state === 'up');
 
@@ -249,7 +251,12 @@ function Form() {
         <fieldset className={s.step}>
           <legend><span className={s.num}>1</span>Mẫu thiệp và gói</legend>
           <div className={s.tpl}>
-            {tpl && <img src={tpl.cover} alt={`Bìa mẫu ${tpl.name}`} width={120} height={260} />}
+            {tpl && (
+              <button type="button" className={s.cover} onClick={() => setPreviewing(true)} aria-label={`Xem thử mẫu ${tpl.name}`}>
+                <img src={tpl.cover} alt="" width={120} height={260} />
+                <span aria-hidden="true">Xem thử</span>
+              </button>
+            )}
             <div>
               <TemplatePicker templates={TEMPLATES} value={d.template} onChange={(tid) => setD((x) => ({ ...x, template: tid, tone: '' }))} />
               {tones && (
@@ -264,7 +271,23 @@ function Form() {
                   ))}
                 </div>
               )}
-              <p className={my.small}><Link href={`/?mau=${encodeURIComponent(tpl?.id || '')}`} target="_blank">Xem thử mẫu này</Link></p>
+              <button type="button" className={s.try} onClick={() => setPreviewing(true)} aria-haspopup="dialog">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5" /><path d="M10.5 18.5h3" /></svg>
+                <span><b>Xem thử mẫu này</b><small>Xem thiệp trên điện thoại với tên hai bạn</small></span>
+                <svg className={s.ext} viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+              </button>
+              {tpl && (
+                <PreviewDialog
+                  open={previewing}
+                  onClose={() => setPreviewing(false)}
+                  template={tpl.id}
+                  name={tpl.name}
+                  tone={toneOf(d.template, d.tone)}
+                  groom={d.groom.name.trim()}
+                  bride={d.bride.name.trim()}
+                  date={d.groomEvent.date || d.brideEvent.date}
+                />
+              )}
             </div>
           </div>
 

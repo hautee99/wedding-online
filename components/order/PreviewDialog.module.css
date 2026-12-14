@@ -1,0 +1,40 @@
+/* Hộp xem thử mẫu: khung điện thoại giữa màn hình, dùng biến màu của khu cặp đôi. */
+.dialog {
+  max-width: none; max-height: none; width: auto; height: auto; margin: auto; padding: 0; border: 0;
+  border-radius: 20px; background: var(--paper); color: var(--ink); box-shadow: 0 24px 60px -20px rgb(42 36 32 / 0.5);
+}
+.dialog::backdrop { background: rgb(42 36 32 / 0.55); }
+.dialog[open] { animation: pvIn 200ms ease-out; }
+@keyframes pvIn { from { opacity: 0; transform: translateY(12px); } }
+
+.box { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 16px 20px 18px; }
+.head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; width: 100%; }
+.kicker { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+.dialog .head h2 { margin: 2px 0 0; font-size: 22px; }
+.close {
+  flex: none; min-width: 44px; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--paper); color: var(--ink); font-size: 15px; font-weight: 500; cursor: pointer; transition: border-color 200ms, background 200ms;
+}
+.close:hover { border-color: var(--ink); }
+.close:active { background: var(--color-surface-strong); }
+
+.phone { position: relative; padding: 9px; border-radius: 44px; background: #2a2420; box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.55); }
+.island { position: absolute; left: 50%; top: 18px; z-index: 2; width: 86px; height: 24px; border-radius: 999px; background: #000; translate: -50% 0; }
+.screen {
+  position: relative; height: min(720px, calc(100dvh - 210px)); aspect-ratio: 375 / 812; border-radius: 36px;
+  overflow: hidden; background: var(--color-surface-strong);
+}
+.screen iframe { display: block; border: 0; transform-origin: 0 0; }
+.wait { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; margin: 0; font-size: 14px; color: var(--soft); text-align: center; }
+.wait button { min-height: 44px; padding: 0 16px; border: 0; background: none; color: var(--accent); font-weight: 600; text-decoration: underline; cursor: pointer; }
+.spin { width: 22px; height: 22px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: pvSpin .8s linear infinite; }
+@keyframes pvSpin { to { transform: rotate(360deg); } }
+.tip { max-width: 36ch; margin: 0; font-size: 13px; line-height: 1.45; color: var(--soft); text-align: center; }
+
+@media (max-width: 480px) {
+  .box { padding: 12px 12px 14px; gap: 10px; }
+  .screen { height: min(640px, calc(100dvh - 180px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dialog[open], .spin { animation: none; }
+}

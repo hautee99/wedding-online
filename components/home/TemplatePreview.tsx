@@ -15,6 +15,10 @@ import s from './home.module.css';
 
 const KEY = 'home_preview';
 const FRAME_W = 375;
+
+/** Icon cử chỉ từ Material Symbols Rounded (Apache-2.0): touch_app (chạm) và swipe_up (vuốt lên). */
+const HAND_TAP = 'M445-80q-29 0-56-12t-45-35L143-383q-7-9-7-20t8-19l4-4q14-15 34.5-18.5T221-438l99 53v-365q0-12.75 8.68-21.38 8.67-8.62 21.5-8.62 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v415q0 17-14.5 25.5t-29.5.5l-100-53 156 198q10 12 23.76 18 13.76 6 29.24 6h205q38 0 64-26t26-64v-170q0-25.5-17.25-42.75T680-460H490q-12.75 0-21.37-8.68-8.63-8.67-8.63-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h190q50 0 85 35t35 85v170q0 63-43.5 106.5T650-80H445Zm43-250Zm-16.7-320q-13.3 0-21.8-8.63-8.5-8.62-8.5-21.37 0-1.5 4-15 7-12 11-26t4-29.48Q460-796 427.88-828q-32.12-32-78-32T272-827.92q-32 32.09-32 77.92 0 15 4 29t11 26q2 3 3 6.5t1 8.5q0 12.75-8.58 21.37-8.58 8.63-21.84 8.63-8.58 0-15.58-4t-11.17-11.84Q191-685 185.5-706.25q-5.5-21.25-5.5-44.2 0-70.55 49.5-120.05T350-920q71 0 120.5 49.5T520-750.31q0 22.99-5.7 44.28-5.71 21.29-16.3 40.03-4 8-11.04 12-7.05 4-15.66 4Z';
+const HAND_SWIPE = 'M190-839q-8 32-14 65t-6 67q0 63 18.5 123T242-472q5 8 5.5 16.5T241-440q-6 6-15 4.5t-14-9.5q-40-58-61-124.5T130-707q0-32 4-64t12-64l-60 59q-6 6-14 6t-14-6q-6-6-6-14t6-14l91-91q9-9 21-9t21 9l91 91q6 6 6 14t-6 14q-6 6-14 6t-14-6l-64-63Zm456 713q-20 8-42 7t-42-11L318-243q-10-5-14.5-14.5T302-278v-2q5-19 19-31t34-14l99-8-117-320q-5-12 .5-22.5T355-691q12-5 23 .5t16 17.5l131 357q5 14-3 26.5T499-275l-89 8 178 83q9 4 19 4t19-3l159-58q39-14 56.5-51.5T845-369l-62-169q-5-12 .5-23t17.5-16q12-5 23 .5t16 17.5l61 169q23 63-4.5 122.5T806-185l-160 59ZM545.5-602.5Q556-597 561-585l48 132q5 11-.5 22T591-415q-11 5-22-1t-16-17l-48-132q-5-12 .5-22.5T523-603q12-5 22.5.5Zm132-6Q688-603 693-591l35 94q5 12-1 23t-18 16q-12 4-22.5-1T671-476l-34-94q-5-12 .5-23t17.5-16q12-5 22.5.5ZM677-344Z';
 /** Đường bay của ảnh bìa: lấy đà rồi đáp thật êm, kiểu camera lướt của các trang sản phẩm 3D. */
 const FLY_EASE = 'cubic-bezier(.6,0,.2,1)';
 
@@ -58,6 +62,29 @@ export default function TemplatePreview({ template, list, onPick, onClose }: {
   const leaving = useRef(false);
   const music = useOpenMusic();
   const [copied, setCopied] = useState('');
+  // Bàn tay gợi ý: trước khi mở thì "chạm", mở rồi thì "lướt lên", lướt rồi thì ẩn
+  const [hint, setHint] = useState<'tap' | 'swipe' | null>('tap');
+  const hintRef = useRef(hint);
+  hintRef.current = hint;
+  useEffect(() => {
+    const opened = () => { if (hintRef.current === 'tap') setHint('swipe'); };
+    window.addEventListener('wedding:opened', opened);
+    return () => window.removeEventListener('wedding:opened', opened);
+  }, []);
+  /** Mỗi lần thiệp tải lại (đổi mẫu, đổi tên) thì gắn lại theo dõi chạm và cuộn bên trong máy. */
+  const watchFrame = (frame: HTMLIFrameElement) => {
+    setHint('tap');
+    const doc = frame.contentDocument;
+    if (!doc) return;
+    // Mẫu không phát sự kiện mở thiệp: chạm xong một lúc thì chuyển sang gợi ý lướt
+    doc.addEventListener('pointerdown', () => {
+      if (hintRef.current === 'tap') setTimeout(() => { if (hintRef.current === 'tap') setHint('swipe'); }, 1200);
+    }, { capture: true });
+    const scrolled = () => { if (hintRef.current === 'swipe') setHint(null); };
+    doc.addEventListener('scroll', scrolled, { capture: true, passive: true });
+    doc.addEventListener('wheel', scrolled, { capture: true, passive: true });
+    doc.addEventListener('touchmove', scrolled, { capture: true, passive: true });
+  };
   useEffect(() => setCopied(''), [template.id]);
 
   useEffect(() => {
@@ -306,12 +333,22 @@ export default function TemplatePreview({ template, list, onPick, onClose }: {
               title={`Thiệp ${template.name} xem thử`}
               srcDoc={html}
               allow="autoplay"
-              onLoad={() => setStatus('ready')}
+              onLoad={(e) => { setStatus('ready'); watchFrame(e.currentTarget); }}
               style={{ width: FRAME_W, height: box.h / scale, transform: `scale(${scale})` }}
             />
           )}
           {html && status === 'ready' && box.h > 0 && (
             <LiveWishDemo html={html} scale={scale} width={FRAME_W} height={box.h / scale} />
+          )}
+          {status === 'ready' && hint && (
+            <div className={s.hint} data-kind={hint} aria-hidden="true">
+              <span className={s.hand}>
+                {hint === 'tap' && <i className={s.ripple} />}
+                {/* Icon Material Symbols (Apache-2.0): touch_app / swipe_up, kiểu Rounded */}
+                <svg viewBox="0 -960 960 960"><path d={hint === 'tap' ? HAND_TAP : HAND_SWIPE} /></svg>
+              </span>
+              <span className={s.hintText}>{hint === 'tap' ? 'Chạm để mở thiệp' : 'Lướt lên để xem tiếp'}</span>
+            </div>
           )}
           {status === 'loading' && <p className={s.wait}><span className={s.spin} aria-hidden="true" />Đang dựng thiệp</p>}
           {status === 'error' && (

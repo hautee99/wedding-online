@@ -40,7 +40,13 @@ export default function Gate({ children, title = 'Đăng nhập để xem thiệ
   return (
     <div className={s.page}>
       <header className={s.bar}>
-        <Link href="/" className={s.brand}>Thiệp cưới online</Link>
+        <Link href="/" className={s.brand} aria-label="Foreverlove, Thiệp cưới online: về trang chủ">
+          <img src="/logo.svg" alt="" width={34} height={34} className={s.brandLogo} />
+          <span className={s.brandText}>
+            <b>Foreverlove</b>
+            <small>Thiệp cưới online</small>
+          </span>
+        </Link>
         {isAuthenticated && (
           <nav aria-label="Tài khoản">
             <Link href="/thiep-cua-toi">Thiệp của mình</Link>

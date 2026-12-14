@@ -41,8 +41,8 @@ const LIVE = [
   ['Hội bạn cấp 3', 'Cuối cùng cũng về chung một nhà 🥂'],
 ];
 
-/** Phần cuộn dành cho 5 bước; phần còn lại của đoạn ghim là "cơn mưa hoa": thiệp xoay chậm, cánh hoa toả ra. */
-export const STEP_END = 0.72;
+/** Phần cuộn dành cho 5 bước, phần còn lại là "cơn mưa hoa". Đoạn ghim dài 500vh: 0.806 × 500 ≈ 403vh cho các bước trong điện thoại (giữ như cũ), ~97vh còn lại cho cơn mưa hoa (ngắn lại để thiệp xoay nhanh hơn). */
+export const STEP_END = 0.806;
 
 type Step = { title: string; cap: string; img: string; live?: boolean };
 

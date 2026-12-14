@@ -148,6 +148,21 @@
 .pvIsland { position: absolute; z-index: 2; top: 22px; left: 50%; width: 92px; height: 26px; border-radius: 20px; background: #000; translate: -50% 0; pointer-events: none; }
 .screen { position: relative; height: min(760px, calc(100vh - 210px)); height: min(760px, calc(100dvh - 210px)); aspect-ratio: 375 / 812; border-radius: 42px; overflow: hidden; background: var(--color-surface-strong); }
 .screen iframe { display: block; border: 0; transform-origin: 0 0; }
+/* Bàn tay gợi ý chạm / lướt trên màn hình máy; không chặn thao tác (pointer-events: none) */
+.hint { position: absolute; left: 50%; bottom: 5%; z-index: 3; display: flex; flex-direction: column; align-items: center; gap: 8px; translate: -50% 0; pointer-events: none; }
+.hand { position: relative; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: rgb(255 253 248 / 0.94); box-shadow: 0 6px 18px rgb(0 0 0 / 0.28); }
+.hand svg { position: relative; width: 34px; height: 34px; fill: var(--accent); }
+.hint[data-kind='tap'] .hand { animation: handTap 1.6s ease-in-out infinite; }
+.hint[data-kind='swipe'] .hand { animation: handSwipe 1.9s cubic-bezier(.45, 0, .25, 1) infinite; }
+.ripple { position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgb(255 253 248 / 0.9); animation: handRipple 1.6s ease-out infinite; }
+.hintText { padding: 5px 12px; border-radius: 999px; background: rgb(42 36 32 / 0.8); color: #fffdf8; font-size: 12px; font-weight: 600; white-space: nowrap; backdrop-filter: blur(4px); }
+@keyframes handTap { 0%, 100% { transform: scale(1); } 35% { transform: scale(.88); } 55% { transform: scale(1); } }
+@keyframes handRipple { 0%, 30% { opacity: 0; transform: scale(1); } 40% { opacity: 1; } 100% { opacity: 0; transform: scale(1.9); } }
+@keyframes handSwipe { 0% { opacity: 0; transform: translateY(24px); } 20% { opacity: 1; transform: translateY(0); } 70% { opacity: 1; transform: translateY(-90px); } 100% { opacity: 0; transform: translateY(-100px); } }
+@media (prefers-reduced-motion: reduce) {
+  .hint .hand, .hint .hand svg, .ripple { animation: none; }
+  .ripple { display: none; }
+}
 .wait { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; background: var(--color-surface-strong); text-align: center; color: var(--soft); }
 .spin { width: 28px; height: 28px; border: 2px solid var(--line); border-top-color: var(--ink); border-radius: 50%; animation: pvSpin 900ms linear infinite; }
 .pvNav { display: flex; align-items: center; gap: 18px; font-size: 14px; color: var(--soft); }
@@ -323,7 +338,7 @@
 .page .stack:active { scale: .97; }
 
 /* Khách mở thiệp sẽ thấy: điện thoại ghim */
-.scrolly { --q: 0; position: relative; height: 660vh; background: var(--flav); transition: background-color .6s; scroll-margin-top: 0; }
+.scrolly { --q: 0; position: relative; height: 600vh; background: var(--flav); transition: background-color .6s; scroll-margin-top: 0; }
 .pin { position: sticky; top: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: clamp(24px, 4vw, 64px); height: 100vh; height: 100svh; padding: 88px var(--side) 40px; overflow: hidden; }
 .page .eyebrow { margin-bottom: 18px; font-size: 13px; font-weight: 500; letter-spacing: .14em; line-height: 1.4; text-transform: uppercase; }
 .page .inTitle { font-size: clamp(40px, 5.4vw, 84px); font-weight: 500; line-height: 1; letter-spacing: -.035em; white-space: pre-line; text-wrap: balance; }
@@ -354,7 +369,7 @@
   .page .heroName { font-size: clamp(32px, 10vw, 44px); }
   .count { top: 62px; right: 16px; bottom: auto; font-size: 44px; }
   .page .auto { top: 64px; left: 16px; bottom: auto; }
-  .scrolly { height: 660svh; }
+  .scrolly { height: 600svh; }
   .pin { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; gap: 10px; padding: 72px 16px 96px; text-align: center; }
   .page .eyebrow { margin-bottom: 8px; font-size: 12px; }
   .page .inTitle { font-size: clamp(30px, 9vw, 40px); white-space: normal; }
