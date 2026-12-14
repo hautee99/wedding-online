@@ -9,6 +9,7 @@ import { generateWeddingSlug } from './guestMapping';
 import { esc, mailAdmin } from './mailer';
 import { EVENT_NAMES, STATUSES, eventWhen, money, parseOrder, quoteOf, statusName, vnDate, type OrderEvent, type OrderStatus, type Quote, type QuickOrderInput } from './quickOrder';
 import { SITE_URL } from './site';
+import { notifyTelegram, tgEsc } from './telegram';
 import { TEMPLATE_OPTIONS, TEMPLATE_TONES } from './templates/ids';
 import type { CeremonyInfo, WeddingConfig } from './types';
 
@@ -32,6 +33,7 @@ export interface CardRequest extends QuickOrderInput {
   weddingSlug?: string;
   createdAt: string;
   mailed?: boolean;
+  telegram?: boolean;
 }
 
 const safeUid = (uid: string) => uid.replace(/[^\w-]/g, '').slice(0, 60) || 'user';
@@ -80,13 +82,38 @@ export async function createRequest(user: ClientUser, raw: unknown, db: Firestor
   const ref = requests(db).doc();
   await ref.set({ ...value, uid: user.id, email: user.email, account: user.name, quote, status: 'new', createdAt: FieldValue.serverTimestamp() });
 
-  const mailed = await mailAdmin(...requestMail(ref.id, value, quote, user), user.email);
-  if (mailed) await ref.update({ mailed: true });
-  return { id: ref.id, mailed };
+  // Mail và Telegram chạy song song; cái nào lỗi cũng không chặn việc lưu yêu cầu
+  const [mailed, telegram] = await Promise.all([
+    mailAdmin(...requestMail(ref.id, value, quote, user), user.email),
+    notifyTelegram(...requestTelegram(ref.id, value, quote, user)),
+  ]);
+  await ref.update({ mailed, telegram });
+  return { id: ref.id, mailed: mailed || telegram };
 }
 
 /** "14/02/2027 lúc 11:00 · Nhà hàng A, 12 Phố B" */
 const eventLine = (e: OrderEvent) => [eventWhen(e), [e.venue, e.address].filter(Boolean).join(', ')].filter(Boolean).join(' · ') || 'Chưa có';
+
+function requestTelegram(id: string, v: QuickOrderInput, quote: Quote, user: ClientUser): Parameters<typeof notifyTelegram> {
+  const link = `${SITE_URL}/admin?yeu-cau=${id}`;
+  const tone = toneName(v.template, v.tone);
+  const pkg = quote.lines[0]?.name || '';
+  const line = (label: string, e: OrderEvent) => (e.date ? `${label}: ${tgEsc(eventLine(e))}` : '');
+  const note = v.note.length > 180 ? `${v.note.slice(0, 180)}…` : v.note;
+  const text = [
+    '💌 <b>Yêu cầu thiệp mới</b>',
+    `<b>${tgEsc(v.groom.name)} &amp; ${tgEsc(v.bride.name)}</b>`,
+    `🎨 ${tgEsc(templateName(v.template))}${tone ? ` · ${tgEsc(tone)}` : ''}`,
+    `📦 ${tgEsc(pkg)} · <b>${money(quote.total)}</b>`,
+    line(`💒 ${EVENT_NAMES.groom}`, v.groomEvent),
+    line(`🏮 ${EVENT_NAMES.bride}`, v.brideEvent),
+    `📞 ${tgEsc(v.phone)} · ${tgEsc(user.email)}`,
+    `📷 ${v.photos.length} ảnh`,
+    note && `📝 ${tgEsc(note)}`,
+    !link.startsWith('https://') && `→ ${tgEsc(link)}`,
+  ].filter(Boolean).join('\n');
+  return [text, { photo: v.photos[0] ? thumb(v.photos[0], 600, 800) : undefined, button: { text: 'Mở yêu cầu', url: link } }];
+}
 
 function requestMail(id: string, v: QuickOrderInput, quote: Quote, user: ClientUser): [string, string, string] {
   const link = `${SITE_URL}/admin?yeu-cau=${id}`;

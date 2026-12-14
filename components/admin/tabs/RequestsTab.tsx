@@ -95,7 +95,7 @@ export function RequestsTab({ onCount, notify }: { onCount?: (n: number) => void
             <header className={s.head}>
               <div>
                 <h3 id={`yc-t-${r.id}`}>{r.groom.name} &amp; {r.bride.name} <span className={`${s.badge} ${s[`b-${r.status}`]}`}>{statusName(r.status)}</span></h3>
-                <p>Gửi lúc {when(r.createdAt)} · {r.account} ({r.email}){r.mailed === false ? ' · chưa gửi được mail' : ''}</p>
+                <p>Gửi lúc {when(r.createdAt)} · {r.account} ({r.email}){r.mailed === false && !r.telegram ? ' · chưa gửi được thông báo' : ''}</p>
               </div>
               <span className={s.total}>{money(r.quote.total)}</span>
             </header>
