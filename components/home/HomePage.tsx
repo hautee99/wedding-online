@@ -174,7 +174,7 @@ export default function HomePage() {
             <div className={s.wall}>
               {[{ src: single.cover, alt: `Bìa thiệp ${single.name}` }, ...single.pages].map((p, i) => (
                 <button key={p.src} type="button" className={s.shot} onClick={view(single)} aria-label={`Xem thử ${single.name}: ${p.alt}`}>
-                  <img src={p.src} alt="" width={750} height={1624} fetchPriority={i === 0 ? 'high' : undefined} />
+                  <img src={p.src} alt={p.alt} width={750} height={1624} fetchPriority={i === 0 ? 'high' : undefined} />
                 </button>
               ))}
             </div>
@@ -184,10 +184,10 @@ export default function HomePage() {
                 <div key={t.id} className={s.item} data-item={t.id}>
                   <button type="button" className={s.stack} onClick={view(t)} onPointerMove={tilt} onPointerLeave={untilt} aria-label={`Xem thử ${t.name}`}>
                     {t.pages.slice(0, 2).map((p, j) => (
-                      <img key={p.src} className={s.under} data-j={j} src={p.src} alt="" width={750} height={1624} loading="lazy" />
+                      <img key={p.src} className={s.under} data-j={j} src={p.src} alt={p.alt} width={750} height={1624} loading="lazy" />
                     ))}
                     <span className={s.gloss} aria-hidden="true" />
-                    <img className={s.top} data-cover-of={t.id} src={t.cover} alt="" width={750} height={1624} loading={i < 3 ? 'eager' : 'lazy'} />
+                    <img className={s.top} data-cover-of={t.id} src={t.cover} alt={`Mẫu thiệp cưới online ${t.name}, phong cách ${t.kind.toLowerCase()}`} width={750} height={1624} loading={i < 3 ? 'eager' : 'lazy'} />
                   </button>
                   <p className={s.meta}>
                     <span className={s.name}><b>{t.name}</b><span>{t.kind}</span></span>

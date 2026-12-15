@@ -28,6 +28,8 @@ export function shareMetadata(opts: {
     title: { absolute: title },
     description,
     alternates: { canonical: pageUrl },
+    // Thiệp có tên, địa chỉ, số tài khoản của từng cặp: không cho Google lập chỉ mục, link gửi qua Zalo vẫn hiện xem trước
+    robots: { index: false, follow: false },
     openGraph: { type: 'website', locale: 'vi_VN', title, description, url: shareUrl, images: [image] },
     twitter: { card: 'summary_large_image', title, description, images: [image.url] },
   };
