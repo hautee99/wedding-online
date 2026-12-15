@@ -33,7 +33,7 @@ function Closed({ slug }: { slug: string }) {
       <div className={s.acts}><ContactLinks primary={s.dark} secondary={s.text} /></div>
       <p className={s.small}>
         <a href={`/w/${slug}`} target="_blank" rel="noreferrer">Mở thiệp</a>
-        {user?.isAdmin && <> · <Link href={`/admin/sua/${slug}`}>Sửa bằng quyền admin</Link></>}
+        {user?.isAdmin && <> · <Link href={`/admin/edit/${slug}`}>Sửa bằng quyền admin</Link></>}
       </p>
     </main>
   );
@@ -303,7 +303,7 @@ function Editor({ slug, base, home, draft, admin = false }: EditorProps) {
           </div>
         )}
 
-        <fieldset id="sec-mau">
+        <fieldset id="sec-template">
           <legend>Mẫu thiệp</legend>
           <label>Kiểu thiệp khách sẽ thấy
             <select value={w.theme} onChange={(e) => set({ theme: e.target.value, tone: toneOf(e.target.value, w.tone) })}>
@@ -324,7 +324,7 @@ function Editor({ slug, base, home, draft, admin = false }: EditorProps) {
           )}
         </fieldset>
 
-        <fieldset id="sec-nhac">
+        <fieldset id="sec-music">
           <legend>Nhạc nền</legend>
           <MusicPicker
             music={w.music}
@@ -337,9 +337,9 @@ function Editor({ slug, base, home, draft, admin = false }: EditorProps) {
           />
         </fieldset>
 
-        <fieldset id="sec-hai-ban"><legend>Hai bạn và gia đình</legend><div className={s.two}>{person('groom', 'Nhà trai')}{person('bride', 'Nhà gái')}</div></fieldset>
+        <fieldset id="sec-couple"><legend>Hai bạn và gia đình</legend><div className={s.two}>{person('groom', 'Nhà trai')}{person('bride', 'Nhà gái')}</div></fieldset>
 
-        <fieldset id="sec-nha-trai">
+        <fieldset id="sec-groom-party">
           <legend>Ngày giờ và địa điểm tiệc nhà trai</legend>
           <div className={s.two}>
             {field('date', 'Ngày cưới', w.date, (v) => set({ date: v }), { type: 'date', min: '2020-01-01', max: '2099-12-31' })}
@@ -353,7 +353,7 @@ function Editor({ slug, base, home, draft, admin = false }: EditorProps) {
           <p className={s.small}>Ngày âm lịch tự tính theo ngày cưới, bạn xem lại với gia đình giúp nhé.</p>
         </fieldset>
 
-        <fieldset id="sec-nha-gai">
+        <fieldset id="sec-bride-party">
           <legend>Tiệc nhà gái</legend>
           <p className={s.small}>Để trống nếu hai nhà tổ chức chung một tiệc. Đã điền thì thiệp hiện hai thẻ Nhà Trai / Nhà Gái.</p>
           <div className={s.two}>
@@ -365,7 +365,7 @@ function Editor({ slug, base, home, draft, admin = false }: EditorProps) {
           {field('brideParty.mapUrl', 'Link Google Maps', w.brideParty.mapUrl, (v) => set({ brideParty: { ...w.brideParty, mapUrl: v } }), { type: 'url', inputMode: 'url', maxLength: 500, placeholder: 'https://maps.app.goo.gl/' })}
         </fieldset>
 
-        <fieldset id="sec-lich">
+        <fieldset id="sec-schedule">
           <legend>Lịch trong ngày</legend>
           {w.schedule.map((r, i) => {
             const put = (patch: Partial<typeof r>) => set({ schedule: w.schedule.map((x, k) => (k === i ? { ...x, ...patch } : x)) });
@@ -380,7 +380,7 @@ function Editor({ slug, base, home, draft, admin = false }: EditorProps) {
           {w.schedule.length < MAX_SCHEDULE && <button type="button" className={s.text} onClick={() => set({ schedule: [...w.schedule, { time: '', title: '' }] })}>Thêm dòng</button>}
         </fieldset>
 
-        <fieldset id="sec-mung-cuoi">
+        <fieldset id="sec-gifts">
           <legend>Lời nhắn và mừng cưới</legend>
           <label>Câu hai bạn muốn viết<textarea value={w.quote} maxLength={220} rows={3} onChange={(e) => set({ quote: e.target.value })} /></label>
           {([['bank', `Tài khoản chú rể${w.groom.name ? ` (${w.groom.name})` : ''}`], ['bankBride', `Tài khoản cô dâu${w.bride.name ? ` (${w.bride.name})` : ''}`]] as const).map(([key, title]) => {
@@ -426,8 +426,8 @@ function Editor({ slug, base, home, draft, admin = false }: EditorProps) {
 
 /** Mục lục màn sửa: id khung và tên ngắn. */
 const SECTIONS: [string, string][] = [
-  ['sec-mau', 'Mẫu'], ['sec-nhac', 'Nhạc'], ['sec-hai-ban', 'Hai bạn'], ['sec-nha-trai', 'Tiệc nhà trai'], ['sec-nha-gai', 'Tiệc nhà gái'],
-  ['sec-lich', 'Lịch'], ['sec-mung-cuoi', 'Mừng cưới'], ['sec-khach', 'Link khách'],
+  ['sec-template', 'Mẫu'], ['sec-music', 'Nhạc'], ['sec-couple', 'Hai bạn'], ['sec-groom-party', 'Tiệc nhà trai'], ['sec-bride-party', 'Tiệc nhà gái'],
+  ['sec-schedule', 'Lịch'], ['sec-gifts', 'Mừng cưới'], ['sec-guests', 'Link khách'],
 ];
 
 /** Ảnh có đang thật sự hiện không: bỏ qua phần tử hay tổ tiên đang ẩn hoặc trong suốt. */
@@ -888,7 +888,7 @@ function Guests({ slug, url, ready, why }: { slug: string; url: string; ready: b
   };
 
   return (
-    <fieldset id="sec-khach">
+    <fieldset id="sec-guests">
       <legend>Link mời từng khách</legend>
       <p className={s.small}>Mỗi khách một link riêng. Khách mở link sẽ thấy tên mình trên thiệp, thay cho dòng “Thân mời quý khách”. Danh sách này dùng chung với công cụ tạo link ở trang admin.</p>
       <label>Tên khách, mỗi người một dòng

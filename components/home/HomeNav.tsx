@@ -7,7 +7,7 @@ import s from './home.module.css';
 const LINKS = [
   { id: 'guest-view', label: 'Khách thấy gì' },
   { id: 'templates', label: 'Mẫu thiệp' },
-  { id: 'how-it-works', label: 'Cách làm' },
+  { id: 'how-it-works', label: 'Hướng dẫn' },
   { id: 'faq', label: 'Hỏi đáp' },
 ];
 
@@ -67,7 +67,7 @@ export default function HomeNav({ admin }: { admin: boolean }) {
   const cta = admin ? (
     <Link href="/admin" className={s.navCta}>Quản lý thiệp</Link>
   ) : (
-    <Link href="/tao-thiep" className={s.navCta}>Tạo thiệp nhanh</Link>
+    <Link href="/create" className={s.navCta}>Tạo thiệp nhanh</Link>
   );
 
   return (

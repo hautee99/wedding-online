@@ -243,7 +243,7 @@ export default function TemplatePreview({ template, list, onPick, onClose }: {
       `Chào bạn, mình muốn làm thiệp cưới theo mẫu ${template.name} (${template.kind}, mẫu ${at + 1}/${list.length}).`,
       `Chú rể: ${groom.trim() || 'chưa điền'}. Cô dâu: ${bride.trim() || 'chưa điền'}.`,
       `Ngày cưới: ${day}.`,
-      `Xem mẫu: ${SITE_URL}/?mau=${encodeURIComponent(template.id)}`,
+      `Xem mẫu: ${SITE_URL}/?template=${encodeURIComponent(template.id)}`,
     ].join('\n');
     try {
       await navigator.clipboard.writeText(text);
@@ -300,7 +300,7 @@ export default function TemplatePreview({ template, list, onPick, onClose }: {
         </div>
         <div className={s.acts}>
           <Link
-            href={`/tao-thiep?${new URLSearchParams({ mau: templateIdOf(template.id), tone: toneOf(template.id, tone), groom: groom.trim(), bride: bride.trim(), date })}`}
+            href={`/create?${new URLSearchParams({ template: templateIdOf(template.id), tone: toneOf(template.id, tone), groom: groom.trim(), bride: bride.trim(), date })}`}
             className={s.quick}
           >
             Tạo thiệp nhanh
@@ -313,7 +313,7 @@ export default function TemplatePreview({ template, list, onPick, onClose }: {
           )}
           {admin && (
             <Link
-              href={`/admin?${new URLSearchParams({ tao: '1', theme: templateIdOf(template.id), groom: groom.trim(), bride: bride.trim(), date })}`}
+              href={`/admin?${new URLSearchParams({ create: '1', theme: templateIdOf(template.id), groom: groom.trim(), bride: bride.trim(), date })}`}
               className={s.text}
             >
               Tạo thiệp này

@@ -49,8 +49,8 @@ function initialDraft(): Draft {
   };
   // Từ nút "Tạo thiệp nhanh" trong màn xem thử: mang theo mẫu, màu, tên và ngày vừa gõ
   const q = new URLSearchParams(window.location.search);
-  const mau = q.get('mau');
-  if (mau && TEMPLATES.some((t) => t.tid === mau)) d.template = mau;
+  const tpl = q.get('template') ?? q.get('mau'); // 'mau' là tên cũ, giữ cho link đã gửi
+  if (tpl && TEMPLATES.some((t) => t.tid === tpl)) d.template = tpl;
   if (q.get('tone')) d.tone = q.get('tone') as string;
   if (q.get('groom')) d.groom.name = (q.get('groom') as string).slice(0, 40);
   if (q.get('bride')) d.bride.name = (q.get('bride') as string).slice(0, 40);
@@ -126,7 +126,7 @@ function Form() {
   async function getSign(): Promise<Sign> {
     // Chữ ký Cloudinary có hạn 1 giờ: xin lại sau 50 phút
     if (sign.current && Date.now() / 1000 - sign.current.timestamp < 3000) return sign.current;
-    const fresh = await api<Sign>('/api/tao-thiep/ky-anh', 'POST', { draftId: d.draftId || undefined });
+    const fresh = await api<Sign>('/api/requests/upload-sign', 'POST', { draftId: d.draftId || undefined });
     sign.current = fresh;
     if (fresh.draftId !== d.draftId) set('draftId', fresh.draftId);
     return fresh;
@@ -213,7 +213,7 @@ function Form() {
     setSending(true);
     try {
       const tone = toneOf(d.template, d.tone);
-      const res = await api<{ id: string; mailed: boolean }>('/api/tao-thiep', 'POST', { ...d, tone, photos: done.map((p) => p.src) });
+      const res = await api<{ id: string; mailed: boolean }>('/api/requests', 'POST', { ...d, tone, photos: done.map((p) => p.src) });
       sessionStorage.removeItem(DRAFT_KEY);
       setSent(res);
       window.scrollTo({ top: 0 });
@@ -232,7 +232,7 @@ function Form() {
         <p>Chúng tôi đã nhận ảnh và thông tin của hai bạn. Trong 24 giờ chúng tôi sẽ gọi hoặc nhắn Zalo số <b>{d.phone}</b> để xác nhận báo giá <b>{money(quote.total)}</b> rồi bắt đầu làm thiệp.</p>
         <p>Bản nháp thiệp sẽ hiện ở mục <b>Thiệp của mình</b> khi chúng tôi làm xong.</p>
         <div className={my.acts}>
-          <Link href="/thiep-cua-toi" className={my.dark} style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>Xem yêu cầu của mình</Link>
+          <Link href="/my-weddings" className={my.dark} style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>Xem yêu cầu của mình</Link>
           <Link href="/#templates" className={my.text}>Về trang mẫu thiệp</Link>
         </div>
       </main>
@@ -376,8 +376,8 @@ function Form() {
         </fieldset>
       </div>
 
-      <aside className={s.side} aria-labelledby="bao-gia">
-        <h2 id="bao-gia">Yêu cầu của bạn</h2>
+      <aside className={s.side} aria-labelledby="summary">
+        <h2 id="summary">Yêu cầu của bạn</h2>
         <p className={s.sub}>{tpl?.name}{tones ? ` · ${tones.find((t) => t.id === toneOf(d.template, d.tone))?.name ?? ''}` : ''}</p>
         <ul className={s.quote}>
           {quote.lines.map((l) => <li key={l.name}>{l.name}</li>)}

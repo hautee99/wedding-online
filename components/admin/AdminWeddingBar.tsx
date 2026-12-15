@@ -125,7 +125,7 @@ export const AdminWeddingBar: React.FC<AdminWeddingBarProps> = ({
 
         {/* Mở màn sửa thiệp chính: ảnh, chữ, giờ lễ, mẫu, nhạc, xem trước trực tiếp */}
         <Link
-          href={`/admin/sua/${encodeURIComponent(activeWeddingSlug)}`}
+          href={`/admin/edit/${encodeURIComponent(activeWeddingSlug)}`}
           className="admin-btn admin-btn-outline admin-btn-md"
           aria-disabled={!activeWeddingSlug || undefined}
         >

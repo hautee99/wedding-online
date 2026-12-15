@@ -95,7 +95,7 @@ export async function createRequest(user: ClientUser, raw: unknown, db: Firestor
 const eventLine = (e: OrderEvent) => [eventWhen(e), [e.venue, e.address].filter(Boolean).join(', ')].filter(Boolean).join(' · ') || 'Chưa có';
 
 function requestTelegram(id: string, v: QuickOrderInput, quote: Quote, user: ClientUser): Parameters<typeof notifyTelegram> {
-  const link = `${SITE_URL}/admin?yeu-cau=${id}`;
+  const link = `${SITE_URL}/admin?request=${id}`;
   const tone = toneName(v.template, v.tone);
   const pkg = quote.lines[0]?.name || '';
   const line = (label: string, e: OrderEvent) => (e.date ? `${label}: ${tgEsc(eventLine(e))}` : '');
@@ -116,7 +116,7 @@ function requestTelegram(id: string, v: QuickOrderInput, quote: Quote, user: Cli
 }
 
 function requestMail(id: string, v: QuickOrderInput, quote: Quote, user: ClientUser): [string, string, string] {
-  const link = `${SITE_URL}/admin?yeu-cau=${id}`;
+  const link = `${SITE_URL}/admin?request=${id}`;
   const tone = toneName(v.template, v.tone);
   const subject = `Yêu cầu thiệp mới: ${v.groom.name} & ${v.bride.name} · ${vnDate(v.date)} · ${money(quote.total)}`;
   const rows: [string, string][] = [

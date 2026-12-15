@@ -25,7 +25,7 @@ export async function fetchPreviewHtml(
   p: { groom: string; bride: string; date: string; template: string; tone?: string },
   signal?: AbortSignal,
 ): Promise<string> {
-  const q = new URLSearchParams({ groom: p.groom, bride: p.bride, date: p.date, mau: p.template, ...(p.tone ? { tone: p.tone } : {}) });
+  const q = new URLSearchParams({ groom: p.groom, bride: p.bride, date: p.date, template: p.template, ...(p.tone ? { tone: p.tone } : {}) });
   const res = await fetch(`/api/preview?${q}`, { signal });
   if (!res.ok) throw new Error(`Không dựng được thiệp (${res.status})`);
   const data = (await res.json()) as { html?: unknown };

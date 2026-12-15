@@ -27,28 +27,28 @@ function List() {
   const load = useCallback(() => {
     setLoadError('');
     api<MyWeddingItem[]>('/api/my/weddings').then(setItems, (e) => setLoadError(errorText(e)));
-    api<Req[]>('/api/tao-thiep').then(setReqs, () => setReqs([]));
+    api<Req[]>('/api/requests').then(setReqs, () => setReqs([]));
   }, []);
   useEffect(load, [load]);
 
   return (
     <main className={s.narrow}>
       {items && items.length > 0 && (
-        <section aria-labelledby="cua-minh">
-          <h1 id="cua-minh">Thiệp của mình</h1>
+        <section aria-labelledby="mine">
+          <h1 id="mine">Thiệp của mình</h1>
           <ul className={s.list}>
             {items.map((w) => (
               <li key={w.slug}>
                 <a href={`/w/${w.slug}`} target="_blank" rel="noreferrer"><b>{w.groom} và {w.bride}</b><span>{day(w.date)}</span></a>
-                {user?.isAdmin ? <Link href={`/admin/sua/${w.slug}`}>Sửa</Link> : <a href={`/w/${w.slug}`} target="_blank" rel="noreferrer">Mở thiệp</a>}
+                {user?.isAdmin ? <Link href={`/admin/edit/${w.slug}`}>Sửa</Link> : <a href={`/w/${w.slug}`} target="_blank" rel="noreferrer">Mở thiệp</a>}
               </li>
             ))}
           </ul>
         </section>
       )}
       {reqs.length > 0 && (
-        <section aria-labelledby="yeu-cau">
-          <h2 id="yeu-cau">Yêu cầu đã gửi</h2>
+        <section aria-labelledby="requests">
+          <h2 id="requests">Yêu cầu đã gửi</h2>
           <ul className={s.list}>
             {reqs.map((r) => (
               <li key={r.id}>
@@ -64,11 +64,11 @@ function List() {
       {loadError && (
         <p role="alert" className={s.alert}>{loadError} <button type="button" className={s.text} onClick={load}>Thử lại</button></p>
       )}
-      <section aria-labelledby="lam-thiep">
-        {items?.length ? <h2 id="lam-thiep">Cần sửa hoặc làm thêm thiệp?</h2> : <h1 id="lam-thiep">Thiệp do chúng tôi làm giúp bạn</h1>}
+      <section aria-labelledby="make">
+        {items?.length ? <h2 id="make">Cần sửa hoặc làm thêm thiệp?</h2> : <h1 id="make">Thiệp do chúng tôi làm giúp bạn</h1>}
         <p>Chọn mẫu, điền thông tin và tải ảnh cưới lên ở mục Tạo thiệp nhanh, hoặc nhắn cho chúng tôi. Chúng tôi làm thiệp và gửi lại link cho từng khách.</p>
         <div className={s.acts}>
-          <Link href="/tao-thiep" className={s.dark} style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>Tạo thiệp nhanh</Link>
+          <Link href="/create" className={s.dark} style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}>Tạo thiệp nhanh</Link>
           <ContactLinks primary={s.text} secondary={s.text} />
         </div>
         <p className={s.small}><Link href="/#templates">Xem các mẫu thiệp</Link></p>

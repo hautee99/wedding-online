@@ -33,9 +33,9 @@ export function RequestsTab({ onCount, notify }: { onCount?: (n: number) => void
   }, [onCount]);
   useEffect(load, [load]);
 
-  // Link trong email: /admin?yeu-cau=<id> mở thẳng thẻ yêu cầu đó
+  // Link trong email: /admin?request=<id> (?yeu-cau= là tên cũ) mở thẳng thẻ yêu cầu đó
   useEffect(() => {
-    const id = new URLSearchParams(window.location.search).get('yeu-cau');
+    const id = (() => { const q = new URLSearchParams(window.location.search); return q.get('request') ?? q.get('yeu-cau'); })();
     if (id) { setFocus(id); setFilter('all'); }
   }, []);
   useEffect(() => {
@@ -61,7 +61,7 @@ export function RequestsTab({ onCount, notify }: { onCount?: (n: number) => void
     try {
       const { slug } = await api<{ slug: string }>(`/api/admin/requests/${r.id}/wedding`, 'POST');
       notify?.(`Đã tạo thiệp /${slug}. Đang mở màn sửa thiệp…`);
-      window.location.assign(`/admin/sua/${slug}`);
+      window.location.assign(`/admin/edit/${slug}`);
     } catch (e) {
       notify?.(errorText(e), 'error');
       setBusy('');
@@ -144,7 +144,7 @@ export function RequestsTab({ onCount, notify }: { onCount?: (n: number) => void
               </select>
               {r.weddingSlug ? (
                 <>
-                  <a className={s.act} href={`/admin/sua/${r.weddingSlug}`}><i className="fa-solid fa-pen" aria-hidden="true" /> Sửa thiệp /{r.weddingSlug}</a>
+                  <a className={s.act} href={`/admin/edit/${r.weddingSlug}`}><i className="fa-solid fa-pen" aria-hidden="true" /> Sửa thiệp /{r.weddingSlug}</a>
                   <a className={`${s.act} ${s.ghost}`} href={`/w/${r.weddingSlug}`} target="_blank" rel="noreferrer">Xem thiệp</a>
                 </>
               ) : (

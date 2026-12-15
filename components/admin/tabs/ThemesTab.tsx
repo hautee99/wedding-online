@@ -32,7 +32,7 @@ export const ThemesTab: React.FC<ThemesTabProps> = ({
 
   // Xem trước mẫu bằng bản xem thử ở trang chủ (thiệp dựng trên máy chủ, có chọn tông màu)
   const handlePreviewTheme = (theme: WeddingTheme) => {
-    window.open(`/?mau=${encodeURIComponent(theme.id)}`, '_blank', 'noopener');
+    window.open(`/?template=${encodeURIComponent(theme.id)}`, '_blank', 'noopener');
   };
 
   return (

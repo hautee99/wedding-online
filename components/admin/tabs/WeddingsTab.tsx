@@ -299,7 +299,7 @@ export const WeddingsTab: React.FC<WeddingsTabProps> = ({
                   }}
                 >
                   <Link
-                    href={`/admin/sua/${w.id}`}
+                    href={`/admin/edit/${w.id}`}
                     style={{
                       gridColumn: '1 / -1',
                       background: 'var(--a-primary-bg)',

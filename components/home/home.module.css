@@ -122,15 +122,15 @@
 .how.steps li > span:last-child { color: var(--soft); font-size: 16px; line-height: 1.55; max-width: 24em; }
 
 
-.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 32px; margin: clamp(64px, 9vw, 120px) var(--side) 0; padding: 28px 0 104px; border-top: 1px solid var(--line); font-size: 14px; color: var(--soft); } /* đáy chừa chỗ cho nút Nhắn Zalo nổi */
+.foot { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; margin: clamp(64px, 9vw, 120px) var(--side) 0; padding: 28px 0 104px; border-top: 1px solid var(--line); font-size: 14px; color: var(--soft); } /* đáy chừa chỗ cho nút Nhắn Zalo nổi */
 .footBrand { display: flex; align-items: center; gap: 12px; }
 .footBrand img { width: 32px; height: 32px; border-radius: 8px; }
 .footBrand span { display: flex; flex-direction: column; line-height: 1.35; }
 .footBrand b { font: 400 24px/1 var(--font-brand), 'Great Vibes', cursive; color: #6b1e2b; }
-.made { letter-spacing: .02em; }
+.made { align-self: stretch; display: flex; align-items: center; gap: .3em; padding-left: 24px; border-left: 1px solid var(--line); letter-spacing: .02em; } /* nằm ngay cạnh logo, ngăn bằng vạch mảnh */
 .made b { font-weight: 600; color: var(--accent); }
 /* Điện thoại: menu viên nổi ở đáy màn hình, chừa chỗ để chân trang không bị che */
-@media (max-width: 760px) { .foot { flex-direction: column; align-items: flex-start; padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)); } }
+@media (max-width: 760px) { .made { padding-left: 44px; border-left: 0; } .foot { flex-direction: column; align-items: flex-start; padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)); } }
 .page input { width: 100%; min-width: 0; min-height: 48px; padding: 0; border: 0; border-bottom: 1px solid var(--ink); border-radius: 0; background: transparent; color: var(--ink); font: 400 18px/1.4 var(--font-family-stack); color-scheme: light; }
 .page input::placeholder { color: var(--soft); opacity: 1; }
 .page input:focus-visible { outline: none; box-shadow: 0 2px 0 var(--ink); }
@@ -432,6 +432,7 @@
   .inIcons svg { width: 22px; height: 22px; }
   .page .inCap { font-size: 14px; }
 }
+@media (max-width: 400px) { .pill a { padding: 0 8px; } } /* máy 360px: đủ chỗ cho cả 4 mục menu đáy */
 @media (max-width: 359px) {
   .nav .brand { visibility: hidden; }
   .pill a { padding: 0 8px; font-size: 12px; }

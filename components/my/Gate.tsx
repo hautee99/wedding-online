@@ -49,7 +49,7 @@ export default function Gate({ children, title = 'Đăng nhập để xem thiệ
         </Link>
         {isAuthenticated && (
           <nav aria-label="Tài khoản">
-            <Link href="/thiep-cua-toi">Thiệp của mình</Link>
+            <Link href="/my-weddings">Thiệp của mình</Link>
             <button type="button" className={s.text} onClick={signOut}>Đăng xuất</button>
           </nav>
         )}

@@ -127,9 +127,9 @@ export default function AdminPage() {
   // Tab 5 state: RSVP filter
   const [rsvpFilter, setRsvpFilter] = useState<'all' | 'trai' | 'gai' | 'yes' | 'no'>('all');
 
-  // Link trong email báo yêu cầu mới: /admin?yeu-cau=<id> mở tab Yêu cầu
+  // Link trong email báo yêu cầu mới: /admin?request=<id> mở tab Yêu cầu (?yeu-cau= là tên cũ)
   useEffect(() => {
-    if (isAuthorizedAdmin && new URLSearchParams(window.location.search).get('yeu-cau')) setActiveTab('requests');
+    if (isAuthorizedAdmin && (() => { const q = new URLSearchParams(window.location.search); return q.get('request') ?? q.get('yeu-cau'); })()) setActiveTab('requests');
   }, [isAuthorizedAdmin]);
 
   // Từ nút "Tạo thiệp này" ở trang chủ: mở sẵn hộp tạo thiệp với mẫu, tên và ngày khách vừa xem thử
@@ -137,7 +137,7 @@ export default function AdminPage() {
   useEffect(() => {
     if (!isAuthorizedAdmin) return;
     const q = new URLSearchParams(window.location.search);
-    if (q.get('tao') !== '1') return;
+    if ((q.get('create') ?? q.get('tao')) !== '1') return; // 'tao' là tên cũ, giữ cho link đã gửi
     const theme = q.get('theme');
     const groom = q.get('groom')?.trim().slice(0, 40);
     const bride = q.get('bride')?.trim().slice(0, 40);
@@ -289,7 +289,7 @@ export default function AdminPage() {
       }
       setIsCreateModalOpen(false);
       showToast(`Khởi tạo thiệp cưới /${cleanSlug} thành công! Đang mở màn sửa thiệp…`);
-      window.location.assign(`/admin/sua/${cleanSlug}`);
+      window.location.assign(`/admin/edit/${cleanSlug}`);
     } catch (err) {
       setCreateError(getErrorMessage(err, 'Có lỗi xảy ra khi tạo thiệp cưới.'));
     } finally {

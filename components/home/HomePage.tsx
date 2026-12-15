@@ -43,9 +43,9 @@ export default function HomePage() {
     if (!open) opener.current?.focus({ preventScroll: true });
   }, [open]);
 
-  // Link /?mau=<mẫu> (gửi kèm tin nhắn chọn mẫu qua Zalo) mở thẳng khung xem thử mẫu đó
+  // Link /?template=<mẫu> (gửi kèm tin nhắn chọn mẫu qua Zalo) mở thẳng khung xem thử mẫu đó; ?mau= là tên cũ
   useEffect(() => {
-    const id = new URLSearchParams(window.location.search).get('mau');
+    const id = (() => { const q = new URLSearchParams(window.location.search); return q.get('template') ?? q.get('mau'); })();
     const t = id && HOME_TEMPLATES.find((x) => x.id === id);
     if (t) setOpen(t);
   }, []);
@@ -201,7 +201,7 @@ export default function HomePage() {
 
         <section id="how-it-works" className={`${s.how} ${s.block} ${s.steps}`} aria-labelledby="how-it-works-title">
           <div className={s.stepsHead}>
-            <h2 id="how-it-works-title">Cách làm</h2>
+            <h2 id="how-it-works-title">Hướng dẫn</h2>
             <p>Bốn bước, mọi việc trao đổi qua Zalo. Hai bạn chỉ cần gửi thông tin, phần còn lại để chúng tôi lo.</p>
           </div>
           <ol>

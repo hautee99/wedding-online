@@ -15,7 +15,7 @@ const CACHE = process.env.NODE_ENV === 'production'
 export function GET(req: Request) {
   const q = new URL(req.url).searchParams;
   const get = (k: string) => (q.get(k) || '').slice(0, 40);
-  const html = previewHtml(get('groom'), get('bride'), get('date'), get('mau') || undefined, get('tone') || undefined);
+  const html = previewHtml(get('groom'), get('bride'), get('date'), (get('template') || get('mau')) || undefined, get('tone') || undefined);
   return NextResponse.json(
     { html },
     { headers: { 'Cache-Control': CACHE, 'X-Content-Type-Options': 'nosniff' } },
