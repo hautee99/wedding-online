@@ -271,7 +271,14 @@ export default function HomePage() {
       </main>
 
       <footer className={s.foot}>
-        <p>Thiệp cưới online</p>
+        <div className={s.footBrand}>
+          <img src="/logo.svg" alt="" width={32} height={32} />
+          <span>
+            <b>Foreverlove</b>
+            Thiệp cưới online · © {new Date().getFullYear()}
+          </span>
+        </div>
+        <p className={s.made}>Made by <b>Xuân Hậu</b></p>
       </footer>
 
       <ZaloFloat />

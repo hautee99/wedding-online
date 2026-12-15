@@ -56,6 +56,14 @@ export default function TemplatePreview({ template, list, onPick, onClose }: {
   /** Tông màu đang xem (id trong TEMPLATE_TONES); '' là tông mặc định của mẫu. */
   const [tone, setTone] = useState('');
   const [box, setBox] = useState({ w: 0, h: 0 });
+  /** Phóng to: màn hình máy phủ kín màn hình điện thoại thật, như khách mở link. */
+  const [full, setFull] = useState(false);
+  const zoomBtn = useRef<HTMLButtonElement>(null);
+  const unzoomBtn = useRef<HTMLButtonElement>(null);
+  const zoom = (on: boolean) => {
+    setFull(on);
+    requestAnimationFrame(() => (on ? unzoomBtn : zoomBtn).current?.focus());
+  };
   const first = useRef(true);
   const ready = useRef(false);
   ready.current = status === 'ready';
@@ -248,11 +256,12 @@ export default function TemplatePreview({ template, list, onPick, onClose }: {
   return (
     <dialog
       ref={dialog}
-      className={s.preview}
+      className={`${s.preview}${full ? ` ${s.full}` : ''}`}
       aria-labelledby="try-it"
       onCancel={(e) => {
         e.preventDefault();
-        leave();
+        if (full) zoom(false);
+        else leave();
       }}
       onClose={onClose}
     >
@@ -328,6 +337,12 @@ export default function TemplatePreview({ template, list, onPick, onClose }: {
       <div className={s.phone}>
         <span className={s.pvIsland} aria-hidden="true" />
         <div ref={screen} className={s.screen} aria-busy={status === 'loading'}>
+          {full && (
+            <button ref={unzoomBtn} type="button" className={s.unzoom} onClick={() => zoom(false)}>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /></svg>
+              Thu nhỏ
+            </button>
+          )}
           {html && (
             <iframe
               title={`Thiệp ${template.name} xem thử`}
@@ -364,6 +379,10 @@ export default function TemplatePreview({ template, list, onPick, onClose }: {
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
         </button>
         <span>Xem mẫu khác</span>
+        <button ref={zoomBtn} type="button" className={s.zoomBtn} onClick={() => zoom(true)} aria-label="Phóng to thiệp toàn màn hình">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+          Phóng to
+        </button>
         <button type="button" className={s.round} onClick={() => go(1)} aria-label="Mẫu sau">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
         </button>

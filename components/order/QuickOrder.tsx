@@ -377,14 +377,11 @@ function Form() {
       </div>
 
       <aside className={s.side} aria-labelledby="bao-gia">
-        <h2 id="bao-gia">Báo giá</h2>
+        <h2 id="bao-gia">Yêu cầu của bạn</h2>
         <p className={s.sub}>{tpl?.name}{tones ? ` · ${tones.find((t) => t.id === toneOf(d.template, d.tone))?.name ?? ''}` : ''}</p>
-        <table className={s.quote}>
-          <tbody>
-            {quote.lines.map((l) => <tr key={l.name}><td>{l.name}</td><td>{money(l.price)}</td></tr>)}
-          </tbody>
-          <tfoot><tr><td>Tổng</td><td>{money(quote.total)}</td></tr></tfoot>
-        </table>
+        <ul className={s.quote}>
+          {quote.lines.map((l) => <li key={l.name}>{l.name}</li>)}
+        </ul>
         {formError && <p className={my.error} role="alert" tabIndex={-1} ref={errorBox}>{formError}</p>}
         <button type="submit" className={`${my.dark} ${s.send}`} disabled={sending || uploading} aria-busy={sending}>
           {sending ? 'Đang gửi…' : uploading ? 'Chờ ảnh tải xong…' : 'Gửi yêu cầu'}
