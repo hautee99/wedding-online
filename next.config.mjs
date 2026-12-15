@@ -13,6 +13,8 @@ const nextConfig = {
   },
   async rewrites() {
     return [
+      // Google và trình duyệt cũ tự tìm /favicon.ico; không có thì route [slug] trả về trang HTML. Trả logo PNG ở đây.
+      { source: '/favicon.ico', destination: '/icons/icon-192.png' },
       {
         source: '/photo-library/:file([\\w-]+\\.webp)',
         destination: 'https://assets.chungdoi.com/photo-library/design/:file',
