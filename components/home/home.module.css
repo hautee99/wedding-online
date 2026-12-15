@@ -286,7 +286,8 @@
 /* Nền mờ nằm ở lớp giả: backdrop-filter đặt thẳng lên .nav sẽ biến nó thành khung chứa của phần tử fixed,
    kéo menu đáy màn hình trên điện thoại lên dính vào thanh trên và biến mất khi cuộn */
 .nav::before { content: ''; position: absolute; inset: 0; z-index: -1; opacity: 0; pointer-events: none; transition: opacity .3s; background: color-mix(in srgb, var(--paper) 86%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); box-shadow: 0 1px 0 var(--line); }
-.navSolid::before { opacity: 1; }
+/* Thanh trên luôn trong suốt (bỏ nền mờ khi cuộn): chỉ khung menu giữa giữ nền kính riêng. */
+.navSolid::before { opacity: 0; }
 .nav .brand { justify-self: start; }
 .pill { position: relative; display: flex; padding: 4px; border: 1.5px solid color-mix(in srgb, var(--ink) 14%, transparent); border-radius: 999px; background: rgb(255 255 255 / .35); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .hl { position: absolute; top: 4px; bottom: 4px; left: 4px; width: 0; border-radius: 999px; background: var(--paper); box-shadow: 0 1px 2px rgb(42 36 32 / .12); opacity: 0; transition: left .5s var(--ease), width .5s var(--ease), opacity .2s; }

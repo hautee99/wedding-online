@@ -300,6 +300,10 @@ function Form() {
               </label>
             ))}
           </div>
+          <p className={s.priceNote}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8h.01" /></svg>
+            <span><b>Giá tham khảo.</b> Chúng tôi sẽ liên hệ xác nhận trước khi làm, bạn chưa cần thanh toán bây giờ.</span>
+          </p>
           {EXTRAS.length > 0 && <div className={s.extras}>
             {EXTRAS.map((x) => (
               <label key={x.id} className={s.extra}>
@@ -381,7 +385,6 @@ function Form() {
           </tbody>
           <tfoot><tr><td>Tổng</td><td>{money(quote.total)}</td></tr></tfoot>
         </table>
-        <p className={s.hint}>Giá tham khảo. Chúng tôi gọi xác nhận trước khi làm, chưa cần thanh toán bây giờ.</p>
         {formError && <p className={my.error} role="alert" tabIndex={-1} ref={errorBox}>{formError}</p>}
         <button type="submit" className={`${my.dark} ${s.send}`} disabled={sending || uploading} aria-busy={sending}>
           {sending ? 'Đang gửi…' : uploading ? 'Chờ ảnh tải xong…' : 'Gửi yêu cầu'}

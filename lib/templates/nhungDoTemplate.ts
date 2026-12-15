@@ -287,6 +287,6 @@ export function renderNhungDoHtml(config: WeddingConfig, guestName = 'Quý Khác
     css: CSS,
     body,
     theme: NHUNG_DO_ID,
-    cover: coverGateHtml(v, { color: '#7c151a', script: "'Great Vibes',cursive" }),
+    cover: coverGateHtml(v, { color: '#7c151a', script: "'Great Vibes',cursive", photo: envPhoto, photoAlt: alt }),
   });
 }

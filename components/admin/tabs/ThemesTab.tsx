@@ -4,11 +4,13 @@ import React from 'react';
 import { THEMES_CATALOG } from '@/lib/defaultData';
 import { WeddingConfig, WeddingTheme } from '@/lib/types';
 import { TEMPLATE_TONES, toneOf } from '@/lib/templates/ids';
+import { CustomCssPanel } from '@/components/admin/CustomCssPanel';
 
 export interface ThemesTabProps {
   config: WeddingConfig;
   onSelectTheme: (themeId: string, customHtml?: string, tone?: string) => void;
   onApplyCustomAiHtml?: (html: string, prompt: string) => Promise<void>;
+  onSaveCustomCss?: (css: string) => Promise<void>;
   activeWeddingSlug: string;
 }
 
@@ -16,6 +18,7 @@ export const ThemesTab: React.FC<ThemesTabProps> = ({
   config,
   onSelectTheme,
   onApplyCustomAiHtml,
+  onSaveCustomCss,
 }) => {
   const themesList: WeddingTheme[] = THEMES_CATALOG;
 
@@ -47,6 +50,8 @@ export const ThemesTab: React.FC<ThemesTabProps> = ({
           Bấm &ldquo;Áp Dụng Mẫu Này&rdquo; để gắn mẫu vào thiệp đang chọn.
         </p>
       </div>
+
+      {onSaveCustomCss && <CustomCssPanel config={config} onSave={onSaveCustomCss} />}
 
       <div
         style={{

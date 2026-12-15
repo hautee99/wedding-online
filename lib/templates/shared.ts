@@ -674,6 +674,10 @@ export interface CoverOptions {
   brideFirst?: boolean;
   /** Cỡ chữ tên (px); font nét mảnh cần lớn hơn 26px của bản gốc. */
   size?: number;
+  /** Ảnh cưới hình vuông đầu thẻ bìa; dấu tim nằm ở mép dưới ảnh. */
+  photo?: string;
+  /** Alt cho ảnh bìa. */
+  photoAlt?: string;
 }
 
 /** HTML bìa thiệp; truyền vào documentHtml({ cover }). */
@@ -689,12 +693,13 @@ export function coverGateHtml(v: InviteView, o: CoverOptions): string {
   }).join('');
   const [first, second] = o.brideFirst ? [v.bride, v.groom] : [v.groom, v.bride];
   const style = `--cg:${c};--cg-d:${mix(c, -0.28)};--cg-dd:${mix(c, -0.51)};--cg-l:${mix(c, 0.2)};--cg-s:${o.script};--cg-fs:${o.size ?? 26}px`;
-  return `<div class="cg" data-cover style="${style}">
+  const ph = o.photo ? `<div class="cg-ph">${img(o.photo, o.photoAlt ?? `Ảnh cưới ${v.groom.name} và ${v.bride.name}`, '', true)}</div>` : '';
+  return `<div class="cg${ph ? ' cg--photo' : ''}" data-cover style="${style}">
   <div class="cg-fall" aria-hidden="true">${hearts}</div>
   <div class="cg-frame">
     <span class="cg-seal" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="${HEART_PATH}" fill="#fff"/></svg></span>
     <div class="cg-card">
-      ${COVER_DOODLE('tl')}${COVER_DOODLE('br')}
+      ${ph}${COVER_DOODLE('tl')}${COVER_DOODLE('br')}
       <div class="cg-text">
         <h2 class="cg-names"><span>${first.name}</span><span class="cg-and">&amp;</span><span>${second.name}</span></h2>
         <div class="cg-div" aria-hidden="true"><i></i><span>❦</span><i></i></div>
@@ -745,6 +750,15 @@ const COVER_CSS = `
 .cg-btn:focus-visible{outline:2px solid #fff;outline-offset:3px}
 @keyframes cgShine{0%{left:-100%}50%,100%{left:100%}}
 @media (max-height:560px){.cg-text{padding-top:70px;padding-bottom:20px}}
+/* Bìa có ảnh vuông: ảnh ở đầu thẻ, dấu tim đè mép dưới ảnh, chữ xếp gọn bên dưới */
+.cg--photo .cg-frame{--ph:min(calc(min(310px,100vw - 48px) - 24px),calc(100vh - 470px));height:auto;max-height:calc(100vh - 24px)}
+.cg--photo .cg-card{height:auto;padding:12px 12px 0}
+.cg-ph{position:relative;z-index:2;height:var(--ph);min-height:150px;overflow:hidden;border-radius:4px;box-shadow:0 0 0 1px color-mix(in srgb,var(--cg) 18%,transparent)}
+.cg-ph img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.cg--photo .cg-seal{top:calc(12px + max(var(--ph),150px))}
+.cg--photo .cg-doodle{display:none}
+.cg--photo .cg-text{height:auto;justify-content:flex-start;padding:38px 16px 24px}
+.cg--photo .cg-label{margin-top:10px}
 `;
 
 /** Biểu tượng nét mảnh tự vẽ cho lịch trình. */

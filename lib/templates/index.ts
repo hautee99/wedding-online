@@ -1,4 +1,5 @@
 import 'server-only';
+import { withCustomCss } from '../customCss';
 import type { WeddingConfig } from '../types';
 import { DEFAULT_TEMPLATE_ID, templateIdOf } from './ids';
 import { renderDynamicSongHyHtml } from './songHyV2DoTemplate';
@@ -146,5 +147,5 @@ export const TEMPLATE_RENDERERS: Record<string, Render> = {
 
 /** Dựng HTML thiệp theo mẫu cặp đôi đã chọn. */
 export function renderInvitation(config: WeddingConfig, guestName = 'Quý Khách'): string {
-  return TEMPLATE_RENDERERS[templateIdOf(config.theme)](config, guestName);
+  return withCustomCss(TEMPLATE_RENDERERS[templateIdOf(config.theme)](config, guestName), config.customCss);
 }

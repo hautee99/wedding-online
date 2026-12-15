@@ -563,6 +563,19 @@ export default function AdminPage() {
     }
   };
 
+  // CSS riêng của thiệp đang chọn: '' = xoá (lưu null để xoá trường trên Firestore)
+  const handleSaveCustomCss = async (css: string) => {
+    const updated = { ...config, customCss: css || undefined };
+    try {
+      await saveWeddingConfig(activeWeddingSlug, updated);
+      setConfig(updated);
+      showToast(css ? 'Đã lưu CSS riêng cho thiệp này.' : 'Đã xoá CSS riêng, thiệp về giao diện gốc của mẫu.');
+    } catch (err) {
+      showToast(`Chưa lưu được CSS riêng: ${getErrorMessage(err, 'Thất bại')}`, 'error');
+      throw err;
+    }
+  };
+
   // 3. Image & Lookbook Manager
   const handleUpdateHeroImage = async (key: keyof WeddingConfig['images'], val: string) => {
     const updated = {
@@ -1105,6 +1118,7 @@ export default function AdminPage() {
             config={config}
             onSelectTheme={handleSelectTheme}
             onApplyCustomAiHtml={handleApplyCustomAiHtml}
+            onSaveCustomCss={handleSaveCustomCss}
             activeWeddingSlug={activeWeddingSlug}
           />
         </div>

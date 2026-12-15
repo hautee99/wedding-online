@@ -4,37 +4,43 @@ import { buildView, giftBoxHtml, countdownHtml, documentHtml, HEART_PATH, img, m
 /**
  * Mẫu Vàng Hoạt Hình, dựng lại bố cục mẫu ZenLove "thiep-cuoi-30-pre" (đo ở khổ 375px, cao 6025px):
  * nền vàng bơ #ffd37a, chữ nâu cam #ae620e; khung truyện tranh "WEDDING DAY" với đôi cô dâu chú rể vẽ nét; nhãn
- * 婚禮邀請; lời tâm sự; ảnh tròn GROOM / BRIDE với chữ 囍; ảnh viền vàng; WEDDING INFORMATION; lịch thanh vàng chữ năm
+ * "Thiệp mời cưới"; lời tâm sự; ảnh tròn GROOM / BRIDE với chữ 囍; ảnh viền vàng; WEDDING INFORMATION; lịch thanh vàng chữ năm
  * mờ; bản đồ; liên hệ; WEDDING PROCESS với biểu tượng xe hoa, nhà thờ, nhẫn, ly; đếm ngược ô nâu; RSVP; Wedding Tips;
  * huy hiệu "TO OUR WEDDING".
  * Bản gốc dùng nhân vật hoạt hình có bản quyền; ở đây thay bằng sticker tự vẽ (tim, nhẫn, bánh, pháo giấy).
- * Font: Quicksand giữ đúng bản gốc; Signora → Sofia Sans Extra Condensed, Moon Light → Dancing Script.
+ * Bìa dùng ảnh cưới thật của cặp đôi (ảnh hero) trong khung viền trắng, tên và ngày đặt trên dải tối dưới ảnh.
+ * Font: Quicksand giữ đúng bản gốc; Signora → Barlow Condensed (có đủ dấu tiếng Việt), Moon Light → Dancing Script.
  */
 export const VANG_HOAT_HINH_ID = 'vang-hoat-hinh';
 
-const FONTS = 'family=Quicksand:wght@500;700&family=Sofia+Sans+Extra+Condensed:wght@500;700&family=Dancing+Script:wght@700&family=Noto+Serif+SC:wght@700';
+const FONTS = 'family=Quicksand:wght@500;700&family=Barlow+Condensed:wght@500;600;700&family=Dancing+Script:wght@700&family=Noto+Serif+SC:wght@700';
 
 const CSS = `
-:root{--y:#ffd37a;--o:#e9a304;--br:#ae620e;--q:'Quicksand',sans-serif;--sf:'Sofia Sans Extra Condensed',sans-serif;--ds:'Dancing Script',cursive}
-body{background:#f6c55f;font-family:var(--sf);color:var(--br)}
+:root{--y:#ffe39a;--o:#f2a516;--br:#8a4a10;--cr:#fff8e6;--q:'Quicksand',sans-serif;--sf:'Barlow Condensed',sans-serif;--ds:'Dancing Script',cursive}
+body{background:#fbd36e;font-family:var(--sf);color:var(--br)}
 .page{position:relative;background:var(--y);overflow:hidden}
 .c{text-align:center}
 .st{position:absolute;pointer-events:none}
-.comic{position:relative;height:380px;margin:20px 9px 0;border:3px solid #fff;border-radius:10px;background:repeating-linear-gradient(135deg,#ffe2a3 0 14px,#ffd37a 14px 28px);overflow:hidden}
-.comic svg.cp{position:absolute;left:10px;bottom:0;width:250px;height:340px}
-.comic .wd{position:absolute;top:110px;right:10px;font-family:var(--q);font-weight:700;font-size:26px;line-height:28px;color:#fff;text-align:center;text-shadow:2px 2px 0 var(--o),-2px -2px 0 var(--o),2px -2px 0 var(--o),-2px 2px 0 var(--o)}
-.comic .mt{position:absolute;top:200px;right:20px;font-family:var(--ds);font-size:20px;color:var(--o);line-height:24px;text-align:center}
-.tag{display:block;width:130px;margin:14px auto 0;padding:6px 0;background:#fff;border-radius:10px;font-family:'Noto Serif SC',serif;font-weight:700;font-size:20px;color:var(--br);text-align:center;box-shadow:0 3px 0 var(--o)}
-.txt{font-size:17px;line-height:23px;padding:0 20px;margin-top:24px;font-weight:500}
-.duo{display:grid;grid-template-columns:1fr 50px 1fr;align-items:center;justify-items:center;margin-top:40px}
-.duo .cir{display:block;width:90px;height:90px;border-radius:50%;border:5px solid var(--o);overflow:hidden}
+.comic{position:relative;height:460px;margin:18px 12px 0;border:5px solid #fff;border-radius:22px;background:#e9c98a;overflow:hidden;box-shadow:0 16px 30px -18px rgba(138,74,16,.6)}
+.comic>img,.comic .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.comic::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(60,30,5,0) 38%,rgba(60,30,5,.75) 100%);pointer-events:none}
+.comic .tx{position:absolute;left:0;right:0;bottom:22px;z-index:1;display:grid;justify-items:center;gap:6px;padding:0 16px;text-align:center}
+.comic .wd{font-family:var(--q);font-weight:700;font-size:15px;letter-spacing:.32em;color:#fff;padding:3px 12px;border-radius:999px;background:var(--o)}
+.comic .mt{font-family:var(--ds);font-size:34px;line-height:38px;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.35)}
+.comic .mt i{display:block;font-style:normal;font-size:22px;line-height:24px;color:#ffd77a}
+.comic .dd{font-family:var(--q);font-weight:700;font-size:14px;letter-spacing:.16em;color:#fff4d6}
+.comic .st{z-index:1}
+.tag{display:table;margin:16px auto 0;padding:7px 22px;background:#fff;border-radius:999px;font-family:var(--ds);font-weight:700;font-size:24px;line-height:30px;color:var(--br);text-align:center;box-shadow:0 3px 0 var(--o)}
+.txt{font-size:17px;line-height:24px;padding:0 24px;margin-top:22px;font-weight:500}
+.duo{display:grid;grid-template-columns:1fr 50px 1fr;align-items:start;justify-items:center;margin-top:40px}
+.duo .cir{display:block;width:96px;height:96px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 3px var(--o);overflow:hidden}
 .duo img,.fr img,.sq img,.big img{width:100%;height:100%;object-fit:cover;display:block}
-.duo b{display:inline-block;margin-top:12px;padding:0 10px;background:#fff3d6;font-weight:700;font-size:18px}
-.duo p{font-weight:700;font-size:19.5px}
+.duo b{display:inline-block;margin-top:14px;padding:1px 12px;border-radius:999px;background:#fff;font-family:var(--q);font-weight:700;font-size:12px;letter-spacing:.16em}
+.duo p{margin-top:4px;font-weight:600;font-size:21px}
 .hy{font-family:'Noto Serif SC',serif;font-weight:700;font-size:34px;color:#d23a2a}
 .fr{display:block;border:6px solid var(--o);background:var(--o)}
 .h2{font-family:var(--q);font-weight:700;font-size:24px;letter-spacing:3.75px;line-height:33.6px;margin-top:40px}
-.calw{position:relative;margin:30px 42px 0;background:#fffbef;padding-bottom:10px;overflow:hidden}
+.calw{position:relative;margin:30px 42px 0;border-radius:12px;background:var(--cr);padding-bottom:10px;overflow:hidden}
 .calw .hd{background:var(--o);color:#fff;font-family:Arial,sans-serif;font-size:29px;line-height:40px;padding-left:14px}
 .calw .big2{position:absolute;left:0;right:0;top:90px;text-align:center;font-family:Arial,sans-serif;font-size:100px;color:rgba(233,163,4,.25)}
 .calw .cal{position:relative;z-index:1;gap:0;font-family:Arial,sans-serif;color:#000}
@@ -45,15 +51,15 @@ body{background:#f6c55f;font-family:var(--sf);color:var(--br)}
 .mapw{width:301px;height:180px;margin:16px auto 0;overflow:hidden}
 .mapw .map,.mapw iframe{width:100%;height:100%;border:0;display:block}
 .ct{display:flex;justify-content:space-around;margin-top:20px}
-.ct span{background:#fff3d6;padding:2px 10px;font-weight:500;font-size:18px}
+.ct span{background:#fff;border-radius:999px;padding:2px 10px;font-weight:500;font-size:18px}
 .quote{font-weight:500;font-size:19.5px;margin-top:20px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 10px 0}
-.grid span{height:172px;border:4px solid #704a0b;background:#704a0b}
+.grid span{display:block;height:172px;overflow:hidden;border:4px solid #fff;border-radius:10px;background:#fff;box-shadow:0 6px 14px -10px rgba(138,74,16,.6)}
 .proc{position:relative;height:340px;margin-top:20px}
-.proc p{position:absolute;padding:2px 10px;background:#fff3d6;font-weight:700;font-size:17.25px}
+.proc p{position:absolute;padding:2px 10px;border-radius:6px;background:#fff;font-weight:700;font-size:17.25px}
 .proc svg{position:absolute;width:70px;height:64px}
 .story{font-weight:500;font-size:19.5px;line-height:29.6px;padding:0 12px;margin-top:30px}
-.big{position:relative;display:block;height:430px;margin:40px 20px 0;border:6px solid #fffbef;box-shadow:0 0 0 3px var(--o)}
+.big{position:relative;display:block;height:430px;margin:40px 20px 0;border:6px solid var(--cr);box-shadow:0 0 0 3px var(--o)}
 .big .cd{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:9px}
 .big .cd-cell{display:grid;width:42px;height:43px;align-content:center;background:var(--br);color:#fff;border-radius:7.5px;font-family:var(--q);font-weight:700;font-size:9px;line-height:13px}
 .big .cd-cell b{font-size:14px}
@@ -74,14 +80,6 @@ body{background:#f6c55f;font-family:var(--sf);color:var(--br)}
 const HEART = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART_PATH}" fill="currentColor"/></svg>`;
 const heartSt = (x: number, y: number, s: number, c = '#e5484d', r = 0) => `<svg class="st" viewBox="0 0 24 24" style="top:${y}px;left:${x}px;width:${s}px;height:${s}px;rotate:${r}deg" aria-hidden="true"><path d="${HEART_PATH}" fill="${c}" stroke="#7a3b10" stroke-width="1"/></svg>`;
 const confetti = (x: number, y: number, c: string, r: number) => `<span class="st" style="top:${y}px;left:${x}px;width:12px;height:8px;background:${c};rotate:${r}deg;border-radius:2px"></span>`;
-/** Đôi cô dâu chú rể vẽ nét kiểu truyện tranh. */
-const COUPLE = `<svg class="cp" viewBox="0 0 250 340" aria-hidden="true"><g stroke="#2a1a0a" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">
-<circle cx="80" cy="58" r="22" fill="#fde3cf"/><path d="M58 52c4-20 40-22 46 0-10-6-30-6-46 0z" fill="#2a1a0a"/><path d="M68 62q4 3 8 0M86 62q4 3 8 0M74 72q6 5 12 0" fill="none"/>
-<path d="M56 90h48l10 130H48z" fill="#2c2420"/><path d="M74 90l6 24 6-24" fill="#fff"/><path d="M78 92l2 6 2-6z" fill="#c0392b"/><path d="M50 220l-6 110h24l12-90 10 90h24l-6-110z" fill="#2c2420"/>
-<path d="M104 100c20-20 40-40 56-70" fill="none"/><circle cx="160" cy="30" r="8" fill="#fde3cf"/>
-<circle cx="176" cy="82" r="20" fill="#fde3cf"/><path d="M156 80c-4-28 40-34 42-2 6 30-6 60-6 60" fill="#3a2418"/><path d="M166 86q4 3 8 0M182 86q4 3 8 0M172 96q6 5 12 0" fill="none"/>
-<path d="M150 112c20-10 40-10 56 6l40 216H96z" fill="#fff"/><path d="M152 150c-14 40-30 120-40 186M200 150c10 50 24 120 30 186" fill="none" stroke-width="1.4"/>
-<path d="M120 170c-16 6-20 26-8 34 14 6 26-8 20-24z" fill="#fff4c9"/><circle cx="114" cy="180" r="6" fill="#f7b267"/><circle cx="126" cy="186" r="6" fill="#f28f6b"/></g></svg>`;
 const ICON = {
   car: `<svg viewBox="0 0 70 64" fill="#fff" stroke="#2a1a0a" stroke-width="2.4" stroke-linejoin="round"><path d="M6 46V30l10-14h38l10 14v16z"/><path d="M20 18h30l6 12H14z" fill="#cfe9f7"/><circle cx="20" cy="48" r="7"/><circle cx="50" cy="48" r="7"/><path transform="translate(26 0) scale(.75)" d="${HEART_PATH}" fill="#e5484d"/></svg>`,
   church: `<svg viewBox="0 0 70 64" fill="#fff" stroke="#2a1a0a" stroke-width="2.4" stroke-linejoin="round"><path d="M10 62V34L35 14l25 20v28z"/><path d="M35 2v12M30 7h10"/><path d="M28 62V46h14v16"/><rect x="16" y="38" width="8" height="10"/><rect x="46" y="38" width="8" height="10"/></svg>`,
@@ -96,7 +94,8 @@ export function renderVangHoatHinhHtml(config: WeddingConfig, guestName = 'Quý 
   const q = photoQueue(v, [v.photos.hero, v.photos.groom, v.photos.bride]);
   const groomP = v.photos.groom || q.next();
   const brideP = v.photos.bride || q.next();
-  const p1 = v.photos.hero || q.next();
+  const cover = v.photos.hero || q.next();
+  const p1 = q.next();
   const p2 = q.take(2);
   const grid = q.take(4);
   const big = q.next();
@@ -120,8 +119,8 @@ export function renderVangHoatHinhHtml(config: WeddingConfig, guestName = 'Quý 
 <div class="page">
   ${heartSt(330, 60, 18, '#f39aa6', 20)}${confetti(30, 470, '#f06292', 30)}${confetti(320, 1500, '#e57373', -20)}${confetti(40, 2150, '#f48fb1', 40)}${confetti(300, 3300, '#ef9a9a', -30)}
   <section data-after-open>
-    <div class="comic" data-anim="zoomIn">${COUPLE}<p class="wd">WEDDING<br/>DAY</p><p class="mt">${g.name.charAt(0)}<br/>&amp;<br/>${b.name.charAt(0)}</p>${heartSt(220, 30, 26, '#e5484d', -10)}${heartSt(190, 300, 20, '#f39aa6', 14)}</div>
-    <p class="tag a-wiggle">婚禮邀請</p>
+    <div class="comic" data-anim="zoomIn">${cover ? img(cover, alt, '', true) : ''}<div class="tx"><p class="wd">WEDDING DAY</p><p class="mt">${g.name}<i>&amp;</i>${b.name}</p>${v.hasDate ? `<p class="dd">${v.day} · ${v.month} · ${v.yearStr}</p>` : ''}</div>${heartSt(300, 18, 24, '#e5484d', 12)}</div>
+    <p class="tag a-wiggle">Thiệp mời cưới</p>
   </section>
   <p class="txt c" data-anim="fadeInUp">${v.quote || 'Trước đây tôi cứ nghĩ hôn lễ chỉ là một thông báo chính thức. Giờ đây mới hiểu, đó là dịp hiếm hoi trong đời để gặp gỡ và đoàn tụ. Cảm ơn gia đình và bạn bè đã luôn đồng hành cùng tôi.'}</p>
   <div class="duo"><div class="c" data-anim="fadeInLeft">${groomP ? `<span class="cir">${img(groomP, `Chú rể ${g.name}`)}</span>` : ''}<b>GROOM</b><p>${g.name}</p></div><span class="hy a-pulse" aria-hidden="true">囍</span><div class="c" data-anim="fadeInRight">${brideP ? `<span class="cir">${img(brideP, `Cô dâu ${b.name}`)}</span>` : ''}<b>BRIDE</b><p>${b.name}</p></div></div>

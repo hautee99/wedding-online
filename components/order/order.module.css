@@ -7,6 +7,13 @@
 .num { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: var(--paper); font-size: 15px; font-weight: 600; letter-spacing: 0; }
 .sub { margin: 0; font-size: 14px; color: var(--soft); }
 .hint { margin-top: 8px; font-size: 14px; color: var(--soft); }
+.priceNote {
+  display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; padding: 12px 16px;
+  border-left: 3px solid var(--accent); border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 7%, var(--paper)); color: var(--ink); font-size: 14px; line-height: 1.5;
+}
+.priceNote svg { flex: none; width: 20px; height: 20px; margin-top: 1px; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; }
+.priceNote b { color: var(--accent); font-weight: 600; }
 
 .tpl { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 20px; align-items: start; }
 .tpl img { width: 120px; height: auto; aspect-ratio: 750 / 1624; object-fit: cover; border-radius: 8px; box-shadow: 0 8px 20px -10px rgb(0 0 0 / 0.35); background: var(--color-surface-strong); }
@@ -40,14 +47,20 @@
 
 .pkgs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 28px; }
 .wrap .pkg { position: relative; display: block; margin: 0; padding: 16px 16px 14px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); cursor: pointer; transition: border-color 200ms, box-shadow 200ms; }
-.pkg:hover { border-color: var(--ink); }
-.pkg:has(input:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); background: var(--color-surface-strong); }
-.pkg:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; }
+.pkg:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.pkg:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent), 0 10px 24px -18px color-mix(in srgb, var(--accent) 70%, transparent); background: color-mix(in srgb, var(--accent) 6%, var(--paper)); }
+.pkg:has(input:checked)::after {
+  content: ''; position: absolute; top: 14px; right: 14px; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 14px no-repeat;
+}
+.pkg:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
 .pkg input { position: absolute; opacity: 0; pointer-events: none; }
 .pkgHead { display: flex; flex-direction: column; gap: 2px; }
 .pkgHead b { font-size: 17px; font-weight: 600; }
-.pkgHead span { font-size: 16px; color: var(--color-text-tertiary); font-weight: 600; }
+.pkgHead span { font-size: 16px; color: var(--accent); font-weight: 600; }
 .pkg ul { margin: 10px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.5; color: var(--soft); }
+.pkg li::marker { color: color-mix(in srgb, var(--accent) 60%, var(--soft)); }
+.pkg:has(input:checked) ul { color: var(--ink); }
 .extras { display: grid; gap: 4px; margin-top: 16px; }
 .wrap .extra { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; margin: 0; padding: 8px 0; color: var(--ink); font-size: 15px; cursor: pointer; }
 .extra input { flex: none; width: 18px; height: 18px; margin-top: 3px; accent-color: var(--ink); }

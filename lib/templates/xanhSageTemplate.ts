@@ -16,27 +16,31 @@ const FONTS =
   'family=Poppins:wght@500&family=Quicksand:wght@500&family=Pinyon+Script&family=Imperial+Script&family=Dancing+Script:wght@500&family=Prata&family=Patrick+Hand';
 
 const CSS = `
-:root{--g:#32533c;--sg:#9dbcaa;--cr:#fbf7f2;--wh:#fffbfb;--red:#b80d12;--pp:'Poppins',sans-serif;--q:'Quicksand',sans-serif;--mld:'Pinyon Script',cursive;--is:'Imperial Script',cursive;--ds:'Dancing Script',cursive;--pr:'Prata',serif}
-body{background:#8fae9c;font-family:var(--q);color:var(--g)}
+:root{--g:#2c4a36;--sg:#b7cfbf;--cr:#fffdf8;--gl:#b89b5e;--wh:#fffbfb;--red:#b80d12;--pp:'Poppins',sans-serif;--q:'Quicksand',sans-serif;--mld:'Pinyon Script',cursive;--is:'Imperial Script',cursive;--ds:'Dancing Script',cursive;--pr:'Prata',serif}
+body{background:#a7c2b0;font-family:var(--q);color:var(--g)}
 .page{position:relative;overflow:hidden;background:var(--sg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012' numOctaves='4' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .5 0 0 0 0 .42 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E")}
 .c{text-align:center}
-.arch{position:relative;margin:4px 34px 0;background:var(--cr);border-radius:160px 160px 0 0;padding:36px 0 18px;box-shadow:0 10px 30px -20px rgba(0,0,0,.3)}
+.arch{position:relative;margin:14px 28px 0;background:var(--cr);border-radius:160px 160px 0 0;padding:52px 0 22px;box-shadow:0 18px 36px -24px rgba(28,52,38,.55)}
+.arch::after{content:'';position:absolute;inset:9px 9px 0;border:1px solid var(--gl);border-bottom:0;border-radius:151px 151px 0 0;opacity:.7;pointer-events:none}
 .leaf{position:absolute;pointer-events:none}
-.k{font-family:var(--pp);font-size:12px;text-transform:uppercase}
-.gn{font-family:var(--is);font-size:30px;line-height:40px}
-.t2{font-family:var(--pp);font-size:12.75px;margin-top:8px}
-.nm{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:10px;font-family:var(--is);font-size:30px;line-height:41px}
-.nm svg{width:20px;height:21px}
-.dt{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:12px}
+.k{font-family:var(--pp);font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--gl)}
+.gn{font-family:var(--is);font-size:32px;line-height:44px;margin-top:2px}
+.t2{font-family:var(--pp);font-size:12px;letter-spacing:.08em;margin-top:6px}
+.orn{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px auto 0;width:150px;color:var(--gl)}
+.orn::before,.orn::after{content:'';flex:1;height:1px;background:currentColor;opacity:.6}
+.orn i{width:5px;height:5px;rotate:45deg;background:currentColor}
+.nm{display:flex;flex-direction:column;align-items:center;margin-top:8px;padding:0 18px;font-family:var(--is);font-size:38px;line-height:46px;text-align:center}
+.nm svg{width:24px;height:25px;margin:-2px 0}
+.dt{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin-top:10px;padding:0 10px}
 .dt .s{font-family:var(--is);font-size:22px}
-.dt .m{border-left:3px solid var(--g);border-right:3px solid var(--g);padding:0 10px;font-family:var(--pp);font-size:18px;line-height:27px}
-.dt .m b{display:block;font-family:var(--pr);font-weight:400;font-size:50px;line-height:54px}
-.chibi{display:block;margin:10px auto 0}
-.quote{font-family:var(--mld);font-size:21px;line-height:27.5px;margin-top:8px}
-.msg{font-size:9.75px;line-height:20px;color:var(--wh);padding:0 40px;margin-top:10px;text-align:center}
+.dt .m{border-left:1.5px solid var(--gl);border-right:1.5px solid var(--gl);padding:2px 14px;font-family:var(--pp);font-size:12px;letter-spacing:.12em;text-transform:uppercase;line-height:22px}
+.dt .m b{display:block;font-family:var(--pr);font-weight:400;font-size:46px;line-height:52px;letter-spacing:0}
+.chibi{display:block;margin:12px auto 0}
+.quote{font-family:var(--mld);font-size:19px;line-height:27px;margin-top:6px;padding:0 14px}
+.msg{font-size:13px;line-height:22px;color:var(--g);padding:0 30px;margin-top:22px;text-align:center}
 .door{display:block;width:154px;height:103px;margin:14px auto 0}
 .band{background:var(--g);color:var(--wh);font-family:var(--is);font-size:22px;letter-spacing:2px;line-height:44px;text-align:center;margin-top:8px}
-.fam{position:relative;height:290px;margin-top:10px;color:var(--wh)}
+.fam{position:relative;height:290px;margin-top:10px;color:var(--g)}
 .fam .ph{position:absolute;width:146px;height:236px;border:4px solid #fff;border-radius:73px 73px 0 0;overflow:hidden}
 .fam img,.bigp img,.alb img{width:100%;height:100%;object-fit:cover;display:block}
 .fam h3{position:absolute;font-family:var(--is);font-weight:400;font-size:26px}
@@ -44,14 +48,14 @@ body{background:#8fae9c;font-family:var(--q);color:var(--g)}
 .fam .r{position:absolute;font-family:var(--pr);font-size:17.25px;line-height:23px;width:194px}
 .vc{position:relative;width:252px;background:var(--cr);text-align:center;padding-bottom:16px;box-shadow:0 10px 20px -12px rgba(0,0,0,.35)}
 .vc .top{background:var(--cr);border-radius:126px 126px 0 0;padding-top:12px;margin-top:-34px;font-family:var(--ds);font-size:27px;color:var(--red);line-height:47px}
-.vc .lab{background:#a7c3b2;font-family:var(--mld);font-size:22px;line-height:36px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.08)}
+.vc .lab{background:#c9dccf;font-family:var(--mld);font-size:22px;line-height:36px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.08)}
 .vc .v{font-family:var(--pr);font-size:21px;line-height:37px;margin-top:6px}
 .vc .a{font-size:10.5px;color:#000;padding:0 8px}
 .vc .go{display:inline-block;margin-top:10px;padding:4px 18px;border-radius:999px;background:var(--g);color:var(--wh);font-family:Arial,sans-serif;font-size:14.25px;text-decoration:none;box-shadow:0 4px 8px -4px rgba(0,0,0,.4)}
 .vc .row{display:grid;grid-template-columns:auto auto auto;justify-content:center;align-items:center;gap:6px;margin-top:10px;font-family:var(--pr);font-size:17.25px}
 .vc .row b{font-weight:400;font-size:21px;border-left:2px solid var(--g);border-right:2px solid var(--g);padding:0 6px}
 .vc .l{font-size:10.5px;color:#000;margin-top:4px}
-.gift{position:absolute;width:98px;text-align:center;font-size:10.5px;color:var(--wh);background:none;border:0;padding:0;cursor:pointer;font-family:var(--q)}
+.gift{position:absolute;width:98px;text-align:center;font-size:12px;color:var(--g);background:none;border:0;padding:0;cursor:pointer;font-family:var(--q)}
 .gift svg{display:block;width:86px;height:94px;margin:0 auto}
 .bigp{position:relative;height:561px;margin-top:40px}
 .bigp .cd{position:absolute;top:44px;left:5px;display:grid;gap:20px}
@@ -69,10 +73,11 @@ body{background:#8fae9c;font-family:var(--q);color:var(--g)}
 .rsvp label,.rsvp fieldset{font-size:10.5px}
 .rsvp input[type=text],.rsvp select,.rsvp textarea{padding:7px 9px;font-size:11px;border-color:#9aa;border-radius:4px}
 .rsvp button[type=submit]{background:var(--g);color:#fff;border-radius:4px;font-size:10.5px;font-weight:400;padding:6px}
-.albl{margin:28px 12px 0;background:#a7c3b2;border-radius:4px;font-family:var(--is);font-size:28px;line-height:42px;text-align:center;box-shadow:0 4px 8px -4px rgba(0,0,0,.3)}
+.albl{margin:28px 12px 0;background:#c9dccf;border-radius:4px;font-family:var(--is);font-size:28px;line-height:42px;text-align:center;box-shadow:0 4px 8px -4px rgba(0,0,0,.3)}
 .alb{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:12px 8px 0}
-.alb span{height:156px}
-.alb .s2{grid-column:span 2}.alb .s3{grid-column:span 3;height:230px}.alb .s4{grid-column:span 4;height:290px}
+.alb span{position:relative;min-height:156px;overflow:hidden;border-radius:4px}
+.alb span img{position:absolute;inset:0}
+.alb .s2{grid-column:span 2}.alb .s3{grid-column:span 3;min-height:230px}.alb .s4{grid-column:span 4;min-height:290px}.alb .s6{grid-column:span 6;min-height:260px}
 .note{position:relative;width:300px;margin:40px auto 50px;padding:26px 22px 24px 40px;background:#efe9da;rotate:-6deg;box-shadow:8px 10px 0 -2px #e2dccb,0 10px 20px -10px rgba(0,0,0,.4);font-family:'Patrick Hand',cursive;font-size:14px;line-height:21px;color:#444}
 .note::before{content:"";position:absolute;left:12px;top:10px;bottom:10px;width:10px;background:radial-gradient(circle,#9dbcaa 3px,transparent 3.5px) 0 0/10px 20px repeat-y}
 .gift-list{padding:0 18px}
@@ -131,10 +136,11 @@ export function renderXanhSageHtml(config: WeddingConfig, guestName = 'Quý Khá
     <p class="k c" data-anim="fadeInDown">Trân trọng kính mời</p>
     <p class="gn c" data-anim="zoomIn">${v.guest}</p>
     <p class="t2 c">Tham dự Lễ Thành Hôn</p>
+    <p class="orn" aria-hidden="true"><i></i></p>
     <p class="nm" data-anim="fadeInUp"><span>${b.name}</span>${RINGS}<span>${g.name}</span></p>
     ${v.hasDate ? `<div class="dt c" data-anim="zoomIn"><span class="s">${v.weekday}</span><span class="m">Tháng ${v.month}<b>${v.day}</b>Năm ${v.yearStr}</span><span class="s">${hh(v.time)}</span></div>` : ''}
     <span class="chibi a-float" style="width:90px">${chibiCouple(90, 67)}</span>
-    <p class="quote c" data-anim="fadeInUp">Hôn nhân là chuyện cả đời<br/>Yêu người mình muốn, cưới người mình thương</p>
+    <p class="quote c" data-anim="fadeInUp">Hôn nhân là chuyện cả đời<br/>Yêu người mình muốn,<br/>cưới người mình thương</p>
     <span class="leaf" style="bottom:20px;left:-40px">${EUCA(149, 149)}</span>
   </section>
   <p class="msg" data-anim="fadeInUp">Gửi đến bạn tấm thiệp cưới đầy yêu thương. Những ai nhận được lời mời này đều là những người đặc biệt với bọn mình. Mong bạn và gia đình sẽ đến chung vui, cùng chứng kiến khoảnh khắc hạnh phúc nhất của hai đứa. Cảm ơn vì luôn bên cạnh và yêu thương. Bọn mình rất mong được gặp bạn trong ngày vui này! ❤️</p>
@@ -168,7 +174,7 @@ export function renderXanhSageHtml(config: WeddingConfig, guestName = 'Quý Khá
   ${v.mapEmbed ? `<div style="margin:20px 12px 0;height:180px;overflow:hidden;border-radius:10px">${mapHtml(v).replace('class="map"', 'class="map" style="height:100%"')}</div>` : ''}
   ${big ? `<section class="bigp" data-anim="fadeIn">${img(big, alt)}${countdownHtml(v)}${cal}</section>` : countdownHtml(v)}
   <div class="rsvp-wrap"><div class="rsvp-box" data-anim="fadeInUp">${rsvpHtml(v)}</div><span style="position:absolute;right:20px;bottom:30px">${chibiCouple(80, 60)}</span></div>
-  ${alb.length ? `<p class="albl" data-anim="fadeIn">Album ảnh cưới</p><div class="alb">${alb.map((x, i) => `<span class="${['s2', 's2', 's2', 's4', 's2', 's3', 's3', 's4'][i]}" data-anim="fadeInUp">${img(x, alt)}</span>`).join('')}</div>` : ''}
+  ${alb.length ? `<p class="albl" data-anim="fadeIn">Album ảnh cưới</p><div class="alb">${alb.map((x, i) => `<span class="${['s2', 's2', 's2', 's4', 's2', 's3', 's3', 's6'][i]}" data-anim="fadeInUp">${img(x, alt)}</span>`).join('')}</div>` : ''}
   <div class="note" data-anim="fadeInUp">Cảm ơn bạn vì đã cùng chúng mình lưu giữ khoảnh khắc đẹp nhất trong hành trình yêu thương. Thật hạnh phúc khi được bắt đầu chặng đường mới trong tình yêu, và càng hạnh phúc hơn khi hành trình đó có bạn đồng hành và chứng kiến. Sự hiện diện của bạn làm ngày hôm nay thêm rực rỡ và đáng nhớ.</div>
 </div>`;
 

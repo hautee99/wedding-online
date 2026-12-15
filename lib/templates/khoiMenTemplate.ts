@@ -1,4 +1,5 @@
 import type { WeddingConfig } from '../types';
+import { flora, FLORA_CSS } from './flora';
 import { toneOf } from './ids';
 import { buildView, calendarHtml, countdownHtml, documentHtml, giftsHtml, gsapScripts, HEART_PATH, img, photoQueue, rsvpHtml, svgUrl, type InviteView } from './shared';
 
@@ -267,6 +268,7 @@ export function renderKhoiMenHtml(config: WeddingConfig, guestName = 'Quý Khác
       </div>
     </div>
     <button type="button" class="btn" data-open>${HEART}Mở thiệp</button>
+    ${flora('fl-tl')}${flora('fl-br flip')}
   </div>
 </div>`;
 
@@ -341,7 +343,7 @@ export function renderKhoiMenHtml(config: WeddingConfig, guestName = 'Quý Khác
   return documentHtml({
     title: `${g.name} &amp; ${b.name} - Thiệp cưới`,
     fonts: FONTS,
-    css: `:root{${TONES[tone] ?? TONES['xanh-bien']};--motif:${slabMotif(PAINT[tone] ?? PAINT['xanh-bien'])}}` + CSS,
+    css: `:root{${TONES[tone] ?? TONES['xanh-bien']};--motif:${slabMotif(PAINT[tone] ?? PAINT['xanh-bien'])}}` + CSS + FLORA_CSS + `.stage .fl-tl{top:-14px;left:-36px;--fl-w:150px}.stage .fl-br{bottom:84px;right:-36px;--fl-w:118px}`,
     body,
     theme: KHOI_MEN_ID,
     cover,

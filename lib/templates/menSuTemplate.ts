@@ -1,4 +1,5 @@
 import type { WeddingConfig } from '../types';
+import { flora, FLORA_CSS } from './flora';
 import { toneOf } from './ids';
 import { buildView, calendarHtml, countdownHtml, documentHtml, giftsHtml, gsapScripts, HEART_PATH, img, photoQueue, rsvpHtml, svgUrl, type InviteView } from './shared';
 
@@ -239,6 +240,7 @@ export function renderMenSuHtml(config: WeddingConfig, guestName = 'Quý Khách'
       <p class="cv-guest">Trân trọng kính mời<b>${guest}</b></p>
       <button type="button" class="btn" data-open>${HEART}Mở thiệp</button>
     </div>
+    ${flora('fl-tl')}${flora('fl-br flip')}
   </div>
 </div>`;
 
@@ -324,7 +326,7 @@ export function renderMenSuHtml(config: WeddingConfig, guestName = 'Quý Khách'
   return documentHtml({
     title: `${g.name} &amp; ${b.name} - Thiệp cưới`,
     fonts: FONTS,
-    css: `:root{${tone.vars};--paint:${tone.paint};--tile:${tile(tone.paint)}}` + CSS,
+    css: `:root{${tone.vars};--paint:${tone.paint};--tile:${tile(tone.paint)}}` + CSS + FLORA_CSS + `.stage .fl{--fl-c:var(--paint)}.stage .fl-tl{top:0;left:-38px;--fl-w:146px}.stage .fl-br{bottom:122px;right:-36px;--fl-w:116px}`,
     body,
     theme: MEN_SU_ID,
     cover,

@@ -109,6 +109,8 @@ export interface WeddingConfig {
   musicTitle?: string;
   /** Tông màu của mẫu (xem TEMPLATE_TONES trong lib/templates/ids.ts); thiếu thì dùng tông mặc định. */
   tone?: string;
+  /** CSS riêng của thiệp này (chỉ admin sửa), chèn sau CSS của mẫu nên chỉ đè lên đúng thiệp này. Xem lib/customCss.ts. */
+  customCss?: string;
 }
 
 export interface RsvpEntry {
