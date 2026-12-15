@@ -718,7 +718,7 @@ export const DEFAULT_CONFIG: WeddingConfig = {
     phone: '0988 123 456',
     facebook: 'https://facebook.com',
     bankName: 'MB Bank (Quân Đội)',
-    bankNumber: '0988123456',
+    bankNumber: '68686868',
     bankAccountName: 'NGUYEN MANH DUNG'
   },
   bride: {
@@ -729,7 +729,7 @@ export const DEFAULT_CONFIG: WeddingConfig = {
     phone: '0977 654 321',
     facebook: 'https://facebook.com',
     bankName: 'Techcombank',
-    bankNumber: '1903678910',
+    bankNumber: '68686868',
     bankAccountName: 'LE MAI CHI'
   },
   ceremonyGroom: {

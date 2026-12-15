@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Đăng nhập | Thiệp Cưới Online',
+  title: 'Đăng nhập',
   description: 'Đăng nhập để chỉnh sửa thiệp cưới, tạo link mời hàng loạt, theo dõi khách xác nhận tham dự và đọc lời chúc.',
   robots: {
     index: false,

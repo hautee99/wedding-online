@@ -96,11 +96,16 @@
 .stack:active .top { transform: translateY(-1%) scale(0.99); }
 .page .stack:focus-visible { outline: none; }
 .page .stack:focus-visible .top { outline: 2px solid var(--ink); outline-offset: 4px; }
-.page .meta { margin-top: 14px; padding: 0 6%; align-items: flex-start; }
+.page .meta { margin-top: 14px; padding: 0 6%; flex-direction: column; align-items: flex-start; gap: 10px; } /* nút Xem thử nằm dưới tên để tên không bị xuống dòng */
 .name { display: flex; flex-direction: column; min-width: 0; padding-top: 10px; }
 .name b { font-size: 16px; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; }
 .name span { font-size: 13px; line-height: 1.4; color: var(--soft); }
 .meta .text { flex-shrink: 0; font-size: 14px; }
+/* "Xem thử": nút viên viền hồng, cùng kiểu trên máy tính và điện thoại */
+.page .meta .text { position: relative; justify-content: center; min-height: 34px; padding: 0 16px; border: 1px solid var(--accent); border-radius: 999px; color: var(--accent); font-size: 13px; font-weight: 600; text-decoration: none; transition: background var(--motion-duration-instant), color var(--motion-duration-instant); }
+.page .meta .text:hover, .page .meta .text:active { background: var(--accent); color: var(--paper); }
+.page .meta .text:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.page .meta .text::after { content: ''; position: absolute; inset: -5px -2px; } /* nút nhìn nhỏ nhưng vùng chạm vẫn cao 44px */
 
 .how { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 32px; padding: clamp(72px, 10vw, 150px) var(--side) 0; }
 .how ol { list-style: none; counter-reset: step; }
@@ -220,7 +225,8 @@
   .stack .under[data-j='0'] { transform: translateX(16%) rotate(4deg); }
   .stack .under[data-j='1'] { transform: translateX(-6%) rotate(-3.5deg); }
   .page .meta { padding: 0 2%; }
-  .page .meta .text { display: none; } /* cả xấp đã là nút, bỏ chữ "Xem thử" để tên mẫu không bị xuống dòng */
+  /* Điện thoại: "Xem thử" thành nút viên riêng dưới tên mẫu, đủ to để chạm và không làm tên xuống dòng */
+  .page .meta { flex-direction: column; align-items: stretch; gap: 10px; }
   .how li { grid-template-columns: 24px minmax(0, 1fr); gap: 4px 12px; }
   .how li span { grid-column: 2; }
   .stepsHead { grid-template-columns: minmax(0, 1fr); gap: 12px; }

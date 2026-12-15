@@ -8,55 +8,38 @@ const siteUrl = SITE_URL;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+  // Mặc định cho mọi trang; trang thiệp của từng cặp tự đặt tiêu đề, mô tả và ảnh riêng (lib/shareMeta.ts)
   title: {
-    default: 'Thiệp Cưới Online - Mạnh Dũng & Mai Chi 💍✨',
-    template: '%s | Thiệp Cưới Online',
+    default: 'Foreverlove · Thiệp cưới online',
+    template: '%s | Foreverlove',
   },
   description:
-    'Trân trọng kính mời quý khách đến tham dự lễ thành hôn của Mạnh Dũng & Mai Chi. Thiệp cưới online tương tác, nhạc nền lãng mạn, album ảnh 20 trang và xác nhận tham dự RSVP.',
-  applicationName: 'Thiệp Cưới Online',
-  authors: [{ name: 'Dung Automation', url: 'https://github.com/Dungautomation-dev' }],
-  generator: 'Next.js',
+    'Thiệp cưới online có nhạc, album ảnh, bản đồ, xác nhận tham dự và QR mừng cưới. Gửi link mời ghi tên riêng từng khách qua Zalo, Messenger.',
+  applicationName: 'Foreverlove',
   keywords: [
     'thiệp cưới online',
-    'wedding invitation',
-    'thiệp mừng đám cưới',
-    'thiệp cưới tương tác',
-    'RSVP online',
-    'Mạnh Dũng Mai Chi',
-    'thiệp cưới cao cấp',
+    'thiệp cưới điện tử',
+    'thiệp mời cưới online',
+    'mẫu thiệp cưới đẹp',
+    'thiệp cưới có tên khách',
+    'xác nhận tham dự đám cưới',
+    'QR mừng cưới',
   ],
-  creator: 'Dung Automation',
-  publisher: 'Dung Automation',
+  creator: 'Xuân Hậu',
+  publisher: 'Foreverlove',
   formatDetection: {
     email: false,
     address: true,
     telephone: true,
   },
-  // Favicon và icon iPhone lấy từ app/icon.svg và app/apple-icon.png (logo hai nhẫn)
+  // Favicon và icon iPhone lấy từ app/icon.svg và app/apple-icon.png; ảnh chia sẻ từ app/opengraph-image.tsx
   openGraph: {
-    title: 'Thiệp Cưới Online - Mạnh Dũng & Mai Chi 💍✨',
-    description:
-      'Trân trọng kính mời quý khách đến tham dự lễ thành hôn của chúng mình! Chạm để mở thiệp phong bì sáp và xem thông tin hôn lễ.',
-    url: siteUrl,
-    siteName: 'Thiệp Cưới Online Mạnh Dũng & Mai Chi',
-    images: [
-      {
-        url: '/assets/images/wedding-hero.jpg',
-        width: 1200,
-        height: 630,
-        alt: 'Ảnh Cưới Mạnh Dũng & Mai Chi',
-      },
-    ],
+    siteName: 'Foreverlove',
     locale: 'vi_VN',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Thiệp Cưới Online - Mạnh Dũng & Mai Chi 💍✨',
-    description:
-      'Trân trọng kính mời quý khách đến tham dự lễ thành hôn của chúng mình! Chạm để mở thiệp và xem thông tin hôn lễ.',
-    images: ['/assets/images/wedding-hero.jpg'],
   },
   robots: {
     index: true,

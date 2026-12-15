@@ -145,7 +145,7 @@ export const CeremonyTab: React.FC<CeremonyTabProps> = ({
               <input
                 type="text"
                 className="form-control"
-                placeholder="MB Bank - 0988123456"
+                placeholder="MB Bank - 68686868"
                 value={`${config.groom.bankName} - ${config.groom.bankNumber}`}
                 onChange={(e) => {
                   const parts = e.target.value.split('-');
@@ -227,7 +227,7 @@ export const CeremonyTab: React.FC<CeremonyTabProps> = ({
               <input
                 type="text"
                 className="form-control"
-                placeholder="Techcombank - 1903678910"
+                placeholder="Techcombank - 68686868"
                 value={`${config.bride.bankName} - ${config.bride.bankNumber}`}
                 onChange={(e) => {
                   const parts = e.target.value.split('-');

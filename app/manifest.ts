@@ -2,9 +2,9 @@ import { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'Thiệp Cưới Online - Luxury Wedding Invitation',
-    short_name: 'Thiệp Cưới',
-    description: 'Thiệp cưới online tương tác cao cấp, mở phong bì 3D, album ảnh kỷ niệm và xác nhận tham dự RSVP.',
+    name: 'Foreverlove · Thiệp cưới online',
+    short_name: 'Foreverlove',
+    description: 'Thiệp cưới online có nhạc, album ảnh, bản đồ, xác nhận tham dự và QR mừng cưới.',
     start_url: '/',
     display: 'standalone',
     background_color: '#f5f0e8',
