@@ -45,12 +45,28 @@ export const HOME_TEMPLATES: HomeTemplate[] = [
     pages: [{ src: '/home/khoi-men-trang.jpg?v=4', alt: 'Một trang bên trong thiệp Khối Men' }],
   },
   {
+    id: 'duyen-dang-pastel',
+    name: 'Duyên Dáng Pastel',
+    kind: 'Lãng mạn',
+    note: 'Hồng phấn lãng mạn: bìa gấp đôi có ảnh vòm và dấu sáp hồng tách đôi khi mở, chữ ký Pinyon Script, phong bì hồng hai ảnh polaroid, dải phim chạy, album, lịch tim, sổ lưu bút và hộp quà hồng',
+    cover: '/home/duyen-dang-pastel-bia.jpg',
+    pages: [{ src: '/home/duyen-dang-pastel-trang.jpg', alt: 'Một trang bên trong thiệp Duyên Dáng Pastel' }],
+  },
+  {
     id: 'men-su',
     name: 'Men Sứ',
     kind: 'Sang trọng',
     note: 'Tranh sứ tráng men ốp trên tường gạch men trắng vẽ hoa lam: viền vàng kim, vệt sáng lướt như mặt gương, ảnh cưới trong khung vòm vẽ hoa sen; bên trong là đĩa sứ vành cánh hoa, thẻ sứ trắng, lịch, đếm ngược và album gạch ảnh.',
     cover: '/home/men-su-bia.jpg?v=5',
     pages: [{ src: '/home/men-su-trang.jpg?v=4', alt: 'Một trang bên trong thiệp Men Sứ' }],
+  },
+  {
+    id: 'duyen-dang-blue',
+    name: 'Duyên Dáng Blue',
+    kind: 'Thanh lịch',
+    note: 'Xanh lam trên giấy ngà, hoa mộc lan vẽ nét xanh nhạt: rèm bìa có dấu sáp hai nhẫn, phong bì xanh hai ảnh polaroid, dải phim xanh đậm, lịch tim nhịp đập và chân trang Thank you phủ xanh đêm',
+    cover: '/home/duyen-dang-blue-bia.jpg',
+    pages: [{ src: '/home/duyen-dang-blue-trang.jpg', alt: 'Một trang bên trong thiệp Duyên Dáng Blue' }],
   },
   {
     id: 'lich-to',
@@ -176,14 +192,6 @@ export const HOME_TEMPLATES: HomeTemplate[] = [
     pages: [{ src: '/home/hoa-rum-trang.jpg', alt: 'Một trang bên trong thiệp Hoa Rum' }],
   },
   {
-    id: 'duyen-dang-blue',
-    name: 'Duyên Dáng Blue',
-    kind: 'Thanh lịch',
-    note: 'Xanh lam trên giấy ngà, hoa mộc lan vẽ nét xanh nhạt: rèm bìa có dấu sáp hai nhẫn, phong bì xanh hai ảnh polaroid, dải phim xanh đậm, lịch tim nhịp đập và chân trang Thank you phủ xanh đêm',
-    cover: '/home/duyen-dang-blue-bia.jpg',
-    pages: [{ src: '/home/duyen-dang-blue-trang.jpg', alt: 'Một trang bên trong thiệp Duyên Dáng Blue' }],
-  },
-  {
     id: 'nhung-do',
     name: 'Nhung Đỏ',
     kind: 'Lãng mạn',
@@ -206,14 +214,6 @@ export const HOME_TEMPLATES: HomeTemplate[] = [
     note: 'Xanh chàm và hoa đậu biếc vẽ tay: cổng giấy tự mở, lịch nền chàm tim trắng, thẻ lễ Nhà gái / Nhà trai có nhẫn cưới, Timeline với sóng biển, Our memories ghép ảnh, sổ lưu bút và thẻ mã QR',
     cover: '/home/hoa-dau-biec-bia.jpg',
     pages: [{ src: '/home/hoa-dau-biec-trang.jpg', alt: 'Một trang bên trong thiệp Hoa Đậu Biếc' }],
-  },
-  {
-    id: 'duyen-dang-pastel',
-    name: 'Duyên Dáng Pastel',
-    kind: 'Lãng mạn',
-    note: 'Hồng phấn lãng mạn: bìa gấp đôi có ảnh vòm và dấu sáp hồng tách đôi khi mở, chữ ký Pinyon Script, phong bì hồng hai ảnh polaroid, dải phim chạy, album, lịch tim, sổ lưu bút và hộp quà hồng',
-    cover: '/home/duyen-dang-pastel-bia.jpg',
-    pages: [{ src: '/home/duyen-dang-pastel-trang.jpg', alt: 'Một trang bên trong thiệp Duyên Dáng Pastel' }],
   },
   {
     id: 'song-hy-v2-do',

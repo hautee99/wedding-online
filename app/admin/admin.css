@@ -16,9 +16,9 @@ body.admin-mode,
   --a-line-strong: #cfc8bf;
   /* Màu nhấn: cam đất ấm (5,2:1 với chữ trắng, 4,8:1 trên nền trang) cho nút chính, tab đang chọn, viền focus.
      Chỉ dùng cho hành động; chữ thường giữ màu mực để trang không rối màu. */
-  --a-accent: #c2410c;
-  --a-accent-hover: #9a3412;
-  --a-accent-soft: #fff1e8;
+  --a-accent: #c8325a;            /* hồng son, cùng màu nút trang chủ; chữ trắng 5:1 */
+  --a-accent-hover: #a3284a;
+  --a-accent-soft: #fdeef2;
   --a-primary-bg: var(--a-accent);
   --a-primary-hover: var(--a-accent-hover);
   --a-primary-line: var(--a-accent);

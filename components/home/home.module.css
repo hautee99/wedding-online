@@ -108,6 +108,19 @@
 .how li::before { content: counter(step); color: var(--soft); }
 .how b { font-size: clamp(20px, 2vw, 26px); font-weight: 500; letter-spacing: -0.02em; line-height: 1.25; }
 
+/* Cách làm: bốn bước nằm ngang trên một đường chỉ, mỗi bước một chấm mốc */
+.how.block { grid-template-columns: minmax(0, 1fr); gap: clamp(28px, 3.4vw, 48px); }
+.how.block h2, .how h2:has(+ .faq) { color: var(--accent); }
+.stepsHead { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 32px; align-items: end; }
+.stepsHead p { max-width: 30em; color: var(--soft); font-size: clamp(16px, 1.4vw, 18px); line-height: 1.55; }
+.how.steps ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px clamp(20px, 2.4vw, 40px); }
+.how.steps li { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 32px 0 0; border-top: 1px solid var(--line); }
+.how.steps li::before { content: ''; position: absolute; top: -5px; left: 0; width: 9px; height: 9px; border-radius: 50%; background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.how.steps li:first-child::before { background: var(--accent); }
+.how.steps b { color: var(--accent); }
+.num { font-size: clamp(44px, 4.6vw, 68px); font-weight: 300; line-height: 1; letter-spacing: -0.05em; color: var(--accent); font-variant-numeric: tabular-nums; margin-bottom: 14px; }
+.how.steps li > span:last-child { color: var(--soft); font-size: 16px; line-height: 1.55; max-width: 24em; }
+
 
 .foot { display: flex; justify-content: flex-end; padding: clamp(48px, 7vw, 96px) var(--side) 32px; }
 .page input { width: 100%; min-width: 0; min-height: 48px; padding: 0; border: 0; border-bottom: 1px solid var(--ink); border-radius: 0; background: transparent; color: var(--ink); font: 400 18px/1.4 var(--font-family-stack); color-scheme: light; }
@@ -173,6 +186,7 @@
 
 
 @media (max-width: 1080px) and (min-width: 761px) {
+  .how.steps ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .wall.stacks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
@@ -188,6 +202,15 @@
   .page .meta .text { display: none; } /* cả xấp đã là nút, bỏ chữ "Xem thử" để tên mẫu không bị xuống dòng */
   .how li { grid-template-columns: 24px minmax(0, 1fr); gap: 4px 12px; }
   .how li span { grid-column: 2; }
+  .stepsHead { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  /* Điện thoại: đường chỉ dọc bên trái nối các mốc */
+  .how.steps ol { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .how.steps li { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 4px 14px; padding: 0 0 28px 24px; border-top: 0; border-left: 1px solid var(--line); }
+  .how.steps li:last-child { padding-bottom: 0; border-left-color: transparent; }
+  .how.steps li::before { top: 2px; left: -5px; }
+  .how.steps li > span.num { grid-column: 1; }
+  .how.steps li > span:last-child { grid-column: 2; }
+  .num { font-size: 15px; font-weight: 500; letter-spacing: 0; margin: 0; padding-top: 4px; }
   .preview { padding: 56px 16px 0; }
   .preview[open] { grid-template-columns: minmax(0, 1fr); justify-content: stretch; align-content: start; gap: 20px; }
   .stage { grid-row: 1; gap: 10px; }
@@ -265,9 +288,15 @@
 .page .sub { max-width: 34em; margin-top: 16px; font-size: clamp(16px, 1.4vw, 18px); color: var(--soft); }
 .check { list-style: none; counter-reset: c; }
 .contact .check { margin-top: 24px; }
+.how.block .stepsHead p { max-width: 40em; }
 .check li { display: grid; padding: 14px 0; border-top: 1px solid var(--line); }
 .check li { grid-template-columns: 28px minmax(0, 1fr); gap: 12px; font-size: clamp(17px, 1.6vw, 20px); }
-.check li::before { content: ''; width: 14px; height: 8px; margin-top: 0.45em; border-left: 2px solid var(--ink); border-bottom: 2px solid var(--ink); transform: rotate(-45deg); }
+.check li::before { content: ''; width: 14px; height: 8px; margin-top: 0.45em; border-left: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(-45deg); }
+/* Danh sách hai cột: mỗi dòng một đường chỉ, đủ chỗ để chữ không bị kéo dài cả màn hình */
+.check.cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(24px, 4vw, 64px); }
+.check.cols li { font-size: clamp(16px, 1.4vw, 18px); line-height: 1.5; padding: 18px 0; }
+.contact .check.cols { margin-top: 0; }
+@media (max-width: 760px) { .check.cols { grid-template-columns: minmax(0, 1fr); } }
 .faq details { border-top: 1px solid var(--line); }
 .faq details:last-child { border-bottom: 1px solid var(--line); }
 .faq summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; padding: 12px 0; font-size: clamp(17px, 1.6vw, 20px); cursor: pointer; list-style: none; }

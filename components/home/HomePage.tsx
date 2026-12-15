@@ -199,19 +199,25 @@ export default function HomePage() {
           )}
         </section>
 
-        <section id="how-it-works" className={s.how} aria-labelledby="how-it-works-title">
-          <h2 id="how-it-works-title">Cách làm</h2>
+        <section id="how-it-works" className={`${s.how} ${s.block} ${s.steps}`} aria-labelledby="how-it-works-title">
+          <div className={s.stepsHead}>
+            <h2 id="how-it-works-title">Cách làm</h2>
+            <p>Bốn bước, mọi việc trao đổi qua Zalo. Hai bạn chỉ cần gửi thông tin, phần còn lại để chúng tôi lo.</p>
+          </div>
           <ol>
-            <li><b>Chọn mẫu</b><span>Xem thử với tên hai bạn ngay trên trang này.</span></li>
-            <li><b>Gửi thông tin qua Zalo</b><span>Tên mẫu, ảnh cưới, giờ lễ, địa chỉ, tài khoản mừng cưới.</span></li>
-            <li><b>Xem bản nháp</b><span>Chúng tôi làm thiệp và gửi link để hai bạn xem. Cần sửa gì cứ nhắn, sửa đến khi ưng.</span></li>
-            <li><b>Nhận link cho từng khách</b><span>Gửi danh sách khách mời, chúng tôi gửi lại mỗi người một link có tên riêng.</span></li>
+            <li><span className={s.num} aria-hidden="true">01</span><b>Chọn mẫu</b><span>Xem thử với tên hai bạn ngay trên trang này.</span></li>
+            <li><span className={s.num} aria-hidden="true">02</span><b>Gửi thông tin qua Zalo</b><span>Tên mẫu, ảnh cưới, giờ lễ, địa chỉ, tài khoản mừng cưới.</span></li>
+            <li><span className={s.num} aria-hidden="true">03</span><b>Xem bản nháp</b><span>Chúng tôi làm thiệp và gửi link để hai bạn xem. Cần sửa gì cứ nhắn, sửa đến khi ưng.</span></li>
+            <li><span className={s.num} aria-hidden="true">04</span><b>Nhận link cho từng khách</b><span>Gửi danh sách khách mời, chúng tôi gửi lại mỗi người một link có tên riêng.</span></li>
           </ol>
         </section>
 
-        <section id="prepare" className={s.how} aria-labelledby="prepare-title">
-          <h2 id="prepare-title">Cần chuẩn bị gì</h2>
-          <ul className={s.check}>
+        <section id="prepare" className={`${s.how} ${s.block}`} aria-labelledby="prepare-title">
+          <div className={s.stepsHead}>
+            <h2 id="prepare-title">Cần chuẩn bị gì</h2>
+            <p>Gom sẵn những thứ dưới đây, gửi một lần qua Zalo là chúng tôi bắt tay làm thiệp.</p>
+          </div>
+          <ul className={`${s.check} ${s.cols}`}>
             <li>Tên đầy đủ hai bạn và tên bố mẹ hai bên</li>
             <li>Ngày giờ lễ, tên và địa chỉ nơi tổ chức</li>
             <li>5 đến 20 ảnh cưới. Gửi dạng file để ảnh không bị mờ</li>
@@ -220,11 +226,13 @@ export default function HomePage() {
           </ul>
         </section>
 
-        <section id="contact" className={s.how} aria-labelledby="contact-title">
-          <h2 id="contact-title">Tư vấn và thiết kế<br />thiệp cưới riêng</h2>
-          <div className={s.contact}>
+        <section id="contact" className={`${s.how} ${s.block}`} aria-labelledby="contact-title">
+          <div className={s.stepsHead}>
+            <h2 id="contact-title">Tư vấn và thiết kế<br />thiệp cưới riêng</h2>
             <p>Ngoài các mẫu có sẵn, chúng tôi tư vấn và thiết kế thiệp cưới riêng cho cô dâu chú rể theo yêu cầu. Hai bạn kể về tiệc cưới, chúng tôi gợi ý kiểu thiệp hợp nhất rồi vẽ một mẫu chỉ dành cho hai bạn.</p>
-            <ul className={s.check}>
+          </div>
+          <div className={s.contact}>
+            <ul className={`${s.check} ${s.cols}`}>
               <li>Tư vấn qua Zalo: chọn phong cách, màu sắc, bố cục hợp với tiệc cưới</li>
               <li>Màu sắc và hoa trang trí theo tông tiệc, thiệp giấy hoặc trang phục cưới</li>
               <li>Chữ lồng tên hai bạn, lời mời và câu chuyện tình yêu riêng</li>
