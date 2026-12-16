@@ -105,7 +105,7 @@ export const RsvpTab: React.FC<RsvpTabProps> = ({
           style={{ width: 'auto', padding: '0 16px', borderRadius: 'var(--a-radius-lg)', fontSize: '0.82rem' }}
           onClick={onExportCsv}
         >
-          <i className="fa-solid fa-file-excel" style={{ marginRight: '6px' }} /> Xuất File CSV / Excel
+          <i className="fa-solid fa-file-excel" style={{ marginRight: '6px' }} /> Xuất file Excel
         </button>
       </div>
 

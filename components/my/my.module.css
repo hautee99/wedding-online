@@ -172,16 +172,25 @@
    Nền giấy trung tính, mỗi phần là một thẻ trắng viền 1px bo 6px, ô nhập có khung,
    mục lục dính trên đầu, thanh lưu dính dưới đáy.
    ========================================================================== */
-.page:has(.editor) { background: #f4f1ec; }
+/* Ba bậc màu chữ, cùng giá trị với trang quản trị (app/admin/admin.css):
+   --ink chữ chính, tiêu đề, giá trị đã chọn (16:1) · --e-ink-2 nhãn ô nhập (12:1) · --e-muted gợi ý, chữ phụ (7:1) */
+.page:has(.editor) {
+  --ink: #1f1a17;
+  --e-ink-2: #3d3631;
+  --e-muted: #5e5650;
+  --soft: var(--e-muted);
+  background: #f4f1ec;
+  color: var(--ink);
+}
 .editor {
   --e-card: #ffffff;
   --e-line: #e3ded6;
   --e-line-strong: #c9c1b6;
-  --e-ink-2: #4a423b;
-  --e-muted: #6b625a;
   --e-hover: #eeeae4;
   padding-top: 24px;
 }
+/* Lựa chọn (radio, ô tick) là nội dung, không phải nhãn: dùng chữ chính cho dễ đọc */
+.editor label:has(> input[type='radio']), .editor label:has(> input[type='checkbox']) { color: var(--ink); }
 
 /* Đầu trang: tên cặp đôi, đường dẫn, mẫu và trạng thái lưu */
 .page .edHead h1 { margin: 0 0 6px; font-size: clamp(24px, 2.6vw, 30px); font-weight: 600; letter-spacing: -0.02em; }
@@ -280,13 +289,13 @@
 
 /* Tông màu của mẫu (chỉ mẫu có TEMPLATE_TONES) */
 .tones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-.tonesTitle { width: 100%; margin: 0; font-size: 14px; font-weight: 500; color: var(--e-ink-2, var(--ink)); }
+.tonesTitle { width: 100%; margin: 0; font-size: 14px; font-weight: 500; color: var(--e-ink-2); }
 .page .tone {
   position: relative; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin: 0; padding: 6px 14px 6px 8px;
   border: 1px solid var(--e-line-strong, var(--line)); border-radius: 999px; background: var(--e-card, #fff);
   font-size: 14px; color: var(--ink); cursor: pointer; transition: border-color 200ms, background 200ms;
 }
-.page .tone:hover { border-color: var(--e-ink-2, var(--ink)); }
+.page .tone:hover { border-color: var(--e-ink-2); }
 .page .tone:has(input:checked) { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 .page .tone:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
 .tone input[type='radio'] { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
@@ -303,7 +312,7 @@
 }
 .textHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .editor .textPanel label { margin: 0; font-size: 15px; font-weight: 600; color: var(--ink); }
-.page .textClose { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: -10px -12px -10px 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--e-muted, var(--soft)); cursor: pointer; }
+.page .textClose { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: -10px -12px -10px 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--e-muted); cursor: pointer; }
 .page .textClose:hover { background: var(--e-hover, #eeeae4); color: var(--ink); }
 .page .textClose:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .editor .textPanel textarea { box-sizing: border-box; width: 100%; min-height: 120px; padding: 12px 14px; font-size: 16px; line-height: 1.55; resize: vertical; }

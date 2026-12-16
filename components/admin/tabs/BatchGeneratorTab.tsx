@@ -147,7 +147,7 @@ export const BatchGeneratorTab: React.FC<BatchGeneratorTabProps> = ({
                 style={{ width: 'auto', padding: '0 14px', borderRadius: 'var(--a-radius-lg)', fontSize: '0.8rem' }}
                 onClick={onExportCsv}
               >
-                <i className="fa-solid fa-file-excel" style={{ marginRight: '6px' }} /> Xuất file Excel (CSV)
+                <i className="fa-solid fa-file-excel" style={{ marginRight: '6px' }} /> Xuất file Excel
               </button>
             </div>
           </div>

@@ -19,6 +19,7 @@ import s from './my.module.css';
 import { LAYER_CSS, findPhotos, scrollToPhoto } from './photoLabels';
 import { TextPanel, useTextEditing } from './textEditing';
 import { TemplatePicker } from './TemplatePicker';
+import { downloadXlsx } from '@/lib/xlsx';
 
 const FRAME_W = 375;
 
@@ -934,15 +935,9 @@ function Guests({ slug, url, ready, why }: { slug: string; url: string; ready: b
     }
   };
   const rows = (saved || []).map((g) => ({ ...g, link: guestUrl(origin, slug, g.code) }));
-  const csv = () => {
-    const q = (v: string) => `"${v.replace(/"/g, '""')}"`;
-    const body = ['STT,Tên khách,Mã,Link', ...rows.map((r, i) => [i + 1, q(r.name), q(r.code), q(r.link)].join(','))].join('\n');
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob(['\ufeff' + body], { type: 'text/csv;charset=utf-8' }));
-    a.download = `link-khach-${slug}.csv`;
-    a.click();
-    URL.revokeObjectURL(a.href);
-  };
+  const exportXlsx = () =>
+    downloadXlsx(`link-khach-${slug}`, 'Link khách', [{ title: 'STT', max: 6 }, { title: 'Tên khách', max: 32 }, { title: 'Mã', max: 28 }, { title: 'Link', max: 70, link: true }],
+      rows.map((r, i) => [i + 1, r.name, r.code, r.link]));
 
   return (
     <fieldset id="sec-guests">
@@ -972,7 +967,7 @@ function Guests({ slug, url, ready, why }: { slug: string; url: string; ready: b
             <p><b>Kết quả: {rows.length} khách</b></p>
             <div className={s.acts}>
               <button type="button" className={s.text} onClick={() => copy(rows.map((r) => `${r.name}: ${r.link}`).join('\n'), `Đã chép ${rows.length} link.`)}>Chép tất cả</button>
-              <button type="button" className={s.text} onClick={csv}>Tải file Excel (CSV)</button>
+              <button type="button" className={s.text} onClick={exportXlsx}>Tải file Excel</button>
             </div>
           </div>
           <ol className={s.guests}>

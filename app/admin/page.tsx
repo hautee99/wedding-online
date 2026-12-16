@@ -43,6 +43,7 @@ import { CeremonyTab } from '@/components/admin/tabs/CeremonyTab';
 import { AccountsTab } from '@/components/admin/tabs/AccountsTab';
 import { RequestsTab } from '@/components/admin/tabs/RequestsTab';
 import { getErrorMessage } from '@/lib/errors';
+import { downloadXlsx } from '@/lib/xlsx';
 
 export default function AdminPage() {
   const { user, isAuthenticated, isLoading: isAuthLoading, openAuthModal, openProfileModal, openSocialPicker, logout } = useAuth();
@@ -519,18 +520,13 @@ export default function AdminPage() {
 
   const handleExportBatchCsv = () => {
     if (generatedLinks.length === 0) return;
-    const header = 'Họ và Tên,Mã Slug,Đường Link Mời Thiệp\n';
-    const rows = generatedLinks
-      .map((item) => `"${item.originalName}","${item.slug}","${item.fullUrl}"`)
-      .join('\n');
-    const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `Danh_Sach_Link_${activeWeddingSlug}_${new Date().toISOString().slice(0, 10)}.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
-    showToast('Đã xuất file CSV thành công!');
+    downloadXlsx(
+      `Danh_Sach_Link_${activeWeddingSlug}_${new Date().toISOString().slice(0, 10)}`,
+      'Link khách',
+      [{ title: 'STT', max: 6 }, { title: 'Họ và tên', max: 32 }, { title: 'Mã', max: 28 }, { title: 'Link mời', max: 70, link: true }],
+      generatedLinks.map((item, i) => [i + 1, item.originalName, item.slug, item.fullUrl]),
+    );
+    showToast('Đã xuất file Excel!');
   };
 
   // 2. Theme Selection
@@ -669,23 +665,19 @@ export default function AdminPage() {
 
   const handleExportRsvpCsv = () => {
     if (rsvpList.length === 0) return;
-    const header = 'ID,Họ và Tên,Khách Phía,Trạng Thái,Số Người,Lời Chúc,Thời Gian\n';
-    const rows = rsvpList
-      .map(
-        (item) =>
-          `"${item.id}","${item.name}","${item.side}","${
-            item.attending === 'yes' ? 'Tham dự' : 'Vắng mặt'
-          }","${item.guestsCount}","${item.message.replace(/"/g, '""')}","${item.createdAt}"`
-      )
-      .join('\n');
-    const blob = new Blob(['\uFEFF' + header + rows], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `Danh_Sach_RSVP_${activeWeddingSlug}_${new Date().toISOString().slice(0, 10)}.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
-    showToast('Đã xuất sổ lưu bút CSV!');
+    downloadXlsx(
+      `Danh_Sach_RSVP_${activeWeddingSlug}_${new Date().toISOString().slice(0, 10)}`,
+      'Xác nhận tham dự',
+      [
+        { title: 'STT', max: 6 }, { title: 'Họ và tên', max: 30 }, { title: 'Khách phía', max: 14 }, { title: 'Trạng thái', max: 12 },
+        { title: 'Số người', max: 10 }, { title: 'Lời chúc', max: 60, wrap: true }, { title: 'Thời gian', max: 22 },
+      ],
+      rsvpList.map((item, i) => [
+        i + 1, item.name, item.side, item.attending === 'yes' ? 'Tham dự' : 'Vắng mặt',
+        Number(item.guestsCount) || item.guestsCount || '', item.message || '', item.createdAt || '',
+      ]),
+    );
+    showToast('Đã xuất file Excel!');
   };
 
   // 5. Config Save
