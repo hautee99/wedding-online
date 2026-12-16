@@ -40,7 +40,8 @@ export interface MyWedding {
   /** Ẩn live lời chúc (bong bóng và thanh gửi lời chúc) trên trang thiệp. */
   hideWishChat: boolean;
 }
-export interface MyBank { code: string; number: string; owner: string }
+/** `qr`: ảnh QR tự tải lên; để trống thì thiệp dùng mã VietQR dựng từ số tài khoản. */
+export interface MyBank { code: string; number: string; owner: string; qr: string }
 export interface MyPerson { name: string; fullName: string; father: string; mother: string; role: string }
 
 export const BANKS: Record<string, string> = {
@@ -70,7 +71,7 @@ export function emptyWedding(groom = '', bride = '', date = '', theme = DEFAULT_
   const person = (name: string, role: string): MyPerson => ({ name, fullName: '', father: '', mother: '', role });
   return {
     groom: person(groom, 'Chú rể'), bride: person(bride, 'Cô dâu'), date, time: '17:30', welcomeTime: '', banquetTime: '',
-    venue: '', address: '', mapUrl: '', brideParty: { ...NO_PARTY }, quote: '', schedule: [], hero: '', walk: '', groomPhoto: '', bridePhoto: '', album: [], bank: { code: '', number: '', owner: '' }, bankBride: { code: '', number: '', owner: '' },
+    venue: '', address: '', mapUrl: '', brideParty: { ...NO_PARTY }, quote: '', schedule: [], hero: '', walk: '', groomPhoto: '', bridePhoto: '', album: [], bank: { code: '', number: '', owner: '', qr: '' }, bankBride: { code: '', number: '', owner: '', qr: '' },
     theme: templateIdOf(theme),
     tone: toneOf(theme),
     music: '',
@@ -112,6 +113,7 @@ export function parseMyWedding(raw: unknown, allowPhoto: (src: string) => boolea
       code: typeof b.code === 'string' && Object.hasOwn(BANKS, b.code) ? b.code : '',
       number: str(b.number, 30).replace(/[\s.-]/g, ''),
       owner: str(b.owner, 60),
+      qr: photo(b.qr),
     };
   };
   const value: MyWedding = {
@@ -210,7 +212,7 @@ export function toConfig(w: MyWedding): WeddingConfig {
         bankName: BANKS[b.code] || '',
         accountNumber: b.number,
         accountName: b.owner,
-        qrCode: `https://img.vietqr.io/image/${b.code}-${b.number}-compact2.png?addInfo=Mung%20cuoi&accountName=${encodeURIComponent(b.owner)}`,
+        qrCode: b.qr || `https://img.vietqr.io/image/${b.code}-${b.number}-compact2.png?addInfo=Mung%20cuoi&accountName=${encodeURIComponent(b.owner)}`,
       })),
     music: w.music,
     musicTitle: w.musicTitle,
@@ -233,6 +235,7 @@ export function fromConfig(c: WeddingConfig): MyWedding {
   const bankOf = (a?: (typeof accounts)[number]): MyBank => ({
     code: Object.keys(BANKS).find((k) => BANKS[k] === a?.bankName) || '',
     number: a?.accountNumber || '', owner: a?.accountName || '',
+    qr: a?.qrCode && !a.qrCode.includes('img.vietqr.io') ? a.qrCode : '',
   });
   const v = c.invite;
   return {

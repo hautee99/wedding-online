@@ -149,6 +149,9 @@
 .bankGroup { margin-top: 18px; padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--color-text-primary) 14%, transparent); }
 .bankGroup:first-of-type { margin-top: 12px; }
 .bankTitle { margin: 0 0 2px; font-size: 14px; font-weight: 600; color: var(--color-text-primary); }
+.qrRow { display: flex; gap: 14px; align-items: flex-start; margin-top: 10px; }
+.qrRow img { flex: none; width: 72px; height: 72px; object-fit: contain; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--color-text-primary) 14%, transparent); background: #fff; }
+.qrRow .small { margin: 0; }
 
 /* Chọn đoạn nhạc */
 .clip { margin-top: 18px; padding: 16px 0 4px; border-top: 1px solid var(--line); }
@@ -322,3 +325,38 @@
 .editor .check input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); cursor: pointer; }
 .editor .check input:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .editor .check + .small { margin-top: 0; }
+
+/* Chọn mẫu thiệp có tìm kiếm */
+.tpl { position: relative; display: flex; flex-direction: column; margin-top: 14px; }
+.tplLabel { font-size: 14px; font-weight: 500; color: var(--e-ink-2); }
+.page .tplTrigger {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; margin-top: 6px; padding: 6px 12px 6px 8px;
+  border: 1px solid var(--e-line-strong); border-radius: 6px; background: var(--e-card); color: var(--ink);
+  font: 500 16px/1.3 var(--font-family-stack); text-align: left; cursor: pointer;
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+.page .tplTrigger:hover { border-color: var(--e-ink-2); }
+.page .tplTrigger:focus-visible, .page .tplTrigger[aria-expanded='true'] { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px rgb(42 36 32 / 0.16); }
+.tpl img, .tplNoImg { flex: none; width: 36px; height: 48px; border-radius: 3px; object-fit: cover; background: var(--e-hover); box-shadow: 0 0 0 1px rgb(42 36 32 / 0.08); }
+.tplName { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tplKind { flex: none; font-size: 13px; font-weight: 400; color: var(--e-muted); }
+.tplCaret { flex: none; margin-left: auto; color: var(--e-ink-2); transition: transform 200ms ease; }
+.tplTrigger[aria-expanded='true'] .tplCaret { transform: rotate(180deg); }
+.tplPop {
+  position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 6;
+  padding: 10px; border: 1px solid var(--e-line); border-radius: 8px; background: var(--e-card);
+  box-shadow: 0 14px 34px rgb(42 36 32 / 0.14), 0 2px 6px rgb(42 36 32 / 0.06);
+}
+.page .editor .tplPop input { width: 100%; margin-top: 0; box-sizing: border-box; }
+.page .tplCount { margin: 8px 4px 6px; font-size: 13px; color: var(--e-muted); }
+.tplList { max-height: min(380px, 52vh); margin: 0; padding: 0; overflow-y: auto; overscroll-behavior: contain; list-style: none; }
+.tplList li {
+  display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 4px 10px 4px 4px;
+  border-radius: 6px; font-size: 16px; color: var(--ink); cursor: pointer;
+}
+.tplList li[data-active] { background: var(--e-hover); }
+.tplList li[aria-selected='true'] .tplName { font-weight: 600; }
+.tplTick { flex: none; margin-left: auto; color: var(--accent); }
+.tplList li .tplKind { margin-left: auto; }
+.tplList li .tplKind + .tplTick { margin-left: 4px; }
+@media (prefers-reduced-motion: reduce) { .tplCaret, .page .tplTrigger { transition: none; } }

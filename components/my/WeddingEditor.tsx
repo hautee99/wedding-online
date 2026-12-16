@@ -18,6 +18,7 @@ import { ApiError, api, errorText } from './api';
 import s from './my.module.css';
 import { LAYER_CSS, findPhotos, scrollToPhoto } from './photoLabels';
 import { TextPanel, useTextEditing } from './textEditing';
+import { TemplatePicker } from './TemplatePicker';
 
 const FRAME_W = 375;
 
@@ -307,11 +308,7 @@ function Editor({ slug, base, home, draft, admin = false }: EditorProps) {
 
         <fieldset id="sec-template">
           <legend>Mẫu thiệp</legend>
-          <label>Kiểu thiệp khách sẽ thấy
-            <select value={w.theme} onChange={(e) => set({ theme: e.target.value, tone: toneOf(e.target.value, w.tone) })}>
-              {TEMPLATE_OPTIONS.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-            </select>
-          </label>
+          <TemplatePicker label="Kiểu thiệp khách sẽ thấy" value={w.theme} onChange={(theme) => set({ theme, tone: toneOf(theme, w.tone) })} />
           {TEMPLATE_TONES[w.theme] && (
             <div className={s.tones} role="radiogroup" aria-label="Tông màu thiệp">
               <p className={s.tonesTitle}>Tông màu</p>
@@ -409,6 +406,19 @@ function Editor({ slug, base, home, draft, admin = false }: EditorProps) {
                 <div className={s.two}>
                   {field(`${key}.number`, 'Số tài khoản', b.number, (v) => put({ number: v }), { inputMode: 'numeric', maxLength: 30, autoComplete: 'off' })}
                   {field(`${key}.owner`, 'Chủ tài khoản', b.owner, (v) => put({ owner: v }), { maxLength: 60, autoComplete: 'off' })}
+                </div>
+                <div className={s.qrRow}>
+                  {b.qr && <img src={b.qr} alt={`Ảnh QR đã tải cho ${title.toLowerCase()}`} width={72} height={72} />}
+                  <div>
+                    <p className={s.small}>{b.qr ? 'Thiệp dùng ảnh QR bạn tải lên.' : 'Thiệp tự tạo mã VietQR từ số tài khoản. Có ảnh QR riêng (MoMo, ngân hàng khác) thì tải lên để thay.'}</p>
+                    <div className={s.acts}>
+                      <label className={s.pick}>
+                        {uploading === `qr-${key}` ? 'Đang tải' : b.qr ? 'Đổi ảnh QR' : 'Tải ảnh QR lên'}
+                        <input type="file" accept="image/jpeg,image/png,image/webp" disabled={!!uploading} onChange={(e) => { upload(e.target.files, (src) => setW((v) => (v ? { ...v, [key]: { ...v[key], qr: src } } : v)), `qr-${key}`); e.target.value = ''; }} />
+                      </label>
+                      {b.qr && <button type="button" className={s.text} onClick={() => put({ qr: '' })}>Dùng mã VietQR tự tạo</button>}
+                    </div>
+                  </div>
                 </div>
               </div>
             );
