@@ -461,6 +461,37 @@ function shownNow(el: Element): boolean {
   return true;
 }
 
+/**
+ * Ảnh có đang lộ ra không: lấy vài điểm trên ảnh, xem phần tử nằm trên cùng ở đó.
+ * Ảnh bị lớp khác của thiệp đè kín (như phần trong thiệp nằm dưới màn bìa) thì không gắn nút.
+ * Trang trí sát ảnh (khung, băng dính, chữ đè lên ảnh) cùng nhánh gần với ảnh nên vẫn tính là lộ.
+ */
+function uncovered(el: Element, r: DOMRect, vw: number, vh: number): boolean {
+  const doc = el.ownerDocument;
+  const near = new Set<Element>();
+  for (let e: Element | null = el, i = 0; e && e !== doc.body && i < 5; e = e.parentElement, i++) near.add(e);
+  const left = Math.max(1, r.left), right = Math.min(vw - 1, r.right);
+  const top = Math.max(1, r.top), bottom = Math.min(vh - 1, r.bottom);
+  if (right <= left || bottom <= top) return false;
+  const pts: [number, number][] = [[0.5, 0.5], [0.25, 0.25], [0.75, 0.25], [0.25, 0.75], [0.75, 0.75]];
+  const win = doc.defaultView;
+  // Lớp trong suốt (nút bấm phủ bìa, khung chứa hiệu ứng) không che ảnh: bỏ qua, xét lớp bên dưới
+  const clear = (x: Element) => {
+    if (!win || /^(img|video|canvas|svg|picture|iframe)$/i.test(x.tagName)) return false;
+    const cs = win.getComputedStyle(x);
+    return cs.backgroundImage === 'none' && /^(transparent|rgba\(.*,\s*0\))$/.test(cs.backgroundColor);
+  };
+  return pts.some(([fx, fy]) => {
+    for (const t of doc.elementsFromPoint(left + (right - left) * fx, top + (bottom - top) * fy)) {
+      if (t.closest('#__ed')) continue;
+      if (t === el || el.contains(t) || t.contains(el)) return true;
+      for (let e: Element | null = t; e && e !== doc.body; e = e.parentElement) if (near.has(e)) return true;
+      if (!clear(t)) return false;
+    }
+    return false;
+  });
+}
+
 type SlotId = 'hero' | 'walk' | 'groomPhoto' | 'bridePhoto' | `album-${number}`;
 const noop = () => {};
 type SingleId = 'hero' | 'walk' | 'groomPhoto' | 'bridePhoto';
@@ -706,7 +737,7 @@ function Preview({ w, spot, onUsed, onPick, onSample, onAllSamples, onClose, onT
         const r = f.el.getBoundingClientRect();
         if (r.width < 28 || r.height < 28 || r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) continue;
         // Ảnh đang ẩn (như cảnh phong bì mở của Lá Thư nằm sẵn trong bìa) thì không gắn nút, kẻo nút nổi lên trên bìa
-        if (!shownNow(f.el)) continue;
+        if (!shownNow(f.el) || !uncovered(f.el, r, vw, vh)) continue;
         const on = hot.current.src === f.src && now < hot.current.until;
         want.push({ kind: 'i', on, css: `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px` });
         const x = Math.max(4, Math.min(vw - 120, r.left + 6));
