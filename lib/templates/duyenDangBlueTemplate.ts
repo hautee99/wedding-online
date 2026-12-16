@@ -3,7 +3,7 @@ import { buildView, countdownHtml, documentHtml, giftsHtml, HEART_PATH, img, pho
 import { FALL_CSS, giftBoxSvg, heartFallHtml, initials, MONTHS_EN, monthTable, PAPER, SEAL_RINGS } from './motdoiKit';
 
 /**
- * Mẫu Duyên Dáng Blue, dựng lại 1:1 theo mẫu "Duyên dáng Blue" (graceful-blue) của motdoi.com.vn (đo ở khổ 375px,
+ * Mẫu Mộc Lan Xanh, dựng lại 1:1 theo mẫu "Duyên dáng Blue" (graceful-blue) của motdoi.com.vn (đo ở khổ 375px,
  * cao 8823px). Cùng bố cục với Duyên dáng 04 / Pastel nhưng đổi sang xanh lam #2f628c trên giấy trắng ngà, hoa
  * mộc lan vẽ nét xanh nhạt điểm khắp trang.
  * Bìa: hai tấm rèm giấy xanh nhạt có hoa nét mảnh, mép chỉ xanh đậm và dấu sáp xanh hai nhẫn; chạm để hai tấm rèm

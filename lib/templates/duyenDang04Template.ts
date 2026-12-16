@@ -3,7 +3,7 @@ import { buildView, countdownHtml, documentHtml, giftsHtml, HEART_PATH, img, pho
 import { FALL_CSS, GATE_CSS, gateHtml, giftBoxSvg, heartFallHtml, initials, MONTHS_EN, monthTable, PAPER, SEAL_RINGS } from './motdoiKit';
 
 /**
- * Mẫu Duyên Dáng 04, dựng lại 1:1 theo mẫu "Duyên dáng 04" của motdoi.com.vn (đo ở khổ 375px, cao 8787px):
+ * Mẫu Sáp Vàng, dựng lại 1:1 theo mẫu "Duyên dáng 04" của motdoi.com.vn (đo ở khổ 375px, cao 8787px):
  * bìa gấp đôi giấy ngà có "Save THE DATE" và dấu sáp vàng hai nhẫn, chạm để hai cánh trượt ra; tim hồng rơi;
  * ảnh bìa "We're getting married" chữ viết tay trắng, tên đôi và ngày; vòng chữ lồng; "Đếm ngược ngày về chung một
  * nhà" đếm ngược dạng 93 : 17 : 7 : 28; phong bì có hai ảnh polaroid nghiêng, nhành hoa và dấu sáp; ảnh

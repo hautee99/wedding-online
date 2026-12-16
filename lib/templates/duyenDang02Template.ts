@@ -3,7 +3,7 @@ import { buildView, countdownHtml, documentHtml, giftsHtml, HEART_PATH, img, pho
 import { FALL_CSS, heartFallHtml, MONTHS_EN, PAPER } from './motdoiKit';
 
 /**
- * Mẫu Duyên Dáng 02, dựng lại 1:1 theo mẫu "Graceful 02" của motdoi.com.vn (đo ở khổ 375px, cao 7274px).
+ * Mẫu Sáp Hồng, dựng lại 1:1 theo mẫu "Graceful 02" của motdoi.com.vn (đo ở khổ 375px, cao 7274px).
  * Bìa: nền giấy, thẻ kem bo góc có tên đôi chữ viết tay, "Thân mời Quý vị & Gia đình", dấu sáp hoa hồng, nút
  * "Mở thiệp mời". Trang: ảnh bìa toàn màn hình phủ đỏ rượu, tên đôi và ngày; "Thư mời tham dự lễ cưới"; ảnh dọc;
  * "Two hearts / One soul" với hai thẻ ảnh chú rể, cô dâu; hai họ; nút Nhà gái / Nhà trai đổi lễ; nút Chỉ đường;

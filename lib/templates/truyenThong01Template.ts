@@ -3,7 +3,7 @@ import { buildView, countdownHtml, documentHtml, giftsHtml, img, photoQueue, rsv
 import { FALL_CSS, heartFallHtml } from './motdoiKit';
 
 /**
- * Mẫu Truyền Thống 01, dựng lại 1:1 theo mẫu "Traditional 01" của motdoi.com.vn (đo ở khổ 375px, cao 6592px).
+ * Mẫu Mây Hỷ, dựng lại 1:1 theo mẫu "Traditional 01" của motdoi.com.vn (đo ở khổ 375px, cao 6592px).
  * Bìa: nền đỏ hoa văn mây, ô dấu vuông chữ Hỷ viền vàng, nút "Mở thiệp" vàng; khi mở hai cánh đỏ trượt sang hai bên.
  * Trang: viền chữ Hồi vàng nhạt hai bên; "Thiệp mời", tên đôi chữ viết tay, chữ Hỷ đỏ, hai nút thắt may mắn, giờ và
  * ngày; ảnh khung đỏ; Thân mời; đôi đèn lồng chữ Hỷ; hai họ; tên đôi; ảnh ngang; khung chữ lồng; ba ảnh; nút Nhà gái

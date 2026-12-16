@@ -3,7 +3,7 @@ import { solarToLunar } from '../lunar';
 import { buildView, countdownHtml, documentHtml, giftsHtml, HEART_PATH, img, photoQueue, rsvpHtml } from './shared';
 
 /**
- * Mẫu Ruby Thanh Lịch, dựng lại 1:1 theo mẫu ZenLove "ruby-elegance" (đo ở khổ 375px, cao 4313px):
+ * Mẫu Ruby, dựng lại 1:1 theo mẫu ZenLove "ruby-elegance" (đo ở khổ 375px, cao 4313px):
  * nền trắng, đỏ ruby #8b2635 / #7d1f2a; ảnh bìa; tên viết tay và ngày; dải đỏ có ba ảnh xếp (ảnh giữa cao hơn) cùng
  * lời mời chữ trắng và chữ ký; lời mời in đậm; Nhà trai / Nhà gái có vạch giữa; hai thẻ đỏ bo 15px (tiệc, lễ) với
  * "tháng | ngày lớn | năm" kẻ ngang và nút Xem chỉ đường nhịp đập; ảnh có dải đỏ mờ chứa câu thơ và đếm ngược;

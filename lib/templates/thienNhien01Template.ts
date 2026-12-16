@@ -4,7 +4,7 @@ import type { InviteView } from './shared';
 import { initials } from './motdoiKit';
 
 /**
- * Mẫu Thiên Nhiên 01, dựng lại 1:1 theo mẫu "Thiên nhiên 01" (nature-01) của motdoi.com.vn (đo ở khổ 375px, cao
+ * Mẫu Rừng Xanh, dựng lại 1:1 theo mẫu "Thiên nhiên 01" (nature-01) của motdoi.com.vn (đo ở khổ 375px, cao
  * 6115px): giấy ngà #faf9f6, xanh lá rừng #2a4e30, xanh mạ #a0daa0.
  * Bìa: nền xanh rừng thẫm có lá bay, thẻ trắng bo góc: tim trong vòng tròn, tên đôi chữ viết tay, bó hoa nhỏ giữa
  * hai vạch, "Thân mời Quý vị & Gia đình", lời mời khám phá và nút "Bắt đầu khám phá"; bấm thì thẻ phóng nhẹ, bìa mờ.

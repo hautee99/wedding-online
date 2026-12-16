@@ -2,7 +2,7 @@ import type { WeddingConfig } from '../types';
 import { buildView, countdownHtml, documentHtml, img, mapHtml, photoQueue, rsvpHtml, slideHtml } from './shared';
 
 /**
- * Mẫu Sắc Be Thanh Lịch, dựng lại 1:1 theo mẫu biểu mẫu ZenLove "sac-be-thanh-lich" (đo ở khổ 375px, cao 7925px):
+ * Mẫu Sắc Be, dựng lại 1:1 theo mẫu biểu mẫu ZenLove "sac-be-thanh-lich" (đo ở khổ 375px, cao 7925px):
  * intro 5 giây (ảnh chú rể trượt, ảnh cô dâu phóng to, "LOVE OF LIFE —" rồi "BLESSING BEGINS", SKIP); nền be giấy
  * #f1ece7; "INVITATION FROM US" với Groom / Bride; ảnh vuông; lời mời; Thông tin lễ cưới (giờ, thứ | ngày lớn | tháng,
  * năm, âm lịch); Trân trọng báo tin hai họ; tên đôi Trưởng nam / Út nữ; dải chữ đỏ "JOIN US AS WE CELEBRATE"; ảnh;

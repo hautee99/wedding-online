@@ -3,7 +3,7 @@ import { buildView, countdownHtml, documentHtml, giftsHtml, img, photoQueue, rsv
 import { FALL_CSS, heartFallHtml } from './motdoiKit';
 
 /**
- * Mẫu Duyên Dáng 01, dựng lại 1:1 theo mẫu "Duyên dáng 01" của motdoi.com.vn (đo ở khổ 375px, cao 7370px):
+ * Mẫu Lì Xì Đỏ, dựng lại 1:1 theo mẫu "Duyên dáng 01" của motdoi.com.vn (đo ở khổ 375px, cao 7370px):
  * nền trắng, đỏ mận #690101. Bìa là chính phần đầu trang: "Thiệp Mời Cưới" chữ viết tay, phong bì đỏ dán dấu sáp
  * vàng, chạm vào thì nắp phong bì lật lên, ảnh cưới trồi ra; tên đôi có tim đỏ, ngày cưới kẹp giữa hai chữ Hỷ
  * hồng nhạt. Thẻ treo đỏ đung đưa chữ Hỷ trắng cạnh hai họ và chữ dọc "Thiệp Mời Cưới"; tên đôi chữ viết tay so
