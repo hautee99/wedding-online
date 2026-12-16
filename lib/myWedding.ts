@@ -2,6 +2,7 @@ import type { PartyInfo, WeddingConfig } from './types';
 import { DEFAULT_TEMPLATE_ID, templateIdOf, toneOf } from './templates/ids';
 import { AUDIO_PLAYLIST, MUSIC_NONE } from './music';
 import { clipUrl, parseClip } from './musicClip';
+import { cleanTextEdits, type TextEdit } from './textEdits';
 
 /** Phần thiệp mà cặp đôi được sửa. Dùng chung cho form, bản xem thử và kiểm tra ở máy chủ. */
 export interface MyWedding {
@@ -34,6 +35,10 @@ export interface MyWedding {
   /** Nhạc nền: '' = mặc định của mẫu, 'none' = không nhạc, còn lại là link bài nhạc (xem WeddingConfig.music). */
   music: string;
   musicTitle: string;
+  /** Chữ cứng của mẫu đã viết lại (xem lib/textEdits.ts). */
+  textEdits: TextEdit[];
+  /** Ẩn live lời chúc (bong bóng và thanh gửi lời chúc) trên trang thiệp. */
+  hideWishChat: boolean;
 }
 export interface MyBank { code: string; number: string; owner: string }
 export interface MyPerson { name: string; fullName: string; father: string; mother: string; role: string }
@@ -70,6 +75,8 @@ export function emptyWedding(groom = '', bride = '', date = '', theme = DEFAULT_
     tone: toneOf(theme),
     music: '',
     musicTitle: '',
+    textEdits: [],
+    hideWishChat: false,
   };
 }
 
@@ -136,6 +143,8 @@ export function parseMyWedding(raw: unknown, allowPhoto: (src: string) => boolea
     tone: toneOf(r.theme, r.tone),
     music: musicOf(r.music, allowPhoto),
     musicTitle: str(r.musicTitle, 80),
+    textEdits: cleanTextEdits(r.textEdits),
+    hideWishChat: r.hideWishChat === true,
   };
   if (!value.music || value.music === MUSIC_NONE || PRESET_MUSIC.has(parseClip(value.music).src)) value.musicTitle = '';
   const errors: Record<string, string> = {};
@@ -205,6 +214,8 @@ export function toConfig(w: MyWedding): WeddingConfig {
       })),
     music: w.music,
     musicTitle: w.musicTitle,
+    textEdits: w.textEdits,
+    hideWishChat: w.hideWishChat,
     invite: {
       venue: w.venue, address: w.address, mapUrl: w.mapUrl, welcomeTime: w.welcomeTime, banquetTime: w.banquetTime,
       groomRole: w.groom.role, brideRole: w.bride.role, schedule: w.schedule,
@@ -242,6 +253,8 @@ export function fromConfig(c: WeddingConfig): MyWedding {
     tone: toneOf(c.theme, c.tone),
     music: c.music || '',
     musicTitle: c.musicTitle || '',
+    textEdits: cleanTextEdits(c.textEdits),
+    hideWishChat: c.hideWishChat === true,
   };
 }
 

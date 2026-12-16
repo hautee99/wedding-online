@@ -279,7 +279,7 @@ export function rsvpHtml(v: InviteView, title = 'Xác nhận tham dự'): string
   const opts = Array.from({ length: 10 }, (_, i) => `<option value="${i + 1}">${i + 1} người</option>`).join('');
   return `<form class="rsvp" data-rsvp novalidate>
     <h3>${title}</h3>
-    <label>Họ và tên<input name="name" type="text" autocomplete="name" maxlength="60" placeholder="Nhập tên của bạn" value="${v.guest === 'Quý Khách' || v.guest === 'bạn' ? '' : v.guest}" required /></label>
+    <label>Họ và tên<input name="name" type="text" autocomplete="name" maxlength="60" placeholder="Nhập tên của bạn" value="${v.guest === 'Quý Khách' || v.guest === 'bạn' || v.guest === 'Tên Khách' ? '' : v.guest}" required /></label>
     <fieldset><legend>Bạn là khách của</legend>
       <label class="opt"><input type="radio" name="side" value="Nhà Trai" checked /> Nhà trai</label>
       <label class="opt"><input type="radio" name="side" value="Nhà Gái" /> Nhà gái</label>
@@ -509,6 +509,47 @@ button{cursor:pointer}
   [data-reveal],[data-anim]{opacity:1;transform:none;animation:none!important}
   .fall{display:none}
 }
+`;
+
+/**
+ * Pháo giấy khi khách mở thiệp: phun từ hai góc dưới rồi nổ giữa, như Song Hỷ. Màu lấy từ chính thiệp
+ * (chữ, tiêu đề, nút) trộn với vàng kim và trắng ngà. Thư viện canvas-confetti tải sau khi trang tải xong;
+ * thiệp không có bìa thì bắn ngay khi hiện. Khách bật giảm chuyển động thì không bắn.
+ */
+export const CONFETTI_JS = `
+(function(){
+  var root=document.documentElement;
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var fired=false, wantFire=false;
+  function load(){
+    if(window.confetti||document.getElementById('fx-confetti')) return;
+    var sc=document.createElement('script'); sc.id='fx-confetti'; sc.async=true;
+    sc.src='https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js';
+    sc.onload=function(){ if(wantFire) shoot(); };
+    document.head.appendChild(sc);
+  }
+  function colors(){
+    var out=[], seen={};
+    function add(c){ if(!c||/rgba?\\([^)]*,\\s*0\\)|transparent/.test(c)||seen[c]) return; seen[c]=1; out.push(c); }
+    ['h1','h2','.btn,button','a'].forEach(function(sel){ var el=document.querySelector(sel); if(!el) return; var cs=getComputedStyle(el); add(cs.color); add(cs.backgroundColor); });
+    out=out.slice(0,3);
+    return out.concat(['#d4af37','#f0dc9c','#fffdf8','#f3c6d0']);
+  }
+  function shoot(){
+    if(fired) return;
+    if(typeof window.confetti!=='function'){ wantFire=true; load(); return; }
+    fired=true;
+    var shot={particleCount:60,spread:60,startVelocity:55,ticks:240,gravity:0.9,scalar:0.9,zIndex:10001,colors:colors(),disableForReducedMotion:true};
+    window.confetti(Object.assign({},shot,{angle:60,origin:{x:0,y:0.9}}));
+    window.confetti(Object.assign({},shot,{angle:120,origin:{x:1,y:0.9}}));
+    setTimeout(function(){ window.confetti(Object.assign({},shot,{particleCount:80,spread:100,startVelocity:40,angle:90,origin:{x:0.5,y:0.7}})); },250);
+  }
+  var openAtLoad=root.classList.contains('is-open');
+  window.addEventListener('load',function(){ load(); if(openAtLoad) setTimeout(shoot,500); });
+  if(!openAtLoad&&window.MutationObserver){
+    new MutationObserver(function(m,o){ if(root.classList.contains('is-open')){ o.disconnect(); setTimeout(shoot,300); } }).observe(root,{attributes:true,attributeFilter:['class']});
+  }
+})();
 `;
 
 /** Script chạy trong thiệp: mở phong bì, hiện dần khi cuộn, đếm ngược, gửi xác nhận, sao chép số tài khoản. */
@@ -775,7 +816,7 @@ const TL_ICONS = ['car', 'glasses', 'rings', 'camera', 'heart', 'gift'];
 export const iconFor = (i: number) => ICONS[TL_ICONS[i % TL_ICONS.length]];
 
 /** Khung tài liệu chung cho mọi mẫu dựng bằng hàm. */
-export function documentHtml(opts: { title: string; fonts: string; css: string; body: string; theme: string; noCover?: boolean; cover?: string; scripts?: string }): string {
+export function documentHtml(opts: { title: string; fonts: string; css: string; body: string; theme: string; noCover?: boolean; cover?: string; scripts?: string; confetti?: boolean }): string {
   const fonts = opts.cover ? `${opts.fonts}&family=Lora:wght@300;400;600` : opts.fonts;
   return `<!DOCTYPE html>
 <html lang="vi" data-theme="${opts.theme}"${opts.noCover && !opts.cover ? ' class="is-open"' : ''}>
@@ -792,8 +833,10 @@ export function documentHtml(opts: { title: string; fonts: string; css: string; 
 ${HAND_DEFS}
 ${opts.cover ?? ''}
 ${opts.body}
+<!--text-edits-->
 ${opts.scripts ?? ''}
 <script>${RUNTIME_JS}</script>
+${opts.confetti === false ? '' : `<script>${CONFETTI_JS}</script>`}
 </body>
 </html>`;
 }

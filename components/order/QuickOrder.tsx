@@ -52,6 +52,9 @@ function initialDraft(): Draft {
   const tpl = q.get('template') ?? q.get('mau'); // 'mau' là tên cũ, giữ cho link đã gửi
   if (tpl && TEMPLATES.some((t) => t.tid === tpl)) d.template = tpl;
   if (q.get('tone')) d.tone = q.get('tone') as string;
+  // Từ phần Báo giá ở trang chủ: chọn sẵn gói khách vừa bấm
+  const pk = q.get('package');
+  if (pk && PACKAGES.some((p) => p.id === pk)) d.pkg = pk;
   if (q.get('groom')) d.groom.name = (q.get('groom') as string).slice(0, 40);
   if (q.get('bride')) d.bride.name = (q.get('bride') as string).slice(0, 40);
   if (/^\d{4}-\d{2}-\d{2}$/.test(q.get('date') || '')) d.groomEvent.date = q.get('date') as string;

@@ -7,6 +7,7 @@ import { BANKS, MAX_ALBUM, MAX_SCHEDULE, isSamplePhoto, missing, parseMyWedding,
 import { TEMPLATE_OPTIONS, TEMPLATE_TONES, templateIdOf, toneOf } from '@/lib/templates/ids';
 import { originalPhotos } from '@/lib/templates/samples';
 import { fetchInvitationHtml } from '@/lib/renderClient';
+import { EDITOR_GUEST } from '@/lib/textEdits';
 import { AUDIO_PLAYLIST, MUSIC_NONE } from '@/lib/music';
 import { clipUrl, fromMmss, keepClip, mmss, parseClip } from '@/lib/musicClip';
 import { GUEST_FORMATS, guestNames, guestUrl, type GuestFormat, type GuestLink } from '@/lib/guestLinks';
@@ -16,6 +17,7 @@ import Gate from './Gate';
 import { ApiError, api, errorText } from './api';
 import s from './my.module.css';
 import { LAYER_CSS, findPhotos, scrollToPhoto } from './photoLabels';
+import { TextPanel, useTextEditing } from './textEditing';
 
 const FRAME_W = 375;
 
@@ -381,8 +383,15 @@ function Editor({ slug, base, home, draft, admin = false }: EditorProps) {
         </fieldset>
 
         <fieldset id="sec-gifts">
-          <legend>Lời nhắn và mừng cưới</legend>
-          <label>Câu hai bạn muốn viết<textarea value={w.quote} maxLength={220} rows={3} onChange={(e) => set({ quote: e.target.value })} /></label>
+          <legend>Lời chúc và mừng cưới</legend>
+          {/* Câu hai bạn muốn viết: sửa thẳng trên thiệp (Sửa chữ trên thiệp), giá trị cũ vẫn giữ trong dữ liệu */}
+          <label className={s.check}>
+            <input type="checkbox" checked={!w.hideWishChat} aria-describedby="live-chuc-goi-y" onChange={(e) => set({ hideWishChat: !e.target.checked })} />
+            <span>Live lời chúc trên thiệp</span>
+          </label>
+          <p id="live-chuc-goi-y" className={s.small}>{w.hideWishChat
+            ? 'Đang tắt: khách không thấy và không gửi được lời chúc trên thiệp. Lời chúc đã gửi vẫn được giữ.'
+            : 'Lời chúc của khách nổi lên góc thiệp như bình luận livestream, kèm thanh gửi lời chúc ở dưới. Bỏ chọn để ẩn.'}</p>
           {([['bank', `Tài khoản chú rể${w.groom.name ? ` (${w.groom.name})` : ''}`], ['bankBride', `Tài khoản cô dâu${w.bride.name ? ` (${w.bride.name})` : ''}`]] as const).map(([key, title]) => {
             const b = w[key];
             const put = (patch: Partial<MyBank>) => set({ [key]: { ...b, ...patch } });
@@ -419,7 +428,7 @@ function Editor({ slug, base, home, draft, admin = false }: EditorProps) {
         </div>
       </form>
       <input ref={swapInput} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => { const t = swapSlot.current; if (t) upload(e.target.files, (src) => putSlot(t.id, src), t.label); e.target.value = ''; }} />
-      <Preview w={w} spot={null} onUsed={noop} onPick={(id, label) => { if (uploading) return; swapSlot.current = { id, label }; swapInput.current?.click(); }} onSample={useSample} onAllSamples={useAllSamples} onClose={() => setPeek(false)} />
+      <Preview w={w} spot={null} onUsed={noop} onPick={(id, label) => { if (uploading) return; swapSlot.current = { id, label }; swapInput.current?.click(); }} onSample={useSample} onAllSamples={useAllSamples} onClose={() => setPeek(false)} onTextEdits={(textEdits) => setW((v) => (v ? { ...v, textEdits } : v))} />
     </main>
   );
 }
@@ -577,9 +586,11 @@ interface PreviewProps {
   onSample(id: SlotId, label: string): void;
   onAllSamples(): void;
   onClose(): void;
+  /** Cập nhật danh sách chữ đã sửa trên thiệp. */
+  onTextEdits(edits: MyWedding['textEdits']): void;
 }
 
-function Preview({ w, spot, onUsed, onPick, onSample, onAllSamples, onClose }: PreviewProps) {
+function Preview({ w, spot, onUsed, onPick, onSample, onAllSamples, onClose, onTextEdits }: PreviewProps) {
   const ref = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
   const [html, setHtml] = useState('');
@@ -598,6 +609,7 @@ function Preview({ w, spot, onUsed, onPick, onSample, onAllSamples, onClose }: P
   const ownPhotos = [w.hero, w.walk, w.groomPhoto, w.bridePhoto, ...w.album].some((src) => src && !isSamplePhoto(src));
   const json = useMemo(() => JSON.stringify(w), [w]);
   const tune = usePreviewMusic(w.music);
+  const words = useTextEditing(doc, w.theme, w.textEdits, onTextEdits);
   const model = useMemo(() => previewModel(JSON.parse(json), labels), [json, labels]);
   const names = useMemo(() => new Map([...model.slots].map(([src, s]) => [src, s.label])), [model]);
 
@@ -605,7 +617,8 @@ function Preview({ w, spot, onUsed, onPick, onSample, onAllSamples, onClose }: P
     const ctrl = new AbortController();
     const t = setTimeout(async () => {
       const real: MyWedding = JSON.parse(json);
-      const name = guest.trim() || 'bạn';
+      // Tên khách giả để trình sửa chữ biết chỗ nào là tên khách (lib/textEdits.ts)
+      const name = guest.trim() || EDITOR_GUEST;
       let shown: string;
       let next: string;
       try {
@@ -767,13 +780,16 @@ function Preview({ w, spot, onUsed, onPick, onSample, onAllSamples, onClose }: P
   return (
     <aside className={s.side} aria-label="Xem trước thiệp">
       <button type="button" className={`${s.dark} ${s.onlyPhone}`} onClick={onClose}>Quay lại sửa</button>
-      {(ownPhotos || tune.show) && (
-        <div className={s.toolActs}>
-          {ownPhotos && <button type="button" className={s.text} onClick={onAllSamples}>Dùng ảnh mẫu cho tất cả</button>}
-          {tune.show && <button type="button" className={s.text} onClick={tune.toggle}>{tune.playing ? 'Tắt nhạc' : 'Bật nhạc'}</button>}
-        </div>
-      )}
-      <p className={s.sideHint}>Bấm nút trên ảnh để đổi ảnh đó. Ảnh có nút Thêm ảnh là ảnh mẫu: chưa thay thì khách sẽ thấy ảnh mẫu này.</p>
+      <div className={s.toolActs}>
+        <button type="button" className={s.text} aria-pressed={words.on} onClick={words.toggle}>{words.on ? 'Xong sửa chữ' : 'Sửa chữ trên thiệp'}</button>
+        {words.count > 0 && <button type="button" className={s.text} onClick={words.resetAll}>Về chữ gốc ({words.count})</button>}
+        {ownPhotos && <button type="button" className={s.text} onClick={onAllSamples}>Dùng ảnh mẫu cho tất cả</button>}
+        {tune.show && <button type="button" className={s.text} onClick={tune.toggle}>{tune.playing ? 'Tắt nhạc' : 'Bật nhạc'}</button>}
+      </div>
+      <p className={s.sideHint}>{words.on
+        ? 'Bấm vào đoạn chữ bất kỳ trên thiệp để viết lại. Bấm nút trên thiệp (như Mở thiệp) vẫn dùng được như thường.'
+        : 'Bấm nút trên ảnh để đổi ảnh đó. Ảnh có nút Thêm ảnh là ảnh mẫu: chưa thay thì khách sẽ thấy ảnh mẫu này.'}</p>
+      {words.editing && <TextPanel {...words.panel} />}
       <div className={s.phone}><div ref={ref} className={s.screen}>
         {html && box.w > 0 && (
           <iframe

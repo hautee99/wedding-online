@@ -1,3 +1,4 @@
+import type { TextEdit } from './textEdits';
 export interface WeddingTheme {
   id: string;
   alias: string[];
@@ -111,6 +112,10 @@ export interface WeddingConfig {
   tone?: string;
   /** CSS riêng của thiệp này (chỉ admin sửa), chèn sau CSS của mẫu nên chỉ đè lên đúng thiệp này. Xem lib/customCss.ts. */
   customCss?: string;
+  /** Ẩn live lời chúc (bong bóng lời chúc và thanh gửi lời chúc) trên trang thiệp. Chỉ admin bật. */
+  hideWishChat?: boolean;
+  /** Chữ cứng của mẫu mà cặp đôi viết lại, theo từng mẫu. Xem lib/textEdits.ts. */
+  textEdits?: TextEdit[];
 }
 
 export interface RsvpEntry {

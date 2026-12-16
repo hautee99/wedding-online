@@ -539,5 +539,5 @@ ${heartFallHtml('#e07a88', 12)}
 </div>
 ${JS}`;
 
-  return documentHtml({ title: `${g.name} &amp; ${b.name} - Thiệp cưới`, fonts: FONTS, css: CSS, body, theme: SONG_HY_ID });
+  return documentHtml({ title: `${g.name} &amp; ${b.name} - Thiệp cưới`, fonts: FONTS, css: CSS, body, theme: SONG_HY_ID, confetti: false }); // Song Hỷ đã có dây pháo riêng
 }

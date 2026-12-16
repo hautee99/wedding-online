@@ -205,7 +205,10 @@ export default function HomePage() {
             <p>Bốn bước, mọi việc trao đổi qua Zalo. Hai bạn chỉ cần gửi thông tin, phần còn lại để chúng tôi lo.</p>
           </div>
           <ol>
-            <li><span className={s.num} aria-hidden="true">01</span><b>Chọn mẫu</b><span>Xem thử với tên hai bạn ngay trên trang này.</span></li>
+            <li>
+              <span className={s.num} aria-hidden="true">01</span><b>Chọn mẫu</b><span>Xem thử với tên hai bạn ngay trên trang này.</span>
+              <a className={s.quote} href="/create">Xem báo giá</a>
+            </li>
             <li><span className={s.num} aria-hidden="true">02</span><b>Gửi thông tin qua Zalo</b><span>Tên mẫu, ảnh cưới, giờ lễ, địa chỉ, tài khoản mừng cưới.</span></li>
             <li><span className={s.num} aria-hidden="true">03</span><b>Xem bản nháp</b><span>Chúng tôi làm thiệp và gửi link để hai bạn xem. Cần sửa gì cứ nhắn, sửa đến khi ưng.</span></li>
             <li><span className={s.num} aria-hidden="true">04</span><b>Nhận link cho từng khách</b><span>Gửi danh sách khách mời, chúng tôi gửi lại mỗi người một link có tên riêng.</span></li>

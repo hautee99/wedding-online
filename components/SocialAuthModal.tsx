@@ -121,7 +121,7 @@ export default function SocialAuthModal() {
   };
 
   const handleRedirectToRealOAuth = () => {
-    const returnTo = typeof window !== 'undefined' ? window.location.pathname : '/';
+    const returnTo = typeof window !== 'undefined' ? window.location.pathname + window.location.search : '/'; // giữ cả tham số (mẫu, gói) để đăng nhập xong quay lại đúng chỗ
     const action = isLinking ? 'link' : 'login';
     const userId = currentLoggedInUser?.id || '';
     window.location.href = `/api/auth/${socialPickerProvider}?returnTo=${encodeURIComponent(

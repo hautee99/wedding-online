@@ -5,12 +5,14 @@ import { THEMES_CATALOG } from '@/lib/defaultData';
 import { WeddingConfig, WeddingTheme } from '@/lib/types';
 import { TEMPLATE_TONES, toneOf } from '@/lib/templates/ids';
 import { CustomCssPanel } from '@/components/admin/CustomCssPanel';
+import { WishChatToggle } from '@/components/admin/WishChatToggle';
 
 export interface ThemesTabProps {
   config: WeddingConfig;
   onSelectTheme: (themeId: string, customHtml?: string, tone?: string) => void;
   onApplyCustomAiHtml?: (html: string, prompt: string) => Promise<void>;
   onSaveCustomCss?: (css: string) => Promise<void>;
+  onToggleWishChat?: (hide: boolean) => Promise<void>;
   activeWeddingSlug: string;
 }
 
@@ -19,6 +21,7 @@ export const ThemesTab: React.FC<ThemesTabProps> = ({
   onSelectTheme,
   onApplyCustomAiHtml,
   onSaveCustomCss,
+  onToggleWishChat,
 }) => {
   const themesList: WeddingTheme[] = THEMES_CATALOG;
 
@@ -51,6 +54,7 @@ export const ThemesTab: React.FC<ThemesTabProps> = ({
         </p>
       </div>
 
+      {onToggleWishChat && <WishChatToggle hidden={!!config.hideWishChat} onToggle={onToggleWishChat} />}
       {onSaveCustomCss && <CustomCssPanel config={config} onSave={onSaveCustomCss} />}
 
       <div

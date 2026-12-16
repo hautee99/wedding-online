@@ -45,6 +45,17 @@ export const HOME_TEMPLATES: HomeTemplate[] = [
     pages: [{ src: '/home/khoi-men-trang.jpg?v=4', alt: 'Một trang bên trong thiệp Khối Men' }],
   },
   {
+    id: 'hong-mau-nuoc',
+    name: 'Hồng Màu Nước',
+    kind: 'Lãng mạn',
+    note: 'Bìa giấy trắng loang màu nước có ảnh khung vòm; hoa màu nước hồng phấn, khung ảnh viền hồng, ngày số lớn phập phồng, thẻ vòm địa điểm, album và hộp quà trái tim.',
+    cover: '/home/hong-mau-nuoc-bia.jpg?v=2',
+    pages: [
+      { src: '/home/hong-mau-nuoc-mo.jpg', alt: 'Trang đầu thiệp Hồng Màu Nước khi vừa mở' },
+      { src: '/home/hong-mau-nuoc-trang.jpg', alt: 'Một trang bên trong thiệp Hồng Màu Nước' },
+    ],
+  },
+  {
     id: 'duyen-dang-pastel',
     name: 'Duyên Dáng Pastel',
     kind: 'Lãng mạn',
@@ -489,14 +500,6 @@ export const HOME_TEMPLATES: HomeTemplate[] = [
     pages: [{ src: '/home/nha-co-hy-trang.jpg', alt: 'Một trang bên trong thiệp Nhà Có Hỷ' }],
   },
   {
-    id: 'hong-mau-nuoc',
-    name: 'Hồng Màu Nước',
-    kind: 'Lãng mạn',
-    note: 'Hoa màu nước hồng phấn, khung ảnh viền hồng, ngày số lớn phập phồng, thẻ vòm địa điểm, album và hộp quà trái tim.',
-    cover: '/home/hong-mau-nuoc-bia.jpg',
-    pages: [{ src: '/home/hong-mau-nuoc-trang.jpg', alt: 'Một trang bên trong thiệp Hồng Màu Nước' }],
-  },
-  {
     id: 'hy-ren-do',
     name: 'Hỷ Ren Đỏ',
     kind: 'Truyền thống',
@@ -653,6 +656,7 @@ for (const t of HOME_TEMPLATES) {
  */
 export const FEATURED: { id: string; color: string; img?: string; steps: [string, string, string]; qr?: boolean }[] = [
   { id: 'song-hy-v2-do', color: '#ecc9c3', steps: ['/home/song-hy-cua.jpg', '/home/song-hy-lich.jpg', '/home/song-hy-mung-cuoi.jpg'], qr: true },
+  { id: 'hong-mau-nuoc', color: '#f1dde3', steps: ['/home/hong-mau-nuoc-anh.jpg', '/home/hong-mau-nuoc-lich.jpg', '/home/hong-mau-nuoc-mung-cuoi.jpg'], qr: true },
   { id: 'thu-hy', color: '#efd6d6', steps: ['/home/thu-hy-anh.jpg', '/home/thu-hy-lich.jpg', '/home/thu-hy-mung-cuoi.jpg'], qr: true },
   { id: 'duyen-dang-04', color: '#ece2cf', steps: ['/home/duyen-dang-04-anh.jpg', '/home/duyen-dang-04-lich.jpg', '/home/duyen-dang-04-mung-cuoi.jpg'], qr: true },
   { id: 'duyen-dang-pastel', color: '#f3d9df', steps: ['/home/duyen-dang-pastel-anh.jpg', '/home/duyen-dang-pastel-lich.jpg', '/home/duyen-dang-pastel-mung-cuoi.jpg'], qr: true },

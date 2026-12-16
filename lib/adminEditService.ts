@@ -50,6 +50,8 @@ export async function adminSaveWedding(rawSlug: unknown, raw: unknown, db: Fires
     invite: { ...(old.invite || {}), ...n.invite },
     music: n.music || '',
     musicTitle: n.musicTitle || '',
+    textEdits: n.textEdits || [],
+    hideWishChat: !!n.hideWishChat,
     updatedAt: FieldValue.serverTimestamp(),
   });
   return w;

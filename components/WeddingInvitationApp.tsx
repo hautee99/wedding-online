@@ -171,12 +171,14 @@ export default function WeddingInvitationApp({
         )}
       </div>
 
-      <WishChat
-        weddingId={weddingId}
-        guestName={guestName}
-        groomName={config.groom?.name || 'chú rể'}
-        brideName={config.bride?.name || 'cô dâu'}
-      />
+      {!config.hideWishChat && (
+        <WishChat
+          weddingId={weddingId}
+          guestName={guestName}
+          groomName={config.groom?.name || 'chú rể'}
+          brideName={config.bride?.name || 'cô dâu'}
+        />
+      )}
       {!musicOff && (playlist ? <AudioPlayer key={music} playlist={playlist} autoplayOnOpen /> : <AudioPlayer autoplayOnOpen />)}
     </div>
   );

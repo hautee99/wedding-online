@@ -288,3 +288,37 @@
 .page .tone:has(input:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px; }
 .tone input[type='radio'] { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
 .toneDot { width: 26px; height: 26px; flex: none; border-radius: 50%; border: 1px solid rgba(0, 0, 0, 0.18); }
+
+/* Sửa chữ trên thiệp: ô viết lại nổi bên trái khung điện thoại (máy tính), trượt từ đáy lên (điện thoại) */
+.side { position: sticky; }
+.textPanel {
+  /* bám mép trái khung điện thoại: nửa bề ngang màn hình xem trước (cao × 375/780) + viền 9px + khoảng cách 20px */
+  position: absolute; top: 50%; right: calc(50% + min(700px, 100vh - 170px) * 0.2404 + 29px); z-index: 4; transform: translateY(-50%);
+  box-sizing: border-box; display: flex; flex-direction: column; gap: 10px; width: min(460px, 46vw); max-height: calc(100vh - 64px); overflow: auto;
+  padding: 18px 20px 20px; border: 1px solid var(--e-line-strong, var(--line)); border-radius: 10px; background: var(--e-card, #fff);
+  box-shadow: 0 1px 2px rgb(42 36 32 / 0.08), 0 16px 40px rgb(42 36 32 / 0.16);
+}
+.textHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.editor .textPanel label { margin: 0; font-size: 15px; font-weight: 600; color: var(--ink); }
+.page .textClose { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: -10px -12px -10px 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--e-muted, var(--soft)); cursor: pointer; }
+.page .textClose:hover { background: var(--e-hover, #eeeae4); color: var(--ink); }
+.page .textClose:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.editor .textPanel textarea { box-sizing: border-box; width: 100%; min-height: 120px; padding: 12px 14px; font-size: 16px; line-height: 1.55; resize: vertical; }
+.textPanel .small { margin: 0; }
+.textActs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; }
+.page .textActs .dark { min-height: 44px; padding: 8px 22px; }
+.page .toolActs .text[aria-pressed='true'] { font-weight: 600; }
+@media (max-width: 900px) {
+  .textPanel {
+    position: fixed; top: auto; right: 0; bottom: 0; left: 0; z-index: 7; transform: none; width: auto; max-height: 62dvh;
+    padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); border-width: 1px 0 0; border-radius: 14px 14px 0 0;
+    box-shadow: 0 -12px 32px rgb(42 36 32 / 0.18);
+  }
+  .editor .textPanel textarea { min-height: 96px; }
+}
+
+/* Ô tích một dòng (live lời chúc) */
+.page .editor label.check { display: flex; align-items: center; gap: 12px; min-height: 44px; margin-top: 18px; font-size: 15px; color: var(--ink); cursor: pointer; }
+.editor .check input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.editor .check input:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.editor .check + .small { margin-top: 0; }

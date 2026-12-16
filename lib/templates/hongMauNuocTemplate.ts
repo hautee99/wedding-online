@@ -19,6 +19,40 @@ const FONTS =
 const CSS = `
 :root{--pk:#e9d1d8;--pk2:#f3dfe5;--wine:#631717;--q:'Quicksand',sans-serif;--cg:'Cormorant Garamond',serif;--pf:'Playfair Display',serif;--pin:'Pinyon Script',cursive;--ep:'Ephesis',cursive;--ds:'Dancing Script',cursive;--bm:'Bodoni Moda',serif;--sd:'Mrs Saint Delafield',cursive}
 body{background:#f4eef0;font-family:var(--q);color:#000}
+/* Bìa: tờ giấy trắng loang hoa màu nước hồng, nét tulip hai góc, ảnh khung vòm; bấm "Mở thiệp" thì giấy nhấc lên và mờ đi */
+.hm-cv{position:fixed;inset:0;z-index:70;display:grid;place-items:center;padding:16px;background:#f4eef0;transition:opacity .9s ease .35s,visibility 0s linear 1.25s}
+.is-open .hm-cv{opacity:0;visibility:hidden;pointer-events:none}
+.hm-card{position:relative;width:min(100%,360px);max-height:calc(100svh - 32px);display:flex;flex-direction:column;align-items:center;padding:clamp(22px,4.5svh,40px) 26px clamp(22px,4svh,34px);background:#fff;text-align:center;overflow:hidden;box-shadow:0 1px 2px rgba(99,23,23,.08),0 18px 40px -18px rgba(99,23,23,.28);transition:transform 1s cubic-bezier(.6,0,.3,1),opacity .8s ease}
+.is-open .hm-card{transform:translateY(-6%) scale(.97);opacity:0}
+.hm-card::before{content:"";position:absolute;inset:0;pointer-events:none;background:
+ radial-gradient(90px 70px at 96% 3%,rgba(233,170,190,.6),transparent 70%),radial-gradient(120px 90px at 104% 13%,rgba(240,190,205,.5),transparent 70%),
+ radial-gradient(70px 55px at 84% 9%,rgba(244,200,212,.45),transparent 70%),radial-gradient(110px 90px at -4% 90%,rgba(240,190,205,.55),transparent 70%),
+ radial-gradient(80px 60px at 12% 99%,rgba(236,180,198,.5),transparent 70%),radial-gradient(70px 60px at 2% 78%,rgba(244,205,215,.45),transparent 70%)}
+.hm-card>*{position:relative}
+.hm-card .tulip{position:absolute;top:auto;opacity:.75}
+.hm-card .t1{left:6px;bottom:18px;width:46px;height:100px}
+.hm-card .t2{right:8px;top:14px;width:40px;height:86px;transform:scaleX(-1) rotate(-8deg)}
+.hm-k{font-size:12px;font-weight:700;letter-spacing:.32em;text-transform:uppercase;color:#7a5560}
+.hm-g{margin-top:2px;font-family:var(--ds);font-size:26px;line-height:1.35;color:var(--wine)}
+.hm-std{margin-top:clamp(4px,1.6svh,14px);font-family:var(--sd);font-size:clamp(40px,6.4svh,52px);line-height:1.15}
+.hm-nm{font-family:var(--cg);font-weight:500;font-size:20px;letter-spacing:.06em;text-transform:uppercase;line-height:1.3}
+.hm-nm span{display:inline-block} /* tên dài xuống dòng ở dấu &, không ngắt giữa tên */
+.hm-ph{display:block;width:clamp(120px,22svh,168px);aspect-ratio:3/4;margin-top:clamp(10px,2.2svh,18px);padding:5px;border-radius:999px 999px 6px 6px;background:var(--pk)}
+.hm-ph img{width:100%;height:100%;object-fit:cover;border-radius:999px 999px 3px 3px}
+.hm-dt{display:flex;align-items:center;gap:10px;margin-top:clamp(10px,2svh,16px);font-family:var(--bm);font-size:22px;letter-spacing:.04em}
+.hm-dt i{width:1px;height:20px;background:#000}
+.hm-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;margin-top:clamp(14px,3svh,26px);padding:0 30px;border:0;border-radius:999px;background:var(--wine);color:#fff;font-family:var(--q);font-size:16px;font-weight:700;letter-spacing:.08em;box-shadow:0 0 0 0 rgba(99,23,23,.35);animation:hmRing 2.4s ease-out 1.2s infinite;transition:background .2s}
+.hm-btn:hover{background:#7d2222}
+.hm-btn:active{background:#4c1010}
+.hm-btn:focus-visible{outline:2px solid var(--wine);outline-offset:4px}
+.hm-btn svg{width:16px;height:16px}
+.hm-card>.hm-k,.hm-card>.hm-g{animation:hmUp .9s ease .15s both}
+.hm-card>.hm-std,.hm-card>.hm-nm{animation:hmUp .9s ease .35s both}
+.hm-card>.hm-ph,.hm-card>.hm-dt{animation:hmUp .9s ease .55s both}
+@keyframes hmUp{from{opacity:0;transform:translateY(12px)}}
+@keyframes hmRing{0%{box-shadow:0 0 0 0 rgba(99,23,23,.35)}70%,100%{box-shadow:0 0 0 14px rgba(99,23,23,0)}}
+@media (max-height:620px){.hm-ph{display:none}}
+@media (prefers-reduced-motion:reduce){.hm-btn,.hm-card>*{animation:none}.hm-card{transition:none}}
 .page{background:#fff;overflow:hidden}
 .c{text-align:center}
 .wc{position:relative}
@@ -28,7 +62,11 @@ body{background:#f4eef0;font-family:var(--q);color:#000}
  radial-gradient(110px 80px at 92% 80%,rgba(244,205,215,.5),transparent 70%),radial-gradient(60px 50px at 20% 94%,rgba(236,180,198,.4),transparent 70%)}
 .std{font-family:var(--sd);font-size:58px;line-height:70px;padding-top:6px}
 .names{font-family:var(--cg);font-weight:500;font-size:24.75px;text-transform:uppercase;letter-spacing:.02em;margin-top:4px}
-.hph{display:block;width:238px;height:345px;margin:16px auto 0}
+.hph{display:block;width:238px;height:345px;margin:16px auto 0;overflow:hidden}
+/* Ảnh chính: khung đứng yên, ảnh bên trong hiện dần và lùi nhẹ về đúng cỡ, thay cho cả khung phóng to */
+.hph.in img{animation:hmSettle 2.6s cubic-bezier(.22,.61,.36,1) both}
+@keyframes hmSettle{from{transform:scale(1.08)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.hph.in img{animation:none}}
 .hph img,.fr img,.trio img,.alb img,.cdp img{width:100%;height:100%;object-fit:cover;display:block}
 .drow{display:grid;grid-template-columns:auto auto auto;justify-content:center;align-items:center;gap:6px;margin-top:20px}
 .drow .l{font-family:var(--cg);font-weight:600;font-size:15px;line-height:19px;text-align:center}
@@ -157,12 +195,26 @@ export function renderHongMauNuocHtml(config: WeddingConfig, guestName = 'Quý K
     <div class="calbox" data-anim="fadeInUp"><p class="hd">${Number(v.month)}.${v.yearStr}</p><span class="big" aria-hidden="true">${v.yearStr}</span><div class="cal" role="group" aria-label="Lịch tháng ${Number(v.month)} năm ${v.yearStr}">${cells.join('')}</div></div>`;
   }
 
+  const tulipCv = (cls: string) => TULIP.replace('class="tulip"', `class="tulip ${cls}"`);
+  const coverHtml = `<div class="intro hm-cv" data-cover aria-label="Bìa thiệp">
+  <div class="hm-card">
+    ${tulipCv('t1')}${tulipCv('t2')}
+    <p class="hm-k">Thân mời</p>
+    <p class="hm-g">${v.guest}</p>
+    <p class="hm-std">Save The Date</p>
+    <p class="hm-nm"><span>${g.name} &amp;</span> <span>${b.name}</span></p>
+    ${hero ? `<span class="hm-ph">${img(hero, alt, '', true)}</span>` : ''}
+    ${v.hasDate ? `<p class="hm-dt"><span>${v.day}</span><i aria-hidden="true"></i><span>${v.month}</span><i aria-hidden="true"></i><span>${v.yearStr}</span></p>` : ''}
+    <button type="button" class="hm-btn" data-open aria-label="Mở thiệp của ${g.name} và ${b.name}">Mở thiệp<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART_PATH}" fill="currentColor"/></svg></button>
+  </div>
+</div>`;
+
   const body = `
 <div class="page">
   <section class="wc" data-after-open style="padding-bottom:30px">
     <p class="std c" data-anim="fadeInDown">Save The Date</p>
     <h1 class="names c" data-anim="fadeInUp">${g.name} &amp; ${b.name}</h1>
-    ${hero ? `<span class="hph" data-anim="zoomIn">${img(hero, alt, '', true)}</span>` : ''}
+    ${hero ? `<span class="hph" data-anim="fadeIn">${img(hero, alt, '', true)}</span>` : ''}
     ${TULIP}
     ${v.hasDate ? `<div class="drow" data-anim="fadeInUp"><span class="l">${v.time}<br/>${v.weekday.toUpperCase()}</span><b>${v.day}.${v.month}</b><span class="y">${v.yearStr.slice(0, 2)}<br/>${v.yearStr.slice(2)}</span></div>
     ${lunar ? `<p class="lun c">(${lunar})</p>` : ''}` : ''}
@@ -195,5 +247,5 @@ export function renderHongMauNuocHtml(config: WeddingConfig, guestName = 'Quý K
   <span class="endchibi" aria-hidden="true">${WED_CHIBI}</span>
 </div>`;
 
-  return documentHtml({ title: `${g.name} &amp; ${b.name} - Thiệp cưới`, fonts: FONTS, css: CSS, body, theme: HONG_MAU_NUOC_ID, noCover: true });
+  return documentHtml({ title: `${g.name} &amp; ${b.name} - Thiệp cưới`, fonts: FONTS, css: CSS, body, theme: HONG_MAU_NUOC_ID, cover: coverHtml });
 }

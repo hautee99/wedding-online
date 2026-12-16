@@ -119,7 +119,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const loginWithGoogle = (action: 'login' | 'link' = 'login') => {
-    const returnTo = typeof window !== 'undefined' ? window.location.pathname : '/';
+    const returnTo = typeof window !== 'undefined' ? window.location.pathname + window.location.search : '/'; // giữ cả tham số (mẫu, gói) để đăng nhập xong quay lại đúng chỗ
     const userId = user?.id || '';
     window.location.href = `/api/auth/google?returnTo=${encodeURIComponent(
       returnTo
@@ -127,7 +127,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const loginWithFacebook = (action: 'login' | 'link' = 'login') => {
-    const returnTo = typeof window !== 'undefined' ? window.location.pathname : '/';
+    const returnTo = typeof window !== 'undefined' ? window.location.pathname + window.location.search : '/'; // giữ cả tham số (mẫu, gói) để đăng nhập xong quay lại đúng chỗ
     const userId = user?.id || '';
     window.location.href = `/api/auth/facebook?returnTo=${encodeURIComponent(
       returnTo

@@ -277,7 +277,7 @@ export default function FeaturedArc({ items, onPick, onView, travel }: { items: 
       <div className={s.rings} aria-hidden="true" />
       <div className={s.heroHead}>
         <h1 id="hero-title">Thiệp cưới online, chúng tôi làm giúp hai bạn.</h1>
-        <p className={s.sub}>Chọn mẫu, gõ tên hai bạn để xem thử. Ưng mẫu nào thì nhắn cho chúng tôi, hoặc <a href="#contact">đặt thiết kế thiệp riêng</a> theo ý hai bạn.</p>
+        <p className={s.sub}>Chọn mẫu, xem thử. Ưng mẫu nào thì gửi thông tin lễ cưới 2 bạn cho chúng tôi, hoặc <a href="#contact">đặt thiết kế thiệp riêng</a> theo ý hai bạn.</p>
       </div>
 
       <div ref={stage} className={s.arc} aria-hidden="true">

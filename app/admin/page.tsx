@@ -563,6 +563,19 @@ export default function AdminPage() {
     }
   };
 
+  // Bật/tắt live lời chúc trên trang thiệp đang chọn (lưu null để xoá trường khi bật lại)
+  const handleToggleWishChat = async (hide: boolean) => {
+    const updated = { ...config, hideWishChat: hide || undefined };
+    try {
+      await saveWeddingConfig(activeWeddingSlug, updated);
+      setConfig(updated);
+      showToast(hide ? 'Đã ẩn live lời chúc trên thiệp này.' : 'Đã hiện lại live lời chúc trên thiệp này.');
+    } catch (err) {
+      showToast(`Chưa lưu được: ${getErrorMessage(err, 'Thất bại')}`, 'error');
+      throw err;
+    }
+  };
+
   // CSS riêng của thiệp đang chọn: '' = xoá (lưu null để xoá trường trên Firestore)
   const handleSaveCustomCss = async (css: string) => {
     const updated = { ...config, customCss: css || undefined };
@@ -1119,6 +1132,7 @@ export default function AdminPage() {
             onSelectTheme={handleSelectTheme}
             onApplyCustomAiHtml={handleApplyCustomAiHtml}
             onSaveCustomCss={handleSaveCustomCss}
+            onToggleWishChat={handleToggleWishChat}
             activeWeddingSlug={activeWeddingSlug}
           />
         </div>
