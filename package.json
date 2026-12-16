@@ -11,15 +11,15 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Dungautomation-dev/thiepcuoionline.git"
+    "url": "git+https://github.com/hautee99/wedding-online.git"
   },
   "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "author": "Pham Xuan Hau",
+  "license": "MIT",
   "bugs": {
-    "url": "https://github.com/Dungautomation-dev/thiepcuoionline/issues"
+    "url": "https://github.com/hautee99/wedding-online/issues"
   },
-  "homepage": "https://github.com/Dungautomation-dev/thiepcuoionline#readme",
+  "homepage": "https://github.com/hautee99/wedding-online#readme",
   "dependencies": {
     "@fortawesome/fontawesome-free": "^7.3.1",
     "cloudinary": "^2.11.0",

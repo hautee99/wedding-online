@@ -26,17 +26,6 @@ export default function TopToolbar({ music = true }: { music?: boolean }) {
 
   return (
     <header className="top-toolbar" role="banner">
-      {/* <a
-        href="https://github.com/Dungautomation-dev/thiepcuoionline"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="tool-btn btn-github"
-        title="Mã nguồn GitHub / View GitHub Repository"
-        aria-label="GitHub Repository"
-      >
-        <i className="fa-brands fa-github" />
-      </a> */}
-
       {/* Nút Quản Trị: chỉ hiện với tài khoản admin */}
       {isManageMode && (
         <>

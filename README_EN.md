@@ -155,4 +155,4 @@ thiepcuoionline/
 
 Released under the **[MIT License](LICENSE)**. Free to use, adapt, and customize for personal or commercial wedding celebrations.
 
-Crafted with ❤️ by **[Dung Automation](https://github.com/Dungautomation-dev)**.
+Crafted with ❤️ by **[Pham Xuan Hau](https://github.com/hautee99)**.

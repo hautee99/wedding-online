@@ -15,7 +15,10 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image', title, description },
 };
 
-/** Dữ liệu có cấu trúc để Google hiểu tên thương hiệu và logo. */
+/** Ảnh vuông ghép 3 bìa thiệp: Google lấy làm ảnh thu nhỏ bên phải kết quả tìm kiếm. */
+const HOME_THUMB = `${SITE_URL}/home/foreverlove-mau-thiep.jpg`;
+
+/** Dữ liệu có cấu trúc để Google hiểu tên thương hiệu, logo và ảnh chính của trang. */
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -27,6 +30,27 @@ const jsonLd = {
       alternateName: 'Thiệp cưới online Foreverlove',
       inLanguage: 'vi-VN',
       publisher: { '@id': `${SITE_URL}/#org` },
+    },
+    {
+      '@type': 'WebPage',
+      '@id': `${SITE_URL}/#webpage`,
+      url: SITE_URL,
+      name: title,
+      description,
+      inLanguage: 'vi-VN',
+      isPartOf: { '@id': `${SITE_URL}/#website` },
+      about: { '@id': `${SITE_URL}/#org` },
+      primaryImageOfPage: { '@id': `${SITE_URL}/#thumb` },
+      image: { '@id': `${SITE_URL}/#thumb` },
+    },
+    {
+      '@type': 'ImageObject',
+      '@id': `${SITE_URL}/#thumb`,
+      url: HOME_THUMB,
+      contentUrl: HOME_THUMB,
+      width: 1200,
+      height: 1200,
+      caption: 'Mẫu thiệp cưới online Foreverlove: Hồng Pastel, Thanh Mảnh, Thư Máy Chữ',
     },
     {
       '@type': 'Organization',

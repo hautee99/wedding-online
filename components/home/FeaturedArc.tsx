@@ -283,7 +283,7 @@ export default function FeaturedArc({ items, onPick, onView, travel }: { items: 
       <div ref={stage} className={s.arc} aria-hidden="true">
         {items.map((f, i) => (
           <div key={f.t.id} ref={(el) => { cards.current[i] = el; }} className={s.arcCard} data-i={i}>
-            <img src={f.img} alt="" width={750} height={1624} draggable={false} fetchPriority={i === 0 ? 'high' : undefined} loading={i < 3 || i > N - 3 ? 'eager' : 'lazy'} />
+            <img src={f.img} alt={`Mẫu thiệp cưới online ${f.t.name}`} width={750} height={1624} draggable={false} fetchPriority={i === 0 ? 'high' : undefined} loading={i < 3 || i > N - 3 ? 'eager' : 'lazy'} />
           </div>
         ))}
       </div>

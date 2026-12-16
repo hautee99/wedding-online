@@ -209,4 +209,4 @@ thiepcuoionline/
 
 Phát hành theo giấy phép mã nguồn mở **MIT License**. Bạn được toàn quyền sử dụng, tùy chỉnh và triển khai cho ngày cưới của chính mình hoặc bạn bè.
 
-Thiết kế và xây dựng bởi **[Dung Automation](https://github.com/Dungautomation-dev)**.
+Thiết kế và xây dựng bởi **[Pham Xuan Hau](https://github.com/hautee99)**.
