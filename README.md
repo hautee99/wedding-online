@@ -1,212 +1,116 @@
-# 💍 Thiệp Cưới Online - Tên Chú Rể & Tên Cô Dâu (Luxury Wedding Invitation) ✨👰🤵
+# Foreverlove · Thiệp cưới online
 
-<p align="center">
-  <a href="README.md"><b>🇻🇳 Tiếng Việt</b></a> &nbsp;|&nbsp; 
-  <a href="README_EN.md"><b>🇺🇸 English</b></a>
+<p>
+  <a href="README.md"><b>Tiếng Việt</b></a> · <a href="README_EN.md">English</a>
 </p>
 
-<p align="center">
-  <a href="https://dungautomation-dev.github.io/thiepcuoionline/"><img src="https://img.shields.io/badge/GitHub%20Pages-Live%20Demo-00e5ff?style=for-the-badge&logo=githubpages&logoColor=black" alt="Live Demo"></a>
-  <img src="https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white" alt="HTML5">
-  <img src="https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white" alt="CSS3">
-  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript">
-  <img src="https://img.shields.io/badge/Responsive-Mobile%20%26%20Desktop-success?style=for-the-badge" alt="Responsive">
-  <img src="https://img.shields.io/badge/License-MIT-blue?style=for-the-badge" alt="License">
-</p>
+Trang làm thiệp cưới online: cặp đôi chọn mẫu, điền thông tin, gửi cho mỗi khách một link riêng có tên khách trên thiệp.
 
-<p align="center">
-  🌐 <strong>Trải nghiệm trực tiếp thiệp cưới tại:</strong><br>
-  👉 <a href="https://dungautomation-dev.github.io/thiepcuoionline/"><strong>https://dungautomation-dev.github.io/thiepcuoionline/</strong></a>
-</p>
+**Trang thật:** https://foreverlove.info.vn
 
-<p align="center">
-  👑 <strong>Trang Quản Trị Admin (Tạo link khách hàng loạt & Thống kê RSVP):</strong><br>
-  👉 <a href="https://dungautomation-dev.github.io/thiepcuoionline/admin.html"><strong>https://dungautomation-dev.github.io/thiepcuoionline/admin.html</strong></a>
-</p>
+---
 
-<p align="center">
-  <strong>Trang web thiệp cưới online cao cấp (Luxury Interactive Wedding Invitation) — Mở phong bì đóng dấu sáp 3D, rút gọn link mời khách <code>?to=tenkhachhang</code>, 10 template mẫu cưới sang trọng, tùy chỉnh ảnh thực tế, trái tim bay canvas, định vị bản đồ Google Maps, xác nhận tham dự RSVP và Bảng điều khiển Admin tự động sinh link hàng loạt! 💖🥂</strong>
-</p>
+## Tính năng
 
-## 🚀 Hướng Dẫn Chạy Local (Next.js Version)
+**Cho khách mời**
+- Thiệp mở trên điện thoại, có bìa và hiệu ứng mở thiệp, nhạc nền, album ảnh, lịch cưới, đếm ngược, bản đồ chỉ đường.
+- Link riêng từng khách (`/ten-thiep?to=anh-nam`): thiệp hiện “Kính mời Anh Nam” thay cho “Quý Khách”.
+- Xác nhận tham dự (RSVP), gửi lời chúc hiện như bình luận livestream.
+- Hộp mừng cưới: mã VietQR tự tạo từ số tài khoản, hoặc ảnh QR riêng (MoMo, ngân hàng khác).
 
-Dự án đã được chuyển đổi hoàn toàn sang **Next.js (App Router) + TypeScript** nhằm tối ưu hóa SEO và Server-Side Rendering (SSR) khi chia sẻ link mạng xã hội (Zalo, Facebook, iMessage).
+**Cho cặp đôi** (`/my-weddings`)
+- 68 mẫu thiệp, ô chọn mẫu có ảnh bìa và tìm kiếm không dấu; một số mẫu có nhiều tông màu.
+- Xem thử trực tiếp trong khung điện thoại; bấm vào ảnh trên thiệp để đổi ảnh.
+- Sửa thẳng chữ trên thiệp (lời mời, tiêu đề, nhãn…), lưu riêng cho từng thiệp.
+- Nhạc nền: bài có sẵn, link MP3 hoặc tải tệp lên, chọn đoạn nhạc muốn phát.
+- Tạo link từng khách, tải danh sách ra file Excel.
+- Bật/tắt live lời chúc trên thiệp.
 
-### 1. Cài Đặt Thư Viện (Nếu Chưa Có)
+**Cho quản trị** (`/admin`)
+- Quản lý thiệp, yêu cầu làm thiệp, tài khoản.
+- Sửa thiệp bất kỳ, tạo link khách hàng loạt, xem và xuất danh sách xác nhận tham dự ra Excel.
+- Thêm CSS riêng cho từng thiệp.
+- Báo đơn mới qua email và Telegram.
+
+## Công nghệ
+
+| Phần | Dùng |
+|---|---|
+| Khung | Next.js 16 (App Router), React 18, TypeScript |
+| Chạy và đóng gói | Bun |
+| Dữ liệu, đăng nhập | Firebase (Firestore, Auth) với firebase-admin ở máy chủ; đăng nhập Google, Facebook |
+| Ảnh, nhạc | Cloudinary |
+| Hiệu ứng 3D | Three.js (đóng gói riêng vào `public/three/`) |
+| Thông báo | Gmail (Nodemailer), Telegram Bot |
+| Triển khai | Vercel, tên miền tại Tenten |
+
+## Chạy trên máy
+
+Cần [Bun](https://bun.sh) và một project Firebase.
+
 ```bash
-npm install
+bun install
 ```
 
-### 2. Khởi Chạy Ở Chế Độ Phát Triển (Development)
+Tạo file `.env.local` ở thư mục gốc với các biến dưới đây, rồi chạy:
+
 ```bash
-npm run dev
-```
-Mở trình duyệt tại: **[http://localhost:3000](http://localhost:3000)**
-
-### 3. Build & Chạy Ở Chế Độ Production
-```bash
-# Build mã nguồn
-npm run build
-
-# Chạy server sản phẩm
-npm run start
+bun run dev
 ```
 
-### 4. Các Đường Dẫn Chính
-* 🏠 **Thiệp Cưới Chính**: [http://localhost:3000/](http://localhost:3000/)
-* 💌 **Link Mời Khách Cá Nhân Hóa (Dynamic SSR SEO)**:
-  * [http://localhost:3000/to/anhnam](http://localhost:3000/to/anhnam)
-  * [http://localhost:3000/?to=anhnam](http://localhost:3000/?to=anhnam)
-* 👑 **Bảng Điều Khiển Quản Trị Admin**: [http://localhost:3000/admin](http://localhost:3000/admin)
-* 🔐 **Trang Đăng Nhập (Google / Facebook / Email - Phong cách CineLove)**: [http://localhost:3000/login](http://localhost:3000/login)
-* 🔍 **Kiểm Tra SEO & Crawler**:
-  * Sitemap: [http://localhost:3000/sitemap.xml](http://localhost:3000/sitemap.xml)
-  * Robots: [http://localhost:3000/robots.txt](http://localhost:3000/robots.txt)
-  * Manifest PWA: [http://localhost:3000/manifest.webmanifest](http://localhost:3000/manifest.webmanifest)
+Mở http://localhost:3000.
 
-### 5. Module Đăng Nhập Google & Facebook (CineLove Standard)
-* Hỗ trợ 1-click đăng nhập thông qua **Google** hoặc **Facebook**.
-* Hỗ trợ đăng nhập / đăng ký bằng **Email & Mật khẩu** với icon hiện/ẩn mật khẩu và ghi nhớ thiết bị.
-* Modal đăng nhập dạng popup có thể mở từ thanh Toolbar, trang Admin, hoặc form RSVP.
-* Tự động đồng bộ thông tin khách mời (Họ tên, Email, Ảnh đại diện) vào form phản hồi thiệp cưới (RSVP).
+### Biến môi trường
 
----
+| Biến | Dùng cho |
+|---|---|
+| `NEXT_PUBLIC_SITE_URL` | Tên miền chính, dùng cho link chia sẻ, sitemap, SEO |
+| `NEXT_PUBLIC_FIREBASE_API_KEY`, `NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN`, `NEXT_PUBLIC_FIREBASE_PROJECT_ID`, `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET`, `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID`, `NEXT_PUBLIC_FIREBASE_APP_ID`, `NEXT_PUBLIC_FIREBASE_MEASUREMENT_ID` | Firebase phía trình duyệt |
+| `FIREBASE_SERVICE_ACCOUNT_KEY` | Khoá service account (JSON) cho firebase-admin |
+| `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | Tải ảnh, nhạc |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Đăng nhập Google |
+| `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET` | Đăng nhập Facebook |
+| `ADMIN_PASSWORD` | Mật khẩu vào trang quản trị |
+| `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `ADMIN_NOTIFY_EMAIL` | Gửi email báo đơn mới |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Báo đơn mới qua Telegram |
 
-## ✨ Tính Năng Nổi Bật
+Không đưa `.env.local` lên git.
 
-### 1. 💌 Trải Nghiệm Mở Phong Bì Thư Đóng Dấu Sáp (Wax Seal Reveal)
-* Mở đầu bằng phong bì thiệp trang trọng đóng con dấu sáp vàng kim óng ánh (*Gold Wax Seal Stamp*).
-* Hiển thị tên khách mời trang trọng: *"Trân trọng kính mời: [Tên Khách Mời]"*.
-* Khi khách bấm **"Chạm Mở Thiệp Mời"**:
-  * Bung tỏa chùm pháo hoa trái tim bay lơ lửng.
-  * Tự động kích hoạt giai điệu âm nhạc tình yêu lãng mạn (vượt qua rào cản autoplay của trình duyệt web một cách mượt mà).
-  * Phong bì trượt mở đưa khách mời bước vào thế giới hôn lễ lung linh.
+### Lệnh
 
-### 2. ⚡ Rút Gọn Link Khách Mời Siêu Đẹp (`?to=tenkhachhang`)
-* Hỗ trợ tạo link rút gọn không dấu cực kỳ chuyên nghiệp và thân thiện:
-  * Ví dụ: `https://dungautomation-dev.github.io/thiepcuoionline/?to=anhnam` hoặc `?to=tenkhachhang`
-  * Hệ thống tự động ánh xạ (*Mapping Dictionary*) để khi mở ra, thiệp vẫn hiển thị đầy đủ tên có dấu trang trọng: **"Kính mời: Anh Nam & Gia Đình"**!
-  * Hỗ trợ cả 3 định dạng: Rút gọn không dấu (`?to=tenkhachhang`), Rút gọn có gạch nối (`?to=ten-khach-hang`), và Giữ nguyên có dấu (`?to=Tên%20Khách`).
+| Lệnh | Việc |
+|---|---|
+| `bun run dev` | Chạy máy chủ phát triển |
+| `bun run build` | Đóng gói cảnh 3D rồi build Next.js |
+| `bun run start` | Chạy bản đã build |
 
-### 3. 🎨 10 Phong Cách Thiệp Cưới Độc Bản (10 Distinct Presentation Archetypes)
-Không chỉ thay đổi màu sắc, mỗi mẫu thiệp là **một cấu trúc layout, typography và phong cách thẩm mỹ hoàn toàn riêng biệt**, lấy cảm hứng từ các nền tảng thiệp cưới hàng đầu thế giới ([Cinelove.me](https://cinelove.me/)):
-1. 📰 **Vogue Editorial Magazine (`vogue-editorial`)**: Bìa tạp chí thời trang VOGUE cao cấp, font Serif khổ lớn, barcode ấn phẩm VIP, khung ảnh góc cạnh hiện đại.
-2. 🪷 **Cổ Điển Á Đông - Song Hỷ Hoàng Cung (`traditional-hy`)**: Chữ Song Hỷ 囍 mạ vàng dập nổi, hoa sen, mây cát tường, viền triện son đỏ cung đình.
-3. 🌸 **Vườn Địa Đàng - Romantic Floral Arch (`romantic-arch`)**: Khung vòm Roman uốn lượn duyên dáng, hoa hồng pastel, chữ viết tay bay bổng lãng mạn.
-4. 📜 **Nhật Báo Tình Yêu - The Wedding Chronicle (`vintage-newspaper`)**: Phong cách báo in cổ điển 1920s 3 cột, font chữ máy đánh chữ, tem bưu điện & dấu mộc bưu cục.
-5. 🎬 **Thước Phim Điện Ảnh - 35mm Cinema Noir (`cinematic-noir`)**: Khung dải phim 35mm Hollywood, nền tối nhung sang trọng, vé xem phim VIP Gold Ticket.
-6. 🌊 **Địa Trung Hải - Santorini Azure (`santorini-breeze`)**: Kiến trúc mái vòm xanh Coban, tường trắng tinh khôi Hy Lạp, giàn hoa giấy Bougainvillea rủ bóng.
-7. 🍂 **Đồi Cỏ Cháy - Boho Pampas Grass (`boho-rustic`)**: Góc bo organic bất đối xứng, cam đất nung terracotta, nhành cỏ lau pampas mộc mạc.
-8. 👑 **Hoàng Gia Châu Âu - Versailles Baroque (`royal-baroque`)**: Hoa văn phù điêu Rococo mạ vàng 24K, khung gương quý tộc, vương miện & dải ruy băng lụa.
-9. 📷 **Nhật Ký Kỷ Niệm - Polaroid Keepsake (`polaroid-scrapbook`)**: Ảnh Polaroid góc nghiêng kẹp ghim, băng dính washi tape và ghi chú viết tay tự nhiên.
-10. 💎 **Kính Mờ Đương Đại - Minimal Glass & Aurora (`minimal-glass`)**: Kính mờ phủ sương frosted glass xuyên thấu ánh cực quang Aurora, Swiss minimalism siêu sạch.
-
-> 💡 **Mẹo xem nhanh**: Bạn có thể xem trước bất kỳ mẫu thiệp nào bằng cách thêm tham số URL, ví dụ:  
-> `?theme=vogue-editorial` • `?theme=vintage-newspaper` • `?theme=cinematic-noir` • `?theme=traditional-hy`...
-
-### 4. 📖 Cuốn Sách Ảnh Cưới 20 Trang Nghệ Thuật (Wedding Photo Lookbook)
-* **Trải nghiệm lật mở như đọc sách ảnh cao cấp (Book-Swipe Engine)**:
-  * Ảnh được ẩn tinh tế đằng sau trang hiện tại, **hoàn toàn loại bỏ dải thumbnail và lưới ảnh thô** làm rối mắt người xem.
-  * Hỗ trợ **lướt sang trái / vuốt sang phải mượt mà** (*Touch Swipe Gestures*) trên màn hình cảm ứng điện thoại, kéo chuột trên máy tính hoặc phím mũi tên bàn phím.
-  * Hiệu ứng chuyển động lật trang 3D sống động (*Page Flip 3D*) kèm hiệu ứng bóng gáy sách (*Book Spine Shadow*).
-* **Tự động lật trang & điều khiển thông minh**:
-  * Tự động lật mở trang ảnh mới mỗi 3.8 giây kèm lời tựa tình yêu lãng mạn.
-  * Tự động dừng khi chạm tay hoặc rê chuột vào ảnh.
-  * Nút Play/Pause, chuyển trang Trước/Sau và nút **Toàn màn hình (Fullscreen / Lightbox)** để chiêm ngưỡng ảnh nét căng.
-  * Dải 20 chấm chỉ mục trang (*Discreet Indicator Dots*) nhỏ gọn, thanh lịch.
-* **Quản lý linh hoạt trong Admin**:
-  * Chỉnh sửa ảnh và lời tựa cho từng trang trong 20 trang (upload file Base64 hoặc dán URL online).
-  * 1-Click khôi phục bộ 20 ảnh mẫu siêu xinh mặc định.
-
-### 5. 🖼️ Tùy Chỉnh Ảnh Đại Diện Chính & Cặp Đôi (Key Photos)
-* Thay thế ảnh cưới linh hoạt trong mục Admin:
-  * Ảnh cổng hoa / Banner đầu trang
-  * Ảnh chân dung Chú Rể
-  * Ảnh chân dung Cô Dâu
-  * Ảnh nhẫn cưới & hoa hồng
-  * Ảnh dạo bước vườn hồng
-* Có khung xem trước ảnh (*Thumbnail Preview*) trực quan trước khi lưu!
-
-### 4. 💖 Hiệu Ứng Trái Tim Bay Vật Lý Canvas & Tương Tác Chạm
-* Bầu không khí ngập tràn tình yêu với các hạt trái tim bay bổng (vàng champagne, đỏ ruby, hồng pastel) chuyển động lượn sóng tự nhiên 60 FPS.
-* Chạm hoặc click bất kỳ vị trí nào trên màn hình để bắn ra chùm hạt trái tim lấp lánh tương tác (*Interactive Heart Burst*).
-
-### 5. 🗺️ Địa Chỉ Tổ Chức & Tích Hợp Bản Đồ Google Maps
-* Phân chia rõ ràng hai sự kiện: **Tiệc Nhà Trai (Lễ Thành Hôn)** và **Tiệc Nhà Gái (Lễ Vu Quy)**.
-* Tích hợp khung bản đồ Google Maps tương tác trực tiếp.
-* Nút **"Chỉ Đường Google Maps"**: Mở ngay ứng dụng bản đồ trên điện thoại để dẫn đường tức thì đến rạp cưới/nhà hàng.
-* Nút **"Lưu Lịch (Google Calendar)"**: Thêm lịch hẹn nhắc nhở 1-click vào ứng dụng lịch của khách mời.
-
-### 6. 📝 Xác Nhận Tham Dự (RSVP) & Sổ Lưu Bút Online
-* Khách mời dễ dàng gửi phản hồi:
-  * Khách của Nhà Trai / Nhà Gái.
-  * Sẽ tham dự hay Rất tiếc bận không đến được.
-  * Số lượng người đi cùng (1 người, 2 người, Cả gia đình).
-  * Lời chúc chân thành gửi dâu rể.
-* **Sổ lưu bút hạnh phúc (Guestbook)**: Tự động cập nhật các lời chúc mới nhất từ bạn bè, người thân ngay dưới chân thiệp.
-
-### 7. 🎁 Hộp Mừng Cưới & Quét Mã VietQR Chuyển Khoản
-* Tích hợp mã VietQR tự động sinh theo thông tin ngân hàng của Chú Rể và Cô Dâu.
-* Giúp bạn bè, đồng nghiệp ở phương xa không thể đến dự vẫn có thể gửi gắm phong bì mừng cưới nhanh chóng và tiện lợi.
-
-### 8. 👑 Bảng Điều Khiển Admin (Dành Cho Dâu Rể)
-Truy cập tại trang [admin.html](admin.html) hoặc nút **Quản Trị** trên thanh công cụ:
-* **Tự động sinh link hàng loạt**: Dán danh sách 50, 100 hay 500 khách mời (mỗi người 1 dòng) $\rightarrow$ Hệ thống tự động tạo ra toàn bộ link thiệp riêng kèm mẫu tin nhắn Zalo/SMS mời cưới chuẩn chỉ.
-* **Xuất file Excel (CSV)**: Tải toàn bộ danh sách link hoặc danh sách phản hồi RSVP chỉ với 1 cú click.
-* **Thống kê mâm cỗ**: Tự động tính toán tổng số người xác nhận tham dự để đặt mâm tiệc cưới chính xác, tránh lãng phí.
-* **Tùy chỉnh thông tin**: Sửa tên dâu rể, ngày cưới, địa chỉ, số tài khoản ngân hàng và cập nhật tức thì.
-
----
-
-## 📂 Cấu Trúc Thư Mục
+## Cấu trúc
 
 ```
-thiepcuoionline/
-├── assets/
-│   ├── css/
-│   │   └── style.css            # Toàn bộ mã nguồn giao diện sang trọng, responsive
-│   ├── js/
-│   │   ├── hearts.js            # Hiệu ứng trái tim bay canvas và chạm bắn tim
-│   │   ├── audio.js             # Bộ điều khiển nhạc nền đĩa than và danh sách bài hát
-│   │   ├── gallery.js           # Bộ mở ảnh cưới toàn màn hình (Lightbox)
-│   │   ├── rsvp.js              # Xử lý xác nhận tham dự và sổ lưu bút
-│   │   ├── admin.js             # Logic tạo link hàng loạt và quản trị thống kê
-│   │   └── app.js               # Điều phối tham số URL, mở phong bì, đếm ngược
-│   ├── images/
-│   │   ├── wedding-hero.jpg     # Ảnh cổng hoa đám cưới
-│   │   ├── groom.jpg            # Ảnh chân dung chú rể
-│   │   ├── bride.jpg            # Ảnh chân dung cô dâu
-│   │   ├── wedding-rings.jpg    # Ảnh cặp nhẫn cưới
-│   │   └── wedding-walk.jpg     # Ảnh dạo bước vườn hồng
-│   └── audio/
-│       ├── wedding-melody-1.mp3 # Until I Found You (Piano)
-│       ├── wedding-melody-2.mp3 # A Thousand Years (Strings)
-│       └── wedding-melody-3.mp3 # Canon in D (Orchestral)
-├── index.html                   # Giao diện thiệp cưới chính thức
-├── admin.html                   # Bảng điều khiển quản trị & tạo link hàng loạt
-├── LICENSE                      # Giấy phép mã nguồn mở MIT
-├── README.md                    # Tài liệu hướng dẫn Tiếng Việt
-└── README_EN.md                 # Tài liệu hướng dẫn Tiếng Anh
+app/                 Trang và API (App Router)
+  page.tsx           Trang chủ
+  [slug]/, w/[slug]/ Trang thiệp của từng cặp đôi (?to=<mã khách>)
+  create/            Đặt làm thiệp
+  my-weddings/       Cặp đôi sửa thiệp của mình
+  admin/             Trang quản trị
+  api/               Đăng nhập, lưu thiệp, tải ảnh, RSVP, dựng thiệp xem thử
+components/          Giao diện React (home/, my/, admin/…)
+lib/
+  templates/         Các mẫu thiệp (file *Template.ts), mỗi mẫu dựng ra HTML
+  textEdits.ts       Sửa chữ trên thiệp
+  myWedding.ts       Dữ liệu thiệp cặp đôi sửa được, kiểm tra đầu vào
+  xlsx.ts            Xuất file Excel
+  three/             Cảnh 3D (build ra public/three/)
+public/home/         Ảnh bìa và trang mẫu ở trang chủ
+docs/trien-khai.md   Hướng dẫn triển khai lên Vercel và gắn tên miền
+DESIGN.md            Quy chuẩn giao diện
+firestore.rules, storage.rules   Luật bảo mật Firebase
 ```
 
----
+## Triển khai
 
-## 🚀 Hướng Dẫn Sử Dụng & Tùy Biến
+Xem [docs/trien-khai.md](docs/trien-khai.md): tạo project Vercel từ repo, nhập biến môi trường, gắn tên miền ở Tenten.
 
-### 1. Cách Tạo Link Gửi Cho Khách Mời
-1. Mở trang [admin.html](admin.html).
-2. Dán danh sách tên bạn bè vào ô nhập liệu (Ví dụ: `Anh Nam & Chị Lan`, `Bạn Thảo Kế Toán`).
-3. Chọn cách xưng hô và bấm **"Tự Động Sinh Link Hàng Loạt"**.
-4. Bấm nút **"Sao chép tin nhắn Zalo kèm link"** và gửi trực tiếp qua Zalo / Facebook / Tin nhắn điện thoại.
+## Bản quyền
 
-### 2. Thay Ảnh & Nhạc Của Riêng Bạn
-* **Thay ảnh**: Chỉ cần thay các tệp ảnh trong thư mục `assets/images/` với tên tương ứng (`wedding-hero.jpg`, `groom.jpg`, `bride.jpg`...).
-* **Thay nhạc**: Thêm bài hát yêu thích định dạng `.mp3` vào thư mục `assets/audio/` và cập nhật danh sách trong file `assets/js/audio.js`.
-
----
-
-## 📄 Bản Quyền & Giấy Phép
-
-Phát hành theo giấy phép mã nguồn mở **MIT License**. Bạn được toàn quyền sử dụng, tùy chỉnh và triển khai cho ngày cưới của chính mình hoặc bạn bè.
-
-Thiết kế và xây dựng bởi **[Pham Xuan Hau](https://github.com/hautee99)**.
+Phát hành theo giấy phép [MIT](LICENSE). © 2026 Pham Xuan Hau.
