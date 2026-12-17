@@ -76,7 +76,7 @@ export const HOME_TEMPLATES: HomeTemplate[] = [
     name: 'Mộc Lan Xanh',
     kind: 'Thanh lịch',
     note: 'Xanh lam trên giấy ngà, hoa mộc lan vẽ nét xanh nhạt: rèm bìa có dấu sáp hai nhẫn, phong bì xanh hai ảnh polaroid, dải phim xanh đậm, lịch tim nhịp đập và chân trang Thank you phủ xanh đêm',
-    cover: '/home/duyen-dang-blue-bia.jpg',
+    cover: '/home/duyen-dang-blue-bia.jpg?v=6',
     pages: [{ src: '/home/duyen-dang-blue-trang.jpg', alt: 'Một trang bên trong thiệp Mộc Lan Xanh' }],
   },
   {

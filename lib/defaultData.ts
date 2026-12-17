@@ -659,7 +659,7 @@ export const THEMES_CATALOG: WeddingTheme[] = [
     desc: 'Xanh lam trên giấy ngà, hoa mộc lan vẽ nét xanh nhạt: rèm bìa có dấu sáp hai nhẫn, phong bì xanh hai ảnh polaroid, dải phim xanh đậm, lịch tim nhịp đập và chân trang Thank you phủ xanh đêm',
     icon: 'fa-solid fa-envelope-open-text',
     colors: ['#fcfcfa', '#2f628c', '#173754'],
-    previewImage: '/home/duyen-dang-blue-bia.jpg',
+    previewImage: '/home/duyen-dang-blue-bia.jpg?v=6',
   },
   {
     id: 'hoa-be',

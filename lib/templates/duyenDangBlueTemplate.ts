@@ -52,6 +52,13 @@ ${FALL_CSS}
 .bl-cv .r::after{content:"";position:absolute;top:0;bottom:0;left:0;border-left:1px solid var(--g)}
 .bl-cv .fw{position:absolute;width:300px;height:160px;opacity:.85}
 .bl-cv .fw svg{width:100%;height:100%;display:block}
+/* Ảnh bìa và tên cô dâu chú rể giữa cánh rèm trái: khung vòm viền trắng chỉ xanh, tên serif nghiêng, ngày in hoa giãn chữ */
+.bl-cv .cvn{position:absolute;z-index:1;left:0;right:22px;top:12%;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 16px}
+.bl-cv .ph{width:min(80%,270px);aspect-ratio:3/4.2;margin:0;padding:6px;background:#fff;border-radius:999px 999px 6px 6px;box-shadow:0 0 0 1px var(--g),0 14px 30px -12px rgba(16,45,70,.45)}
+.bl-cv .nm{margin:22px 0 0;font-family:var(--er);font-style:italic;font-weight:500;font-size:clamp(26px,8vw,34px);line-height:1.15;color:var(--gd);text-transform:none;letter-spacing:0;overflow-wrap:anywhere}
+.bl-cv .nm i{display:block;font-size:.7em;line-height:1.3;color:var(--g)}
+.bl-cv .dd{margin:12px 0 0;padding-top:10px;border-top:1px solid rgba(var(--gr),.5);font-family:var(--lo);font-size:13px;letter-spacing:.32em;text-indent:.32em;color:var(--gd)}
+.bl-cv .ph img{display:block;width:100%;height:100%;object-fit:cover;border-radius:999px 999px 3px 3px}
 .is-open .bl-cv .l{transform:translateX(-102%)}
 .is-open .bl-cv .r{transform:translateX(102%)}
 .bl-cv button{position:absolute;inset:0;z-index:2;border:0;background:none;cursor:pointer}
@@ -280,6 +287,7 @@ export function renderDuyenDangBlueHtml(config: WeddingConfig, guestName = 'Quý
   const tl = q.next() || std || hero;
   const padP = q.next();
   const endP = q.next() || hero;
+  const coverP = std || hero;
   const g = v.groom;
   const b = v.bride;
   const alt = `Ảnh cưới ${g.name} và ${b.name}`;
@@ -296,7 +304,7 @@ export function renderDuyenDangBlueHtml(config: WeddingConfig, guestName = 'Quý
 
   const body = `
 <div class="intro bl-cv" data-cover aria-label="Bìa thiệp">
-  <div class="l"><span class="fw" style="left:-40px;top:-10px">${flora(300, 160)}</span><span class="fw" style="left:-60px;bottom:30px;rotate:180deg">${flora(300, 160)}</span></div>
+  <div class="l"><span class="fw" style="left:-40px;top:-10px">${flora(300, 160)}</span><span class="fw" style="left:-60px;bottom:30px;rotate:180deg">${flora(300, 160)}</span><div class="cvn">${coverP ? `<figure class="ph">${img(coverP, alt, '', true)}</figure>` : ''}<p class="nm">${g.name}<i>&amp;</i>${b.name}</p>${v.hasDate ? `<p class="dd">${v.day} · ${v.month} · ${v.yearStr}</p>` : ''}</div></div>
   <div class="r"><span class="fw" style="right:-90px;top:150px;scale:-1 1">${flora(300, 160)}</span><span class="fw" style="right:-60px;bottom:-20px">${flora(300, 160)}</span></div>
   <span class="sl">${SEAL('bl-cv')}</span>
   <button type="button" data-open aria-label="Chạm để mở thiệp của ${g.name} và ${b.name}"></button>

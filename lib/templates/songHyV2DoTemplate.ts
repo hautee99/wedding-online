@@ -5,6 +5,7 @@ import { INVITATION_SVG, RINGS_SVG } from './weddingIcons';
 import { originalPhotos } from './samples';
 import { toneOf } from './ids';
 import { SONG_HY_SHIFTS, shiftCss } from './tone';
+import { SMOOTH_JS, SMOOTH_SRC } from './refresh';
 
 /**
  * Mẫu Template HTML độc lập: Song Hỷ V2 Đỏ (Imperial Red & Gold)
@@ -35,6 +36,9 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+  <!-- Cuộn mượt (chuột và bàn di), bật sau khi mở thiệp -->
+  ${SMOOTH_SRC}
+  ${SMOOTH_JS}
   <!-- Chẩn đoán 3D: mở thiệp với đuôi &debug3d=1 để xem vì sao cảnh 3D không hiện trên máy khách -->
   <script>
     (function () {
@@ -2320,10 +2324,23 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
     .btn-maps-link:focus-visible, .gift-popup-copy-btn:focus-visible { outline: 2px solid var(--cv-red); outline-offset: 4px; }
     .btn-maps-link i, .gift-popup-copy-btn i { color: var(--cv-gold-hi); }
 
-    /* Ảnh: viền ngà mảnh, chỉ vàng */
+    /* Ảnh: khung ngà như thiệp in, chỉ vàng kép và hoa góc */
     .album-swiper .swiper-slide, .album3d-item {
-      border: 6px solid var(--cv-ivory); border-radius: 2px;
-      box-shadow: 0 0 0 1px rgba(184, 145, 74, .8), 0 18px 34px -14px rgba(30, 2, 8, .7);
+      border: 0; border-radius: 2px; padding: 12px;
+      background: linear-gradient(160deg, #fffcf5, #f4e9d3);
+      box-shadow: 0 0 0 1px rgba(184, 145, 74, .85), 0 0 0 4px rgba(122, 21, 33, .55), 0 0 0 5px rgba(236, 208, 154, .55), 0 22px 36px -14px rgba(30, 2, 8, .75);
+    }
+    .album-swiper .swiper-slide img, .album3d-item img {
+      border-radius: 0;
+      box-shadow: 0 0 0 1px rgba(184, 145, 74, .9), 0 0 0 3px #fdf9f1, 0 0 0 3.6px rgba(184, 145, 74, .6);
+    }
+    .album-swiper .swiper-slide::before, .album3d-item::before {
+      content: ''; position: absolute; inset: 5px; pointer-events: none;
+      border: 1px solid rgba(184, 145, 74, .7);
+    }
+    .album-swiper .swiper-slide::after, .album3d-item::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cg transform='matrix(1 0 0 1 0 0)'%3E%3Cpath d='M9.5 5C13 2.2 16.5 2.2 20 5M5 9.5C2.2 13 2.2 16.5 5 20' fill='none' stroke='%23b8914a' stroke-width='.9' stroke-linecap='round'/%3E%3Ccircle cx='21.6' cy='5' r='.9' fill='%23b8914a'/%3E%3Ccircle cx='5' cy='21.6' r='.9' fill='%23b8914a'/%3E%3Cpath d='M5 1.6 8.4 5 5 8.4 1.6 5Z' fill='%23b8914a'/%3E%3Cpath d='M5 3.4 6.6 5 5 6.6 3.4 5Z' fill='%23fdf9f1'/%3E%3C/g%3E%3C/svg%3E") left top / 26px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cg transform='matrix(-1 0 0 1 26 0)'%3E%3Cpath d='M9.5 5C13 2.2 16.5 2.2 20 5M5 9.5C2.2 13 2.2 16.5 5 20' fill='none' stroke='%23b8914a' stroke-width='.9' stroke-linecap='round'/%3E%3Ccircle cx='21.6' cy='5' r='.9' fill='%23b8914a'/%3E%3Ccircle cx='5' cy='21.6' r='.9' fill='%23b8914a'/%3E%3Cpath d='M5 1.6 8.4 5 5 8.4 1.6 5Z' fill='%23b8914a'/%3E%3Cpath d='M5 3.4 6.6 5 5 6.6 3.4 5Z' fill='%23fdf9f1'/%3E%3C/g%3E%3C/svg%3E") right top / 26px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cg transform='matrix(1 0 0 -1 0 26)'%3E%3Cpath d='M9.5 5C13 2.2 16.5 2.2 20 5M5 9.5C2.2 13 2.2 16.5 5 20' fill='none' stroke='%23b8914a' stroke-width='.9' stroke-linecap='round'/%3E%3Ccircle cx='21.6' cy='5' r='.9' fill='%23b8914a'/%3E%3Ccircle cx='5' cy='21.6' r='.9' fill='%23b8914a'/%3E%3Cpath d='M5 1.6 8.4 5 5 8.4 1.6 5Z' fill='%23b8914a'/%3E%3Cpath d='M5 3.4 6.6 5 5 6.6 3.4 5Z' fill='%23fdf9f1'/%3E%3C/g%3E%3C/svg%3E") left bottom / 26px no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cg transform='matrix(-1 0 0 -1 26 26)'%3E%3Cpath d='M9.5 5C13 2.2 16.5 2.2 20 5M5 9.5C2.2 13 2.2 16.5 5 20' fill='none' stroke='%23b8914a' stroke-width='.9' stroke-linecap='round'/%3E%3Ccircle cx='21.6' cy='5' r='.9' fill='%23b8914a'/%3E%3Ccircle cx='5' cy='21.6' r='.9' fill='%23b8914a'/%3E%3Cpath d='M5 1.6 8.4 5 5 8.4 1.6 5Z' fill='%23b8914a'/%3E%3Cpath d='M5 3.4 6.6 5 5 6.6 3.4 5Z' fill='%23fdf9f1'/%3E%3C/g%3E%3C/svg%3E") right bottom / 26px no-repeat;
     }
     .slide-counter-gold { font: 600 15px/1.2 var(--font-serif); letter-spacing: .24em; font-variant-numeric: lining-nums; color: var(--cv-gold-hi); }
 
@@ -2995,6 +3012,8 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
 
     <!-- PHOTO_DOORS -->
 
+    <!-- RSVP -->
+
     <!-- 4. HỘP QUÀ MỪNG (Bao lì xì mừng cưới & Popup QR) -->
     <section class="gift-box-section">
       <h2 class="gift-box-heading">Hộp mừng cưới</h2>
@@ -3196,6 +3215,7 @@ export const SONG_HY_V2_DO_HTML = `<!DOCTYPE html>
       coverBlocked = [];
       document.body.style.overflowY = '';
       envelopeScreen.inert = true;
+      if (window.fvSmooth) window.fvSmooth();
       // Chỉ chuyển focus nếu khách đang ở trong thiệp
       var heading = document.querySelector('.top-couple-header');
       if (heading && document.hasFocus()) {
@@ -4183,6 +4203,8 @@ export function renderDynamicSongHyHtml(rawConfig: WeddingConfig, rawGuestName: 
 
   // Tên khách mời
   html = html.replace(/Thân Mời Quý Khách/g, guestName);
+  // Xác nhận tham dự: thẻ ngà như các thẻ khác, điền sẵn tên khách khi link có tên
+  html = html.replace('<!-- RSVP -->', () => rsvpCard(/^(Quý Khách|bạn|Tên Khách)$/i.test(rawGuestName.trim()) ? '' : guestName));
 
   // Tài khoản mừng cưới: chú rể và/hoặc cô dâu. Hai tài khoản thì khách chọn bằng thẻ "Chú rể / Cô dâu".
   const accounts = (config.bankAccounts || [])
@@ -4371,4 +4393,117 @@ function withMusic(html: string, music: string): string {
     return html.replace(audioTag, () => `<audio id="wedding-audio" loop preload="none" src="${src}"></audio>${keep}`);
   }
   return html;
+}
+
+/**
+ * Thẻ xác nhận tham dự kiểu thiệp in Song Hỷ: thẻ ngà khung chỉ vàng, nhãn serif in hoa giãn chữ,
+ * ô nhập bo 10px chữ 16px, lựa chọn dạng viên, nút viên đỏ son viền chỉ vàng.
+ * Gửi qua trang ngoài (window.weddingSendRsvp, lưu vào thiệp và hiện lời chúc), không có thì gọi /api/rsvp.
+ */
+function rsvpCard(guest: string): string {
+  const people = Array.from({ length: 10 }, (_, i) => `<option value="${i + 1}">${i + 1} người</option>`).join('');
+  return `<style>
+    .sh-rsvp { text-align: center; }
+    .sh-rsvp .sh-rsvp-note { margin: -6px auto 20px; max-width: 30ch; font: italic 500 17px/1.45 var(--font-serif); color: var(--cv-muted); }
+    .sh-rsvp form { display: grid; gap: 18px; text-align: left; }
+    .sh-rsvp label, .sh-rsvp fieldset { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
+    .sh-rsvp .sh-lab, .sh-rsvp legend { padding: 0; font: 600 12px/1.3 var(--font-serif); letter-spacing: .24em; text-transform: uppercase; color: var(--cv-gold-ink); }
+    .sh-rsvp legend { margin-bottom: 8px; }
+    .sh-rsvp input[type=text], .sh-rsvp select, .sh-rsvp textarea {
+      width: 100%; box-sizing: border-box; min-height: 48px; padding: 11px 14px; border-radius: 10px;
+      border: 1px solid rgba(184, 145, 74, .6); background: #fffdf8; color: var(--color-text-primary);
+      font: 500 19px/1.4 var(--font-serif); transition: border-color .2s, box-shadow .2s;
+    }
+    .sh-rsvp ::placeholder { color: var(--cv-muted); opacity: .8; font-style: italic; }
+    .sh-rsvp textarea { resize: vertical; min-height: 96px; }
+    .sh-rsvp input[type=text]:hover, .sh-rsvp select:hover, .sh-rsvp textarea:hover { border-color: var(--cv-gold); }
+    .sh-rsvp input[type=text]:focus-visible, .sh-rsvp select:focus-visible, .sh-rsvp textarea:focus-visible {
+      outline: none; border-color: var(--cv-red); box-shadow: 0 0 0 3px rgba(122, 21, 33, .16);
+    }
+    .sh-rsvp [aria-invalid=true] { border-color: var(--cv-red); }
+    .sh-rsvp .sh-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .sh-rsvp .sh-pills label { position: relative; display: block; flex: 1 1 0; min-width: 0; }
+    .sh-rsvp .sh-pills input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+    .sh-rsvp .sh-pills span {
+      display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 8px 14px; border-radius: 999px;
+      border: 1px solid rgba(184, 145, 74, .6); background: #fffdf8; color: var(--color-text-primary);
+      font: 600 19px/1.2 var(--font-serif); letter-spacing: .02em; white-space: nowrap; text-align: center; cursor: pointer; transition: background .2s, color .2s, border-color .2s;
+    }
+    .sh-rsvp .sh-pills label:hover span { border-color: var(--cv-gold); }
+    .sh-rsvp .sh-pills input:checked + span {
+      background: linear-gradient(180deg, #8f1d2a, #6a121d); color: #f7e6c2; border-color: transparent;
+      box-shadow: inset 0 0 0 1px rgba(236, 208, 154, .55);
+    }
+    .sh-rsvp .sh-pills input:focus-visible + span { outline: 2px solid var(--cv-red); outline-offset: 3px; }
+    .sh-rsvp [hidden] { display: none !important; }
+    .sh-rsvp .sh-send {
+      justify-self: center; display: inline-flex; align-items: center; justify-content: center; min-height: 52px; margin-top: 4px; padding: 14px 34px;
+      border: 0; border-radius: 999px; cursor: pointer; background: linear-gradient(180deg, #8f1d2a, #6a121d); color: #f7e6c2;
+      box-shadow: inset 0 0 0 1px rgba(236, 208, 154, .55), inset 0 0 0 4px var(--cv-red), inset 0 0 0 5px rgba(236, 208, 154, .35), 0 10px 22px -10px rgba(70, 6, 16, .7);
+      font: 700 14px/1 var(--font-serif); letter-spacing: .24em; text-transform: uppercase; transition: transform .2s, box-shadow .2s;
+    }
+    .sh-rsvp .sh-send:hover { transform: translateY(-2px); }
+    .sh-rsvp .sh-send:active { transform: scale(.98); }
+    .sh-rsvp .sh-send:focus-visible { outline: 2px solid var(--cv-red); outline-offset: 4px; }
+    .sh-rsvp .sh-send[disabled] { opacity: .65; cursor: progress; transform: none; }
+    .sh-rsvp .sh-status { min-height: 1.4em; margin: 0; text-align: center; font: italic 500 17px/1.4 var(--font-serif); color: var(--cv-red); }
+    .sh-rsvp .sh-status.ok { color: var(--cv-gold-ink); }
+    @media (max-width: 360px) { .sh-rsvp .sh-pills span { font-size: 17px; padding: 8px 10px; } }
+    @media (prefers-reduced-motion: reduce) { .sh-rsvp * { transition: none !important; } }
+  </style>
+  <div class="oriental-bracket-card sh-rsvp" id="xac-nhan">
+    <h3 class="card-title-red" id="sh-rsvp-title">Xác nhận tham dự</h3>
+    <p class="sh-rsvp-note">Hồi âm giúp gia đình chuẩn bị chu đáo đón tiếp bạn.</p>
+    <form novalidate aria-labelledby="sh-rsvp-title">
+      <label><span class="sh-lab">Họ và tên</span><input name="name" type="text" autocomplete="name" maxlength="60" required placeholder="Nhập tên của bạn" value="${guest}" /></label>
+      <fieldset><legend>Bạn là khách của</legend>
+        <div class="sh-pills">
+          <label><input type="radio" name="side" value="Nhà Trai" checked /><span>Nhà trai</span></label>
+          <label><input type="radio" name="side" value="Nhà Gái" /><span>Nhà gái</span></label>
+        </div>
+      </fieldset>
+      <fieldset><legend>Bạn sẽ đến chung vui chứ?</legend>
+        <div class="sh-pills">
+          <label><input type="radio" name="attending" value="yes" checked /><span>Tôi sẽ đến</span></label>
+          <label><input type="radio" name="attending" value="no" /><span>Hẹn dịp khác</span></label>
+        </div>
+      </fieldset>
+      <label data-people><span class="sh-lab">Số người tham dự, tính cả bạn</span><select name="guestsCount">${people}</select></label>
+      <label><span class="sh-lab">Lời chúc</span><textarea name="message" rows="3" maxlength="300" placeholder="Gửi đôi lời chúc tới hai bạn"></textarea></label>
+      <button type="submit" class="sh-send">Gửi hồi âm</button>
+      <p class="sh-status" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+  <script>
+  (function () {
+    var box = document.getElementById('xac-nhan'); if (!box) return;
+    var form = box.querySelector('form'), status = box.querySelector('.sh-status'), people = box.querySelector('[data-people]');
+    var f = function (n) { return form.elements.namedItem(n); };
+    var host = function () { try { return window.parent !== window && window.parent.weddingSendRsvp ? window.parent : null; } catch (e) { return null; } };
+    // Thiệp nằm trong khung srcdoc (trang sửa, xem thử) không có địa chỉ riêng: lấy địa chỉ của trang chứa nó
+    var origin = function () { try { var o = window.parent.location.origin; return o && o !== 'null' ? o : ''; } catch (e) { return ''; } };
+    form.addEventListener('change', function () { people.hidden = f('attending').value === 'no'; });
+    f('name').addEventListener('input', function () { f('name').removeAttribute('aria-invalid'); });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var name = f('name').value.trim();
+      status.className = 'sh-status';
+      if (!name) { status.textContent = 'Bạn điền họ tên giúp gia đình nhé.'; f('name').setAttribute('aria-invalid', 'true'); f('name').focus(); return; }
+      var btn = form.querySelector('.sh-send'); btn.disabled = true; btn.setAttribute('aria-busy', 'true'); status.textContent = 'Đang gửi…';
+      var no = f('attending').value === 'no';
+      var data = { name: name, side: f('side').value, attending: no ? 'no' : 'yes', guestsCount: no ? 0 : Number(f('guestsCount').value) || 1, message: f('message').value.trim() };
+      var h = host();
+      (h ? Promise.resolve(h.weddingSendRsvp(data))
+         : fetch(origin() + '/api/rsvp', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+             .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || j.success === false) throw new Error(j.message || ''); }); }))
+        .then(function () {
+          status.className = 'sh-status ok';
+          status.textContent = no ? 'Cảm ơn bạn đã báo cho gia đình.' : 'Cảm ơn bạn! Hẹn gặp bạn trong ngày vui.';
+          f('message').value = '';
+        })
+        .catch(function (err) { status.textContent = (err && err.message) || 'Gửi chưa được, bạn thử lại nhé.'; })
+        .finally(function () { btn.disabled = false; btn.removeAttribute('aria-busy'); });
+    });
+  })();
+  </script>`;
 }

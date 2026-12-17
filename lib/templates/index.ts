@@ -1,6 +1,7 @@
 import 'server-only';
 import { withCustomCss } from '../customCss';
 import { withTextEdits } from '../textEdits';
+import { withRefresh } from './refresh';
 import type { WeddingConfig } from '../types';
 import { DEFAULT_TEMPLATE_ID, templateIdOf } from './ids';
 import { renderDynamicSongHyHtml } from './songHyV2DoTemplate';
@@ -151,5 +152,5 @@ export function renderInvitation(config: WeddingConfig, guestName = 'Quý Khách
   const theme = templateIdOf(config.theme);
   const html = TEMPLATE_RENDERERS[theme](config, guestName);
   // Chữ cặp đôi sửa riêng trên mẫu này (lib/textEdits.ts), rồi CSS riêng của admin
-  return withCustomCss(withTextEdits(html, config.textEdits, theme, guestName || 'Quý Khách'), config.customCss);
+  return withCustomCss(withRefresh(withTextEdits(html, config.textEdits, theme, guestName || 'Quý Khách'), theme), config.customCss);
 }
