@@ -249,7 +249,7 @@ function Form() {
     <form className={s.wrap} onSubmit={submit} noValidate>
       <div className={s.main}>
         <h1>Gửi yêu cầu tạo thiệp nhanh</h1>
-        <p className={s.lede}>Chọn mẫu và gói, điền thông tin, tải ảnh cưới lên. Chúng tôi làm thiệp và gửi bản nháp để hai bạn xem trước.</p>
+        <p className={s.lede}>Chọn mẫu và gói, điền thông tin, tải ảnh cưới lên. Chúng tôi sẽ làm thiệp và gửi bản nháp để hai bạn xem trước.</p>
 
         <fieldset className={s.step}>
           <legend><span className={s.num}>1</span>Mẫu thiệp và gói</legend>

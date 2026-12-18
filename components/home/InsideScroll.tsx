@@ -51,7 +51,7 @@ export default function InsideScroll({ f }: { f: Featured }) {
   // Các màn hình đều chụp từ chính mẫu đang chọn ở vòng thiệp phía trên
   const steps: Step[] = [
     { title: 'Tên riêng\ntừng khách', cap: 'Mỗi khách một link. Mở ra là thấy lời mời ghi đúng tên mình.', img: f.named },
-    { title: 'Ảnh cưới\ncủa hai bạn', cap: 'Ảnh cưới của hai bạn nằm ngay trong thiệp, chạm vào là xem lớn.', img: f.steps[0] },
+    { title: 'Ảnh cưới\ncủa hai bạn', cap: 'Album ảnh cưới nằm trọn trong thiệp. Khách lướt xem từng khoảnh khắc, chạm vào để ngắm rõ hơn.', img: f.steps[0] },
     { title: 'Giờ lễ và\nđường đi', cap: 'Lịch trong ngày, địa chỉ, bấm một cái là mở bản đồ.', img: f.steps[1] },
     { title: 'Mừng cưới\ncô dâu chú rể', cap: 'Số tài khoản và mã QR của cô dâu, chú rể ngay trên thiệp. Khách quét mã là gửi được quà mừng.', img: f.steps[2] },
     // Dùng lại ảnh cưới làm nền, lời chúc chạy đè lên như livestream (#live chỉ để khoá ảnh khác bước 2)
